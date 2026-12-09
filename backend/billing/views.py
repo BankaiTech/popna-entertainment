@@ -1,6 +1,7 @@
+from django.db import IntegrityError
 from django.utils import timezone
 from rest_framework import mixins, status, viewsets
-from rest_framework.exceptions import PermissionDenied
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
@@ -11,7 +12,7 @@ from core.permissions import ReadWriteRoles, Roles, role_in
 
 from .models import Bill, Payment
 from .serializers import BillSerializer, CancelPaymentSerializer, PaymentSerializer
-from .services import cancel_payment, generate_bills, month_start, parse_period, record_payment
+from .services import cancel_payment, find_client_ref, generate_bills, month_start, parse_period, record_payment
 
 
 class BillViewSet(viewsets.ReadOnlyModelViewSet):
@@ -60,7 +61,8 @@ class PaymentViewSet(mixins.CreateModelMixin, mixins.ListModelMixin, mixins.Retr
     def get_queryset(self):
         user = self.request.user
         org = require_org(user)
-        qs = Payment.objects.filter(organization=org).select_related("customer", "bill", "collected_by")
+        qs = Payment.objects.filter(organization=org).select_related(
+            "customer", "customer__plan", "bill", "collected_by", "organization")
         if user.role in Roles.FIELD:
             qs = qs.filter(collected_by=user)  # field staff only see their own collections
         return qs
@@ -71,22 +73,42 @@ class PaymentViewSet(mixins.CreateModelMixin, mixins.ListModelMixin, mixins.Retr
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
-        visible = visible_customer_ids(request.user, request.user.organization)
+        org = request.user.organization
+        client_ref = data.get("client_ref")
+        # Same tap sent again (slow network retry, or the offline queue syncing twice): give back the saved one.
+        already = find_client_ref(org, client_ref)
+        if already is not None:
+            return self._replay(already)
+        visible = visible_customer_ids(request.user, org)
         if visible is not None and not visible.filter(id=data["customer"].id).exists():
             raise PermissionDenied("This customer is assigned to another collector.")
-        payment = record_payment(
-            user=request.user,
-            customer=data["customer"],
-            bill=data.get("bill"),
-            amount=data["amount"],
-            method=data.get("method", Payment.Method.CASH),
-            latitude=data.get("latitude"),
-            longitude=data.get("longitude"),
-            accuracy=data.get("location_accuracy_m"),
-            note=data.get("note", ""),
-            discount=data.get("discount", 0),
-        )
+        try:
+            payment = record_payment(
+                user=request.user,
+                customer=data["customer"],
+                bill=data.get("bill"),
+                amount=data["amount"],
+                method=data.get("method", Payment.Method.CASH),
+                latitude=data.get("latitude"),
+                longitude=data.get("longitude"),
+                accuracy=data.get("location_accuracy_m"),
+                note=data.get("note", ""),
+                discount=data.get("discount", 0),
+                client_ref=client_ref,
+                offline_collected_at=data.get("offline_collected_at"),
+            )
+        except IntegrityError:
+            # Two copies of the same tap arrived at the same moment: the other one won.
+            already = find_client_ref(org, client_ref)
+            if already is None:
+                raise
+            return self._replay(already)
         return Response(self.get_serializer(payment).data, status=status.HTTP_201_CREATED)
+
+    def _replay(self, payment):
+        if payment.collected_by_id != self.request.user.id:
+            raise ValidationError({"client_ref": "This receipt was saved by someone else."})
+        return Response(self.get_serializer(payment).data, status=status.HTTP_200_OK)
 
     @action(detail=True, methods=["post"], permission_classes=[role_in(Roles.OWNER)])
     def cancel(self, request, pk=None):

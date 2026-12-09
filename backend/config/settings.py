@@ -161,7 +161,8 @@ REST_FRAMEWORK = {
     # The existing React frontend expects plain JSON arrays, so pagination is off for now.
     "DEFAULT_PAGINATION_CLASS": None,
     "DEFAULT_THROTTLE_RATES": {"login": "10/min", "ping": "60/min", "signup": env("SIGNUP_RATE", "5/hour"),
-                               "customer_login": "10/min", "customer_login_mobile": "20/hour"},
+                               "customer_login": "10/min", "customer_login_mobile": "20/hour",
+                               "receipt_verify": "30/min"},
     # Caddy sits in front of Django and adds the real client IP as the last X-Forwarded-For entry.
     "NUM_PROXIES": int(env("DRF_NUM_PROXIES", "1")),
 }

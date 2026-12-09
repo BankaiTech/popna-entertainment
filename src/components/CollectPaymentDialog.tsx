@@ -1,10 +1,15 @@
-// Collect a payment against the Django API: amount, cash/UPI, GPS, then show the receipt.
-import { useState } from 'react';
-import { CheckCircle2, MapPin } from 'lucide-react';
+// Collect a payment: amount, cash/UPI, GPS, then the receipt (print / WhatsApp).
+// No internet: the payment is kept on the phone and sent automatically when the signal is back.
+import { useMemo, useState } from 'react';
+import { CheckCircle2, CloudOff, MapPin } from 'lucide-react';
 import { Dialog, DialogHeader, DialogBody, DialogFooter } from '@/components/ui/Dialog';
 import Button from './ui/Button';
 import Input from './ui/Input';
-import { paymentsApi, type PaymentReceipt } from '@/api/collections';
+import ReceiptPanel from './receipt/ReceiptPanel';
+import { newClientRef, paymentsApi, type PaymentReceipt } from '@/api/collections';
+import { applyToCache, isNetworkError, queuePayment } from '@/lib/offline/payments';
+import { fromPayment, receiptLanguage, rememberHeader, rememberedHeader, type ReceiptData } from '@/lib/receipt/receipt';
+import { useOrganizationStore } from '@/store/useOrganizationStore';
 import { getPosition, GPS_HELP } from '@/lib/geo';
 import { formatDateIN } from '@/lib/subscription';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -32,6 +37,11 @@ const CollectPaymentDialog = ({ customer, onClose, onCollected }: Props) => {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [receipt, setReceipt] = useState<PaymentReceipt | null>(null);
+  const [pending, setPending] = useState<ReceiptData | null>(null);
+  const username = useAuthStore((s) => s.username);
+  const orgName = useOrganizationStore((s) => s.currentOrganization?.name ?? '');
+  // One id for this payment: a retry, or the offline queue syncing it, can never save it twice.
+  const [clientRef] = useState(newClientRef);
 
   const amountNum = Number(amount || 0);
   const discountNum = Number(discount || 0);
@@ -47,45 +57,82 @@ const CollectPaymentDialog = ({ customer, onClose, onCollected }: Props) => {
     if (!freeConnection && amountNum + discountNum <= 0) return setError(tr('Enter the amount collected.'));
     if (amountNum + discountNum > balance) return setError(tr('Amount is more than the balance (₹{{balance}}).', { balance }));
     setSaving(true);
+    const paid = freeConnection ? 0 : amountNum;
+    const disc = freeConnection ? 0 : discountNum;
+    let gps: Awaited<ReturnType<typeof getPosition>> = null;
+    const keepOffline = async () => {
+      const at = new Date();
+      await queuePayment({
+        clientRef, owner: username ?? '', customerId: customer.id, customerName: customer.name,
+        customerMobile: customer.mobile, customerStb: customer.boxNumber, planName: customer.package,
+        customerLang: customer.smsLanguage || '', amount: paid, method, discount: disc, note, gps,
+        offlineCollectedAt: at.toISOString(),
+      });
+      if (username) await applyToCache(username, customer.id, paid + disc);
+      const head = rememberedHeader(username);
+      setPending({
+        operatorName: head?.operatorName || orgName, operatorPhone: head?.operatorPhone, receiptNo: `OFF-${clientRef.replace(/-/g, '').slice(0, 6).toUpperCase()}`, pending: true,
+        amount: paid, discount: disc, method, customerName: customer.name, customerMobile: customer.mobile,
+        stb: customer.boxNumber, plan: customer.package, balanceAfter: Math.max(balance - paid - disc, 0),
+        collectedBy: head?.collectedBy || username || '', at, lang: receiptLanguage(customer.smsLanguage),
+      });
+      onCollected?.();
+    };
     try {
-      const gps = await getPosition();
+      gps = await getPosition(); // works without internet too
       if (!gps && !isOffice) {
         setError(tr(GPS_HELP));
         return;
       }
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        await keepOffline();
+        return;
+      }
       const r = await paymentsApi.collect({
-        customerId: customer.id, amount: freeConnection ? 0 : amountNum, method,
-        discount: freeConnection ? 0 : discountNum, note, gps,
+        customerId: customer.id, amount: paid, method, discount: disc, note, gps, clientRef,
       });
       setReceipt(r);
+      rememberHeader(username, r);
       onCollected?.();
     } catch (err) {
+      if (isNetworkError(err)) {
+        // No answer: maybe it reached the server, maybe not. Keep it with the same id; the sync sorts it out.
+        await keepOffline();
+        return;
+      }
       setError(err instanceof Error ? err.message : tr('Could not save the payment.'));
     } finally {
       setSaving(false);
     }
   };
 
-  if (receipt) {
-    const at = new Date(receipt.collectedAt);
+  const receiptData = useMemo(
+    () => (receipt ? fromPayment(receipt, { mobile: customer.mobile, lang: customer.smsLanguage }) : pending),
+    [receipt, pending, customer.mobile, customer.smsLanguage],
+  );
+
+  if (receiptData) {
+    const offline = !!pending && !receipt;
     return (
       <Dialog open onClose={onClose}>
-        <DialogHeader title={tr('Payment saved')} onClose={onClose} />
+        <DialogHeader title={offline ? tr('Saved on this phone') : tr('Payment saved')} onClose={onClose} />
         <DialogBody>
-          <div className="p-5 text-center space-y-3">
-            <CheckCircle2 className="w-12 h-12 mx-auto text-green-600" />
-            <p className="text-3xl font-bold">₹{Number(receipt.amount).toLocaleString('en-IN')}</p>
-            <dl className="text-sm grid grid-cols-2 gap-y-1 text-left max-w-xs mx-auto">
-              <dt className="text-muted-foreground">{tr('Receipt')}</dt><dd className="font-mono">{receipt.receiptNo}</dd>
-              <dt className="text-muted-foreground">{tr('Customer')}</dt><dd>{receipt.customerName}</dd>
-              <dt className="text-muted-foreground">{tr('Date')}</dt><dd>{at.toLocaleDateString('en-IN')}</dd>
-              <dt className="text-muted-foreground">{tr('Time')}</dt><dd>{at.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</dd>
-              <dt className="text-muted-foreground">{tr('Collected by')}</dt><dd>{receipt.collectedByName}</dd>
-              <dt className="text-muted-foreground">{tr('Mode')}</dt><dd>{receipt.method === 'cash' ? tr('Cash') : receipt.method.toUpperCase()}</dd>
-            </dl>
-            {customer.category !== 'internet' && Number(receipt.amount) > 0 && (
-              <p className="text-xs text-muted-foreground">{tr('SMS receipt sent to the customer.')}</p>
+          <div className="p-4 sm:p-5 space-y-4">
+            <div className="text-center space-y-1">
+              {offline
+                ? <CloudOff className="w-10 h-10 mx-auto text-amber-600" />
+                : <CheckCircle2 className="w-10 h-10 mx-auto text-green-600" />}
+              <p className="text-3xl font-bold">₹{receiptData.amount.toLocaleString('en-IN')}</p>
+              <p className="text-sm text-muted-foreground">{receiptData.customerName} · {receiptData.receiptNo}</p>
+            </div>
+            {offline ? (
+              <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 dark:bg-amber-950/40 dark:border-amber-900 p-3 text-sm text-amber-900 dark:text-amber-200">
+                {tr('No internet. This payment is kept on your phone and will be sent automatically when the signal is back. Do not collect it again.')}
+              </p>
+            ) : customer.category !== 'internet' && receiptData.amount > 0 && (
+              <p className="text-xs text-center text-muted-foreground">{tr('SMS receipt sent to the customer.')}</p>
             )}
+            <ReceiptPanel receipt={receiptData} />
           </div>
         </DialogBody>
         <DialogFooter>

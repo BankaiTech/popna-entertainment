@@ -3,10 +3,12 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Users, Wallet, IndianRupee, AlertTriangle, ScissorsLineDashed, MapPin, UserPlus, FileText, Map as MapIcon,
+  Banknote,
 } from 'lucide-react';
 import apiClient from '@/lib/apiClient';
 import { unwrapApiData } from '@/lib/apiHelpers';
 import { connectionsApi, paymentsApi, type PaymentReceipt } from '@/api/collections';
+import { cashApi, type CashHandover, type CashRow } from '@/api/cash';
 import { useAuthStore } from '@/store/useAuthStore';
 import { formatDateIN } from '@/lib/subscription';
 import { tr } from '@/lib/lt';
@@ -50,8 +52,12 @@ function Shortcut({ to, icon: Icon, label }: { to: string; icon: typeof Users; l
 /** Field staff: their own day. */
 function StaffHome() {
   const [today, setToday] = useState<PaymentReceipt[]>([]);
+  const [cash, setCash] = useState<CashRow | null>(null);
+  const [handovers, setHandovers] = useState<CashHandover[]>([]);
   useEffect(() => {
     paymentsApi.today().then(setToday).catch(() => undefined);
+    cashApi.summary().then((s) => setCash(s.rows[0] ?? null)).catch(() => undefined);
+    cashApi.history().then((h) => setHandovers(h.filter((x) => x.status === 'valid').slice(0, 3))).catch(() => undefined);
   }, []);
   const valid = today.filter((p) => p.status === 'valid');
   const total = valid.reduce((s, p) => s + Number(p.amount), 0);
@@ -62,6 +68,25 @@ function StaffHome() {
         <Card title={tr('Collected today')} value={rs(total)} sub={tr('{{n}} payments', { n: valid.length })} icon={Wallet} tone="text-green-600" />
         <Card title={tr('Date')} value={formatDateIN(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date()))} icon={FileText} />
       </div>
+      {cash && (Number(cash.inHand) !== 0 || handovers.length > 0) && (
+        <div className="rounded-xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50/60 dark:bg-emerald-950/30 p-4">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm font-medium text-gray-700 dark:text-gray-200 inline-flex items-center gap-1.5"><Banknote className="w-4 h-4 text-emerald-600" />{tr('Cash with you')}</p>
+            <p className="text-2xl font-bold text-gray-900 dark:text-white">{rs(Number(cash.inHand))}</p>
+          </div>
+          <p className="text-xs text-gray-500 mt-1">{tr('Hand this to the office. They mark it received, and it shows here.')}</p>
+          {handovers.length > 0 && (
+            <ul className="mt-2 space-y-1 text-xs text-gray-600 dark:text-gray-300">
+              {handovers.map((h) => (
+                <li key={h.id} className="flex justify-between gap-2">
+                  <span>{tr('Given to {{name}}', { name: h.receivedByName })} · {new Date(h.createdAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</span>
+                  <span className="font-semibold">{rs(Number(h.amount))}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
       <div className="grid grid-cols-2 gap-3">
         <Shortcut to="/admin/duty" icon={MapPin} label={tr('My Duty')} />
         <Shortcut to="/admin/collect" icon={Wallet} label={tr('Collect')} />
@@ -165,7 +190,8 @@ const LcoDashboard = () => {
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <Shortcut to="/admin/contacts" icon={UserPlus} label={tr('Add customer')} />
-        <Shortcut to="/admin/collect" icon={Wallet} label={tr('Collect')} />
+        {/* Collect is already in the bottom menu; cash with staff is the owner's daily check */}
+        <Shortcut to="/admin/cash" icon={Banknote} label={tr('Cash with staff')} />
         <Shortcut to="/admin/live-map" icon={MapIcon} label={tr('Live map')} />
         <Shortcut to="/admin/sales" icon={FileText} label={tr('New sale')} />
       </div>

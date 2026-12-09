@@ -1,6 +1,9 @@
 // A customer's payment history (live app). The owner can cancel a wrong payment, with a reason.
 // Payments are never edited or deleted: cancelling reopens the bill and is kept in the audit log.
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ReceiptText } from 'lucide-react';
+import ReceiptPanel from './receipt/ReceiptPanel';
+import { fromPayment } from '@/lib/receipt/receipt';
 import { Dialog, DialogHeader, DialogBody, DialogFooter } from '@/components/ui/Dialog';
 import Button from './ui/Button';
 import Input from './ui/Input';
@@ -30,6 +33,11 @@ const CustomerPaymentsDialog = ({ customer, onClose, onChanged }: Props) => {
   const [cancelId, setCancelId] = useState<number | null>(null);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
+  const [receiptId, setReceiptId] = useState<number | null>(null);
+  const shownReceipt = useMemo(() => {
+    const p = rows?.find((r) => r.id === receiptId);
+    return p ? fromPayment(p, { mobile: customer.mobile, lang: customer.smsLanguage, copy: true }) : null;
+  }, [rows, receiptId, customer.mobile, customer.smsLanguage]);
 
   const load = useCallback(async () => {
     setError('');
@@ -103,13 +111,23 @@ const CustomerPaymentsDialog = ({ customer, onClose, onChanged }: Props) => {
                         <p className="text-xs text-red-600 mt-1">{tr('Cancelled')}: {p.cancelReason}</p>
                       )}
                     </div>
-                    {isOffice && !cancelled && cancelId !== p.id && (
-                      <button type="button" onClick={() => { setCancelId(p.id); setReason(''); setError(''); }}
-                        className="shrink-0 text-xs font-medium text-red-600 hover:underline">
-                        {tr('Cancel payment')}
+                    <div className="shrink-0 flex flex-col items-end gap-2">
+                      <button type="button" onClick={() => setReceiptId(receiptId === p.id ? null : p.id)}
+                        aria-expanded={receiptId === p.id}
+                        className="inline-flex items-center gap-1 text-xs font-medium text-blue-700 dark:text-blue-300 hover:underline">
+                        <ReceiptText className="w-3.5 h-3.5" />{tr('Receipt')}
                       </button>
-                    )}
+                      {isOffice && !cancelled && cancelId !== p.id && (
+                        <button type="button" onClick={() => { setCancelId(p.id); setReason(''); setError(''); }}
+                          className="text-xs font-medium text-red-600 hover:underline">
+                          {tr('Cancel payment')}
+                        </button>
+                      )}
+                    </div>
                   </div>
+                  {receiptId === p.id && shownReceipt && (
+                    <div className="mt-3 border-t border-border pt-3"><ReceiptPanel receipt={shownReceipt} /></div>
+                  )}
                   {cancelId === p.id && (
                     <div className="mt-3 space-y-2">
                       <Input value={reason} maxLength={300} autoFocus onChange={(e) => setReason(e.target.value)}

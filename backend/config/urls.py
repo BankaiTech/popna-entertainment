@@ -3,6 +3,9 @@ from django.contrib import admin
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
+from billing.cash import CashHandoverViewSet, cash_summary
+from billing.verify import verify_receipt
+
 from accounts.views import LoginView, RefreshView, UserViewSet, logout_view, me_view
 from complaints.views import ComplaintViewSet
 from portal import views as portal
@@ -32,6 +35,7 @@ router.register("contacts", CustomerViewSet, basename="contact")  # name used by
 router.register("customers", CustomerViewSet, basename="customer")
 router.register("bills", BillViewSet, basename="bill")
 router.register("payments", PaymentViewSet, basename="payment")
+router.register("cash-handovers", CashHandoverViewSet, basename="cash-handover")
 router.register("sms-logs", SmsLogViewSet, basename="sms-log")
 router.register("suppliers", SupplierViewSet, basename="supplier")
 router.register("stock-items", StockItemViewSet, basename="stock-item")
@@ -61,6 +65,8 @@ api = [
     path("customer/bills", portal.bills),
     path("customer/complaints", portal.complaints),
     path("customer/complaints/<int:pk>/cancel", portal.cancel_complaint),
+    path("cash/summary", cash_summary),
+    path("receipts/verify/<str:code>", verify_receipt),  # public: QR on printed receipts
     path("tracking/status", tracking.duty_status),
     path("tracking/check-in", tracking.check_in),
     path("tracking/check-out", tracking.check_out),

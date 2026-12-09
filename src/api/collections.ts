@@ -17,6 +17,16 @@ export interface PaymentReceipt {
   collectedAt: string;
   status: 'valid' | 'cancelled';
   cancelReason?: string;
+  /** Printed receipt details */
+  verifyCode?: string | null;
+  balanceAfter?: string | null;
+  customerStb?: string;
+  planName?: string;
+  operatorName?: string;
+  operatorPhone?: string;
+  clientRef?: string | null;
+  /** Collected with no internet: when the money was actually taken */
+  offlineCollectedAt?: string | null;
 }
 
 export interface CollectInput {
@@ -26,7 +36,17 @@ export interface CollectInput {
   discount?: number;
   note?: string;
   gps?: GeoPoint | null;
+  /** One id per tap on Save: a retry or the offline queue can never save it twice. */
+  clientRef?: string;
+  /** Set only when it was collected offline (ISO time from the phone). */
+  offlineCollectedAt?: string;
 }
+
+/** A fresh id for one "Save payment" tap. */
+export const newClientRef = () =>
+  (typeof crypto !== 'undefined' && 'randomUUID' in crypto)
+    ? crypto.randomUUID()
+    : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
 
 export interface DutyStatus {
   onDuty: boolean;
@@ -46,6 +66,8 @@ export const paymentsApi = {
       discount: input.discount ?? 0,
       note: input.note ?? '',
       ...gpsBody(input.gps),
+      ...(input.clientRef ? { client_ref: input.clientRef } : {}),
+      ...(input.offlineCollectedAt ? { offline_collected_at: input.offlineCollectedAt } : {}),
     });
     return toCamelCase<PaymentReceipt>(unwrapApiData(res));
   },

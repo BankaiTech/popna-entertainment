@@ -4,7 +4,7 @@ from decimal import Decimal
 
 from django.conf import settings
 from django.db import IntegrityError, transaction
-from django.db.models import F
+from django.db.models import F, Q
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
@@ -212,6 +212,16 @@ def generate_bills(period, organization=None):
     return len(new_bills)
 
 
+def _unique_verify_code():
+    from .models import new_verify_code
+
+    for _ in range(10):
+        code = new_verify_code()
+        if not Payment.objects.filter(verify_code=code).exists():
+            return code
+    raise RuntimeError("Could not make a receipt verify code")
+
+
 def _next_receipt_no(org):
     # Row lock so two agents saving at the same moment never get the same receipt number.
     try:
@@ -227,13 +237,29 @@ def _next_receipt_no(org):
 DUPLICATE_PAYMENT_WINDOW = timedelta(seconds=90)
 
 
+OFFLINE_MAX_AGE = timedelta(days=3)
+
+
+def find_client_ref(org, client_ref):
+    """A payment already saved for this tap (retry / offline sync), or None."""
+    if not client_ref:
+        return None
+    return Payment.objects.filter(organization=org, client_ref=client_ref).first()
+
+
 @transaction.atomic
 def record_payment(*, user, customer, amount, method, bill=None, latitude=None, longitude=None,
-                   accuracy=None, note="", discount=0):
+                   accuracy=None, note="", discount=0, client_ref=None, offline_collected_at=None):
     from notifications.services import queue_payment_sms
     from tracking.models import DutySession, LocationPing
 
     org = customer.organization
+    if offline_collected_at is not None:
+        now = timezone.now()
+        if offline_collected_at > now + timedelta(minutes=5):
+            raise ValidationError({"offline_collected_at": "The phone's date and time are wrong. Fix them and sync again."})
+        if offline_collected_at < now - OFFLINE_MAX_AGE:
+            raise ValidationError({"offline_collected_at": "This offline payment is older than 3 days. Ask the office to enter it."})
     amount = Decimal(amount)
     discount = Decimal(discount or 0)
     if discount and user.role not in ("owner", "manager"):
@@ -247,7 +273,13 @@ def record_payment(*, user, customer, amount, method, bill=None, latitude=None, 
 
     session = None
     if is_field_staff and org.tracking_enabled:
-        session = DutySession.objects.filter(user=user, ended_at__isnull=True).first()
+        if offline_collected_at is not None:
+            # Collected with no internet: the agent must have been on duty at that time (may be checked out now).
+            t = offline_collected_at
+            session = (DutySession.objects.filter(user=user, started_at__lte=t)
+                       .filter(Q(ended_at__isnull=True) | Q(ended_at__gte=t)).order_by("-started_at").first())
+        else:
+            session = DutySession.objects.filter(user=user, ended_at__isnull=True).first()
         if org.require_checkin_for_collection and session is None:
             raise ValidationError({"duty": "Check in for duty before collecting payments."})
 
@@ -289,10 +321,15 @@ def record_payment(*, user, customer, amount, method, bill=None, latitude=None, 
         location_accuracy_m=accuracy,
         receipt_no=_next_receipt_no(org),
         note=note,
+        client_ref=client_ref or None,
+        offline_collected_at=offline_collected_at,
+        verify_code=_unique_verify_code(),
     )
     bill.amount_paid += amount
     bill.discount += discount
     settle_status(bill)
+    payment.balance_after = max(bill.balance, Decimal("0"))
+    payment.save(update_fields=["balance_after"])
     fields = ["amount_paid", "discount", "status", "updated_at"]
     if not was_paid and bill.status == Bill.Status.PAID and not customer.is_cable:
         # Internet: renew validity — from the old expiry if paid in advance, else from today.
@@ -304,6 +341,7 @@ def record_payment(*, user, customer, amount, method, bill=None, latitude=None, 
         LocationPing.objects.create(
             organization=org, user=user, session=session, latitude=latitude, longitude=longitude,
             accuracy_m=accuracy, source=LocationPing.Source.PAYMENT,
+            recorded_at=offline_collected_at or timezone.now(),
         )
 
     # Outbox pattern: SMS rows are written in the SAME transaction, then sent by the scheduler.

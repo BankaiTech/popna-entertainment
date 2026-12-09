@@ -9,6 +9,7 @@ import {
   GitBranch, Store, ChevronDown, ChevronLeft,
   Calendar, Wrench, UserPlus, BarChart3, Activity, MapPin, Map as MapIcon, Wallet, ScissorsLineDashed,
   MessageSquare, MessageSquareWarning,
+  Banknote,
 } from 'lucide-react';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useOrganizationStore } from '@/store/useOrganizationStore';
@@ -19,6 +20,7 @@ import FooterCredit from '@/components/FooterCredit';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import ThemeSwitcher from '@/components/ThemeSwitcher';
 import Logo from '@/components/Logo';
+import OfflineSyncBar from '@/components/OfflineSyncBar';
 import type { ModuleKey } from '@/models/types';
 
 interface SidebarGroup {
@@ -77,6 +79,7 @@ const AdminLayout = () => {
         { path: '/admin/dashboard', labelKey: 'nav.dashboard', icon: LayoutDashboard, moduleKey: 'dashboard', color: 'text-blue-500' },
         { path: '/admin/duty', labelKey: 'nav.myDuty', icon: MapPin, moduleKey: 'duty', color: 'text-green-500', employeeOnly: true },
         { path: '/admin/collect', labelKey: 'nav.collect', icon: Wallet, moduleKey: 'collect', color: 'text-blue-500' },
+        { path: '/admin/cash', labelKey: 'nav.cashWithStaff', icon: Banknote, moduleKey: 'collect', color: 'text-emerald-600', adminOnly: true },
         { path: '/admin/live-map', labelKey: 'nav.liveMap', icon: MapIcon, moduleKey: 'live-map', color: 'text-emerald-500', adminOnly: true },
         { path: '/admin/cutoff', labelKey: 'nav.cutoff', icon: ScissorsLineDashed, moduleKey: 'cutoff', color: 'text-red-500', adminOnly: true },
       ],
@@ -280,6 +283,8 @@ const AdminLayout = () => {
         {/* ── Main Content ── */}
         <main className="flex-1 min-w-0 flex flex-col sm:ml-56">
           <div className="flex-1 overflow-auto p-3 sm:p-5 pb-20 sm:pb-5">
+            {/* Payments collected with no internet: sent when the signal is back */}
+            <OfflineSyncBar />
             <Outlet />
           </div>
           <footer className="shrink-0 mt-auto border-t border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-950 py-1.5 px-4 hidden sm:block">

@@ -34,6 +34,12 @@ class PaymentSerializer(serializers.ModelSerializer):
     collected_by_name = serializers.CharField(source="collected_by.display_name", read_only=True)
     collected_by_username = serializers.CharField(source="collected_by.username", read_only=True)
     period = serializers.SerializerMethodField()
+    customer_stb = serializers.CharField(source="customer.stb_number", read_only=True)
+    operator_name = serializers.CharField(source="organization.name", read_only=True)
+    operator_phone = serializers.CharField(source="organization.contact_phone", read_only=True)
+    plan_name = serializers.CharField(source="customer.plan.name", read_only=True, default="")
+    client_ref = serializers.RegexField(r"^[A-Za-z0-9-]{8,40}$", required=False, allow_null=True)
+    offline_collected_at = serializers.DateTimeField(required=False, allow_null=True)
     latitude = serializers.DecimalField(
         max_digits=9, decimal_places=6, required=False, allow_null=True, min_value=Decimal("-90"),
         max_value=Decimal("90"),
@@ -49,9 +55,12 @@ class PaymentSerializer(serializers.ModelSerializer):
             "id", "receipt_no", "customer_id", "customer_name", "bill_id", "period", "amount", "discount", "method",
             "collected_by", "collected_by_name", "collected_by_username", "collected_at", "latitude",
             "longitude", "accuracy", "note", "status", "cancel_reason", "cancelled_at",
+            "client_ref", "offline_collected_at", "balance_after", "verify_code", "customer_stb", "plan_name",
+            "operator_name", "operator_phone",
         ]
         read_only_fields = [
             "receipt_no", "collected_by", "collected_at", "status", "cancel_reason", "cancelled_at",
+            "balance_after", "verify_code",
         ]
 
     def to_internal_value(self, data):

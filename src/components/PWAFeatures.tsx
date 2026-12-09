@@ -28,7 +28,8 @@ export function PWAFeatures() {
   // Not on the login page: on a phone the banner sits over the Login button. It shows after login.
   const path = useLocation().pathname;
   const cleanPath = path.replace(/\/+$/, '') || '/';
-  const onLogin = cleanPath === '/login' || cleanPath === '/customer/login';
+  // Login pages, and the public receipt check (customers scanning a QR are not here to install the app).
+  const onLogin = cleanPath === '/login' || cleanPath === '/customer/login' || cleanPath.startsWith('/r/');
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [showInstallBanner, setShowInstallBanner] = useState(false);
   const [isInstalled, setIsInstalled] = useState(false);

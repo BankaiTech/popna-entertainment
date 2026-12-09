@@ -1,0 +1,129 @@
+// Receipt after a collection (or a reprint): picture preview, Print, WhatsApp, and printer setup.
+import { useCallback, useEffect, useState } from 'react';
+import { Bluetooth, Loader2, MessageCircle, Printer, Settings2, Check } from 'lucide-react';
+import { useLt } from '@/lib/lt';
+import { drawReceipt, whatsappUrl, type ReceiptData } from '@/lib/receipt/receipt';
+import {
+  bluetoothSupported, choosePrinter, disconnectPrinter, dotsFor, isAndroid, loadPrefs, printCanvas, savePrefs,
+  type PrinterPrefs, type PrintMode,
+} from '@/lib/receipt/printer';
+import { showError, showSuccess } from '@/utils/toast';
+
+export default function ReceiptPanel({ receipt, compact = false }: { receipt: ReceiptData; compact?: boolean }) {
+  const tr = useLt();
+  const [prefs, setPrefs] = useState<PrinterPrefs>(loadPrefs);
+  const [img, setImg] = useState('');
+  const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
+  const [printing, setPrinting] = useState(false);
+  const [setup, setSetup] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    drawReceipt(receipt, dotsFor(prefs.width)).then((c) => {
+      if (!alive) return;
+      setCanvas(c);
+      setImg(c.toDataURL('image/png'));
+    }).catch(() => setImg(''));
+    return () => { alive = false; };
+  }, [receipt, prefs.width]);
+
+  const update = (p: Partial<PrinterPrefs>) => {
+    const next = { ...prefs, ...p };
+    if (p.mode && p.mode !== prefs.mode) disconnectPrinter();
+    setPrefs(next);
+    savePrefs(next);
+  };
+
+  const print = useCallback(async () => {
+    if (!canvas) return;
+    setPrinting(true);
+    try {
+      await printCanvas(canvas, prefs);
+      if (prefs.mode === 'bluetooth') showSuccess(tr('Sent to the printer'));
+    } catch (e) {
+      const msg = (e as Error)?.message || '';
+      // The phone's own "choose a device" box was closed: not an error.
+      if (!/cancel|User cancelled|chooser/i.test(msg)) showError(tr(msg || 'Could not print. Check the printer is on and near the phone.'));
+    } finally {
+      setPrinting(false);
+    }
+  }, [canvas, prefs, tr]);
+
+  const pick = async () => {
+    try {
+      const name = await choosePrinter();
+      update({ mode: 'bluetooth', deviceName: name });
+      showSuccess(tr('Printer connected: {{name}}', { name }));
+    } catch (e) {
+      const msg = (e as Error)?.message || '';
+      if (!/cancel|User cancelled|chooser/i.test(msg)) showError(tr(msg || 'Could not connect to the printer.'));
+    }
+  };
+
+  const modes: { key: PrintMode; label: string; hint: string; show: boolean }[] = [
+    { key: 'bluetooth', label: tr('Bluetooth printer'), hint: tr('Chrome on Android. Most 58 / 80 mm printers.'), show: bluetoothSupported() },
+    { key: 'rawbt', label: tr('RawBT app'), hint: tr('For older printers. Install "RawBT" from Play Store once.'), show: isAndroid() },
+    { key: 'browser', label: tr('Normal print'), hint: tr('Computer printer, or save as PDF.'), show: true },
+  ];
+
+  return (
+    <div className="space-y-3">
+      {!compact && (
+        <div className="mx-auto max-w-[260px] rounded-lg border border-gray-200 dark:border-gray-700 bg-white shadow-sm overflow-hidden">
+          {img ? <img src={img} alt={tr('Receipt preview')} className="w-full block" />
+            : <div className="h-64 grid place-items-center text-gray-400"><Loader2 className="w-5 h-5 animate-spin" /></div>}
+        </div>
+      )}
+
+      <div className="grid grid-cols-2 gap-2">
+        <button type="button" onClick={print} disabled={!canvas || printing}
+          className="inline-flex items-center justify-center gap-2 min-h-[44px] rounded-xl bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 text-sm font-semibold disabled:opacity-50">
+          {printing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Printer className="w-4 h-4" />}
+          {printing ? tr('Printing…') : tr('Print')}
+        </button>
+        <a href={whatsappUrl(receipt)} target="_blank" rel="noopener noreferrer"
+          className="inline-flex items-center justify-center gap-2 min-h-[44px] rounded-xl bg-[#1fa855] hover:bg-[#178a45] text-white text-sm font-semibold">
+          <MessageCircle className="w-4 h-4" />{tr('WhatsApp')}
+        </a>
+      </div>
+
+      <button type="button" onClick={() => setSetup((v) => !v)} aria-expanded={setup}
+        className="w-full inline-flex items-center justify-center gap-1.5 text-xs font-medium text-gray-600 dark:text-gray-300">
+        <Settings2 className="w-3.5 h-3.5" />
+        {tr('Printer')}: {modes.find((m) => m.key === prefs.mode)?.label} · {prefs.width} mm
+        {prefs.mode === 'bluetooth' && prefs.deviceName ? ` · ${prefs.deviceName}` : ''}
+      </button>
+
+      {setup && (
+        <div className="rounded-xl border border-gray-200 dark:border-gray-700 p-3 space-y-3 text-sm">
+          <fieldset className="space-y-2">
+            <legend className="text-xs font-medium uppercase tracking-wide text-gray-500 mb-1">{tr('How to print')}</legend>
+            {modes.filter((m) => m.show).map((m) => (
+              <label key={m.key} className={`flex items-start gap-2 rounded-lg border p-2.5 cursor-pointer ${prefs.mode === m.key
+                ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/50' : 'border-gray-200 dark:border-gray-700'}`}>
+                <input type="radio" name="print-mode" className="mt-1" checked={prefs.mode === m.key} onChange={() => update({ mode: m.key })} />
+                <span><span className="block font-medium">{m.label}</span><span className="block text-xs text-gray-500">{m.hint}</span></span>
+              </label>
+            ))}
+          </fieldset>
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-medium uppercase tracking-wide text-gray-500">{tr('Paper')}</span>
+            {([58, 80] as const).map((w) => (
+              <button key={w} type="button" onClick={() => update({ width: w })} aria-pressed={prefs.width === w}
+                className={`px-3 py-1.5 rounded-lg border text-xs font-semibold ${prefs.width === w
+                  ? 'border-blue-600 bg-blue-600 text-white' : 'border-gray-300 dark:border-gray-600'}`}>{w} mm</button>
+            ))}
+          </div>
+          {prefs.mode === 'bluetooth' && (
+            <button type="button" onClick={pick}
+              className="w-full inline-flex items-center justify-center gap-2 min-h-[40px] rounded-lg border border-blue-300 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-sm font-medium">
+              {prefs.deviceName ? <Check className="w-4 h-4" /> : <Bluetooth className="w-4 h-4" />}
+              {prefs.deviceName ? tr('Change printer ({{name}})', { name: prefs.deviceName }) : tr('Connect printer')}
+            </button>
+          )}
+          <p className="text-xs text-gray-500">{tr('Turn on the printer and Bluetooth first. Your choice is saved on this phone.')}</p>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -81,10 +81,22 @@ class Payment(OrgOwnedModel):
     )
     cancelled_at = models.DateTimeField(null=True, blank=True)
     cancel_reason = models.CharField(max_length=200, blank=True)
+    # Made by the phone for each tap on "Collect": a retry or an offline sync with the same ref never saves twice.
+    client_ref = models.CharField(max_length=40, null=True, blank=True)
+    # Collected with no internet: when the agent actually took the money (phone clock, limited to the last
+    # 3 days). collected_at stays the server time it reached us.
+    offline_collected_at = models.DateTimeField(null=True, blank=True)
+    # Balance left on the bill right after this payment (printed on the receipt, also on reprints).
+    balance_after = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    # Short random code for the "scan to verify" QR on receipts. Not guessable; shows no mobile number.
+    verify_code = models.CharField(max_length=12, null=True, blank=True, unique=True)
 
     class Meta:
         ordering = ["-collected_at"]
-        constraints = [models.UniqueConstraint(fields=["organization", "receipt_no"], name="uniq_receipt_per_org")]
+        constraints = [
+            models.UniqueConstraint(fields=["organization", "receipt_no"], name="uniq_receipt_per_org"),
+            models.UniqueConstraint(fields=["organization", "client_ref"], name="uniq_client_ref_per_org"),
+        ]
         indexes = [
             models.Index(fields=["organization", "-collected_at"]),
             models.Index(fields=["organization", "collected_by", "-collected_at"]),
@@ -102,3 +114,37 @@ class ReceiptCounter(models.Model):
 
     organization = models.OneToOneField("orgs.Organization", on_delete=models.CASCADE, primary_key=True)
     last_number = models.PositiveIntegerField(default=0)
+
+
+VERIFY_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  # no 0/O, 1/I/L
+
+
+def new_verify_code():
+    import secrets
+
+    return "".join(secrets.choice(VERIFY_ALPHABET) for _ in range(10))
+
+
+class CashHandover(OrgOwnedModel):
+    """Cash an agent gave to the owner / manager. Cash with an agent = valid cash collected - handed over.
+
+    Never edited or deleted; a mistake is cancelled by the owner with a reason.
+    """
+
+    class Status(models.TextChoices):
+        VALID = "valid", "Valid"
+        CANCELLED = "cancelled", "Cancelled"
+
+    agent = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="cash_handed_over")
+    amount = models.DecimalField(max_digits=12, decimal_places=2, validators=[MinValueValidator(0)])
+    received_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="cash_received")
+    note = models.CharField(max_length=200, blank=True)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.VALID)
+    cancelled_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT,
+                                     related_name="+")
+    cancelled_at = models.DateTimeField(null=True, blank=True)
+    cancel_reason = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [models.Index(fields=["organization", "agent", "-created_at"])]

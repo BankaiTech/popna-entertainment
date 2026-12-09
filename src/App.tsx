@@ -32,6 +32,7 @@ import { isMockMode } from './lib/apiHelpers';
 import LiveMap from './pages/admin/LiveMap';
 import CutoffList from './pages/admin/CutoffList';
 import CollectRoute from './pages/admin/CollectRoute';
+import CashWithStaff from './pages/admin/CashWithStaff';
 import InventoryProducts from './pages/admin/InventoryProducts';
 import AdminBranches from './pages/admin/Branches';
 import AdminPointOfSale from './pages/admin/PointOfSale';
@@ -46,6 +47,7 @@ import CustomerHistory from './pages/customer/History';
 import CustomerComplaints from './pages/customer/Complaints';
 import CustomerLayout from './layouts/CustomerLayout';
 import CustomerLogin from './pages/CustomerLogin';
+import VerifyReceipt from './pages/VerifyReceipt';
 import ProtectedRoute from './components/ProtectedRoute';
 import ScrollToTop from './components/ScrollToTop';
 import { PWAFeatures } from './components/PWAFeatures';
@@ -89,6 +91,8 @@ function App() {
 
         {/* Customer app (mobile + box number login) */}
         <Route path="/customer/login" element={<CustomerLogin />} />
+        {/* Public: "scan to check" QR on printed / WhatsApp receipts */}
+        <Route path="/r/:code" element={<VerifyReceipt />} />
         <Route
           path="/customer"
           element={
@@ -310,6 +314,14 @@ function App() {
             element={
               <ProtectedRoute allowedRoles={['admin']}>
                 <LiveMap />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="cash"
+            element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <CashWithStaff />
               </ProtectedRoute>
             }
           />
