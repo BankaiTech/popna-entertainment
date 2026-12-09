@@ -2752,5 +2752,18 @@
   "{{from}} gave {{to}}": "{{from}} gave {{to}}",
   "{{n}} could not be saved. Tap to see why.": "{{n}} could not be saved. Tap to see why.",
   "{{n}} offline payments saved: {{receipts}}": "{{n}} offline payments saved: {{receipts}}",
-  "{{n}} payments ({{amount}}) waiting for internet": "{{n}} payments ({{amount}}) waiting for internet"
+  "{{n}} payments ({{amount}}) waiting for internet": "{{n}} payments ({{amount}}) waiting for internet",
+  "{{free}} SMS included every month. After that, ₹{{rate}} per SMS from SMS you buy.": "{{free}} SMS included every month. After that, ₹{{rate}} per SMS from SMS you buy.",
+  "Your plan": "Your plan",
+  "Up to {{n}} customers": "Up to {{n}} customers",
+  "Above {{n}} customers": "Above {{n}} customers",
+  "Active customers": "Active customers",
+  "SMS included every month": "SMS included every month",
+  "Your current price stays till {{date}}. After that: ₹{{amount}} / month for your {{n}} active customers, with {{sms}} SMS included every month.": "Your current price stays till {{date}}. After that: ₹{{amount}} / month for your {{n}} active customers, with {{sms}} SMS included every month.",
+  "Price is by active customers and is checked when you renew.": "Price is by active customers and is checked when you renew.",
+  "By customer count": "By customer count",
+  "Empty = price by active customers (₹499 up to 500, ₹799 up to 1,500, ₹1,299 up to 3,000, then +₹40 per 100). Fill only for a special price.": "Empty = price by active customers (₹499 up to 500, ₹799 up to 1,500, ₹1,299 up to 3,000, then +₹40 per 100). Fill only for a special price.",
+  "Old price until": "Old price until",
+  "Till this date: old prices (₹375 / 1,085 / 2,075 / 4,050) and own free SMS. Empty = new prices.": "Till this date: old prices (₹375 / 1,085 / 2,075 / 4,050) and own free SMS. Empty = new prices.",
+  "Old price till {{date}}": "Old price till {{date}}"
 }

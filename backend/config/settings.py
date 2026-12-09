@@ -1,4 +1,5 @@
 """LCO Desk backend settings. All secrets come from environment variables (.env)."""
+import json
 import os
 from datetime import timedelta
 from decimal import Decimal
@@ -236,6 +237,22 @@ RENEWAL_OFFER_PRICES = {
     int(m): Decimal(p) for m, p in
     (pair.split(":") for pair in env_list("RENEWAL_OFFER_PRICES", "1:375,3:1085,6:2075,12:4050") if ":" in pair)
 }
+
+# Price by active customers (Rs). Each plan includes that many SMS a month (1 per customer).
+# .env (optional) PRICE_TIERS_JSON='[{"max":500,"sms":500,"prices":{"1":499,"3":1449,"6":2699,"12":4999}}, ...]'
+PRICE_TIERS = [
+    {"max": int(t["max"]), "sms": int(t["sms"]), "prices": {int(m): Decimal(str(p)) for m, p in t["prices"].items()}}
+    for t in json.loads(env("PRICE_TIERS_JSON", json.dumps([
+        {"max": 500, "sms": 500, "prices": {"1": 499, "3": 1449, "6": 2699, "12": 4999}},
+        {"max": 1500, "sms": 1500, "prices": {"1": 799, "3": 2319, "6": 4299, "12": 7999}},
+        {"max": 3000, "sms": 3000, "prices": {"1": 1299, "3": 3769, "6": 6999, "12": 12999}},
+    ])))
+]
+# Above the top plan: + Rs per extra 100 customers per month; multi-month totals use these multipliers.
+PRICE_PER_100_ABOVE_TOP = Decimal(env("PRICE_PER_100_ABOVE_TOP", "40"))
+PRICE_MONTH_MULTIPLIERS = {1: Decimal("1"), 3: Decimal("2.9"), 6: Decimal("5.4"), 12: Decimal("10")}
+# Operators already on LCO Desk when the new prices start keep the old flat prices this many days.
+LEGACY_PRICE_DAYS = int(env("LEGACY_PRICE_DAYS", "182"))
 
 PLATFORM_UPI_PAYEE_NAME = env("PLATFORM_UPI_PAYEE_NAME", "LCO Desk")
 PLATFORM_UPI_IDS = {

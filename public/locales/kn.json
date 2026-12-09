@@ -3084,5 +3084,17 @@
   "{{from}} gave {{to}}": "{{from}} → {{to}} ಅವರಿಗೆ ನೀಡಿದರು",
   "{{n}} could not be saved. Tap to see why.": "{{n}} ಉಳಿಸಲಾಗಲಿಲ್ಲ. ಕಾರಣ ನೋಡಲು ಒತ್ತಿ.",
   "{{n}} offline payments saved: {{receipts}}": "{{n}} ಆಫ್‌ಲೈನ್ ಪಾವತಿಗಳು ಉಳಿಸಲಾಗಿದೆ: {{receipts}}",
-  "{{n}} payments ({{amount}}) waiting for internet": "{{n}} ಪಾವತಿಗಳು ({{amount}}) ಇಂಟರ್ನೆಟ್‌ಗಾಗಿ ಕಾಯುತ್ತಿವೆ"
+  "{{n}} payments ({{amount}}) waiting for internet": "{{n}} ಪಾವತಿಗಳು ({{amount}}) ಇಂಟರ್ನೆಟ್‌ಗಾಗಿ ಕಾಯುತ್ತಿವೆ",
+  "{{free}} SMS included every month. After that, ₹{{rate}} per SMS from SMS you buy.": "ಪ್ರತಿ ತಿಂಗಳು {{free}} SMS ಸೇರಿವೆ. ಅದರ ನಂತರ, ನೀವು ಖರೀದಿಸಿದ SMS ನಿಂದ ಪ್ರತಿ SMSಗೆ ₹{{rate}}.",
+  "Your plan": "ನಿಮ್ಮ ಪ್ಲಾನ್",
+  "Up to {{n}} customers": "{{n}} ಗ್ರಾಹಕರವರೆಗೆ",
+  "Above {{n}} customers": "{{n}} ಕ್ಕಿಂತ ಹೆಚ್ಚು ಗ್ರಾಹಕರು",
+  "SMS included every month": "ಪ್ರತಿ ತಿಂಗಳು ಸೇರಿದ SMS",
+  "Your current price stays till {{date}}. After that: ₹{{amount}} / month for your {{n}} active customers, with {{sms}} SMS included every month.": "ನಿಮ್ಮ ಈಗಿನ ಬೆಲೆ {{date}} ವರೆಗೆ ಇರುತ್ತದೆ. ಅದರ ನಂತರ: ನಿಮ್ಮ {{n}} ಸಕ್ರಿಯ ಗ್ರಾಹಕರಿಗೆ ತಿಂಗಳಿಗೆ ₹{{amount}}, ಪ್ರತಿ ತಿಂಗಳು {{sms}} SMS ಸೇರಿವೆ.",
+  "Price is by active customers and is checked when you renew.": "ಬೆಲೆ ಸಕ್ರಿಯ ಗ್ರಾಹಕರ ಸಂಖ್ಯೆಯ ಮೇಲೆ ಆಧಾರಿತ; ನವೀಕರಿಸುವಾಗ ಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ.",
+  "By customer count": "ಗ್ರಾಹಕರ ಸಂಖ್ಯೆಯ ಪ್ರಕಾರ",
+  "Empty = price by active customers (₹499 up to 500, ₹799 up to 1,500, ₹1,299 up to 3,000, then +₹40 per 100). Fill only for a special price.": "ಖಾಲಿ = ಸಕ್ರಿಯ ಗ್ರಾಹಕರ ಪ್ರಕಾರ ಬೆಲೆ (500 ವರೆಗೆ ₹499, 1,500 ವರೆಗೆ ₹799, 3,000 ವರೆಗೆ ₹1,299, ನಂತರ ಪ್ರತಿ 100ಕ್ಕೆ +₹40). ವಿಶೇಷ ಬೆಲೆಗೆ ಮಾತ್ರ ತುಂಬಿ.",
+  "Old price until": "ಹಳೆಯ ಬೆಲೆ ವರೆಗೆ",
+  "Till this date: old prices (₹375 / 1,085 / 2,075 / 4,050) and own free SMS. Empty = new prices.": "ಈ ದಿನಾಂಕದವರೆಗೆ: ಹಳೆಯ ಬೆಲೆಗಳು (₹375 / 1,085 / 2,075 / 4,050) ಮತ್ತು ಸ್ವಂತ ಉಚಿತ SMS. ಖಾಲಿ = ಹೊಸ ಬೆಲೆಗಳು.",
+  "Old price till {{date}}": "{{date}} ವರೆಗೆ ಹಳೆಯ ಬೆಲೆ"
 }

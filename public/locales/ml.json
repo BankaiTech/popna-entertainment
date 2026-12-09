@@ -3084,5 +3084,17 @@
   "{{from}} gave {{to}}": "{{from}} → {{to}}-ന് നൽകി",
   "{{n}} could not be saved. Tap to see why.": "{{n}} എണ്ണം സേവ് ചെയ്യാനായില്ല. കാരണം കാണാൻ തൊടുക.",
   "{{n}} offline payments saved: {{receipts}}": "{{n}} ഓഫ്‌ലൈൻ പേയ്മെന്റുകൾ സേവ് ചെയ്തു: {{receipts}}",
-  "{{n}} payments ({{amount}}) waiting for internet": "{{n}} പേയ്മെന്റുകൾ ({{amount}}) ഇന്റർനെറ്റിനായി കാത്തിരിക്കുന്നു"
+  "{{n}} payments ({{amount}}) waiting for internet": "{{n}} പേയ്മെന്റുകൾ ({{amount}}) ഇന്റർനെറ്റിനായി കാത്തിരിക്കുന്നു",
+  "{{free}} SMS included every month. After that, ₹{{rate}} per SMS from SMS you buy.": "ഓരോ മാസവും {{free}} SMS ഉൾപ്പെടുന്നു. അതിനു ശേഷം, നിങ്ങൾ വാങ്ങുന്ന SMS-ൽ നിന്ന് ഒരു SMS-ന് ₹{{rate}}.",
+  "Your plan": "നിങ്ങളുടെ പ്ലാൻ",
+  "Up to {{n}} customers": "{{n}} ഉപഭോക്താക്കൾ വരെ",
+  "Above {{n}} customers": "{{n}}-ൽ കൂടുതൽ ഉപഭോക്താക്കൾ",
+  "SMS included every month": "ഓരോ മാസവും ഉൾപ്പെടുന്ന SMS",
+  "Your current price stays till {{date}}. After that: ₹{{amount}} / month for your {{n}} active customers, with {{sms}} SMS included every month.": "നിങ്ങളുടെ ഇപ്പോഴത്തെ വില {{date}} വരെ തുടരും. അതിനു ശേഷം: നിങ്ങളുടെ {{n}} സജീവ ഉപഭോക്താക്കൾക്ക് മാസം ₹{{amount}}, ഓരോ മാസവും {{sms}} SMS ഉൾപ്പെടെ.",
+  "Price is by active customers and is checked when you renew.": "വില സജീവ ഉപഭോക്താക്കളുടെ എണ്ണം അനുസരിച്ചാണ്; പുതുക്കുമ്പോൾ പരിശോധിക്കും.",
+  "By customer count": "ഉപഭോക്താക്കളുടെ എണ്ണം അനുസരിച്ച്",
+  "Empty = price by active customers (₹499 up to 500, ₹799 up to 1,500, ₹1,299 up to 3,000, then +₹40 per 100). Fill only for a special price.": "ശൂന്യം = സജീവ ഉപഭോക്താക്കൾ അനുസരിച്ച് വില (500 വരെ ₹499, 1,500 വരെ ₹799, 3,000 വരെ ₹1,299, പിന്നെ ഓരോ 100-നും +₹40). പ്രത്യേക വിലയ്ക്ക് മാത്രം പൂരിപ്പിക്കുക.",
+  "Old price until": "പഴയ വില വരെ",
+  "Till this date: old prices (₹375 / 1,085 / 2,075 / 4,050) and own free SMS. Empty = new prices.": "ഈ തീയതി വരെ: പഴയ വിലകൾ (₹375 / 1,085 / 2,075 / 4,050), സ്വന്തം സൗജന്യ SMS. ശൂന്യം = പുതിയ വിലകൾ.",
+  "Old price till {{date}}": "{{date}} വരെ പഴയ വില"
 }

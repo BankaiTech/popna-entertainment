@@ -27,6 +27,7 @@ from customers.models import Customer
 
 from .models import Distributor, Organization, PlatformPayment, SignupRequest
 from . import billing as platform_billing
+from .pricing import plan_summary
 from . import cashfree, payu
 from .services import delete_organization, generate_password
 
@@ -286,6 +287,7 @@ def my_plan(request):
             "monthly_fee": str(platform_billing.money(org.monthly_fee)) if org.monthly_fee is not None else None,
             "special_fee": org.monthly_fee is not None,
             "renewal_options": platform_billing.renewal_options(org),
+            "plan": plan_summary(org),
         },
         "sms": platform_billing.sms_usage(org),
         "estimate": platform_billing.sms_estimate(org),

@@ -39,7 +39,9 @@ def free_used_this_month(org_id):
 
 def reserve_sms(org_id):
     """Pick how the next SMS is paid: 'free', 'credit', or None (no balance). Credits are taken atomically."""
-    free_limit = Organization.objects.filter(pk=org_id).values_list("sms_free_per_month", flat=True).first() or 0
+    from .pricing import free_sms_limit_cached
+
+    free_limit = free_sms_limit_cached(org_id)
     if free_used_this_month(org_id) < free_limit:
         return "free"
     if Organization.objects.filter(pk=org_id, sms_credits__gt=0).update(sms_credits=F("sms_credits") - 1):
@@ -64,12 +66,20 @@ def renewal_price(org, months):
     """
     Total Rs for renewing `months` months. Never from the browser.
     - Operator with a special monthly fee (set by the platform admin): fee x months.
-    - Everyone else: the offer price (settings.RENEWAL_OFFER_PRICES), only for those month choices.
+    - Joined before the new prices, until legacy_price_until: the old flat offer (settings.RENEWAL_OFFER_PRICES).
+    - Everyone else: the plan for their active customers (orgs/pricing.py).
     Returns None when that choice is not on offer.
     """
+    from .pricing import active_customers, legacy_active, plan_for
+
+    if months not in RENEWAL_CHOICES:
+        return None
     if org.monthly_fee is not None:
         return money(org.monthly_fee * months)
-    price = settings.RENEWAL_OFFER_PRICES.get(months)
+    if legacy_active(org):
+        price = settings.RENEWAL_OFFER_PRICES.get(months)
+        return money(price) if price is not None else None
+    price = plan_for(active_customers(org))["prices"].get(months)
     return money(price) if price is not None else None
 
 
@@ -94,9 +104,11 @@ def renewal_options(org):
 def sms_usage(org):
     from notifications.models import SmsMessage
 
+    from .pricing import effective_free_sms
+
     sent = SmsMessage.objects.filter(organization=org, status=SmsMessage.Status.SENT, sent_at__gte=month_start())
     return {
-        "free_limit": org.sms_free_per_month,
+        "free_limit": effective_free_sms(org),
         "free_used": sent.filter(billed_as="free").count(),
         "credits_used": sent.filter(billed_as="credit").count(),
         "credits_left": org.sms_credits,
@@ -128,7 +140,10 @@ def sms_estimate(org):
     receipts = cable + (internet if org.internet_payment_sms_enabled else 0)
     reminders = (cable + (internet if org.internet_reminders_enabled else 0)) * stages
     total = receipts + reminders
-    extra = max(0, total - org.sms_free_per_month)
+    from .pricing import effective_free_sms
+
+    free = effective_free_sms(org)
+    extra = max(0, total - free)
     return {
         "cable_customers": cable,
         "internet_customers": internet,
@@ -139,7 +154,7 @@ def sms_estimate(org):
         "receipts": receipts,
         "reminders": reminders,
         "total": total,
-        "free": org.sms_free_per_month,
+        "free": free,
         "extra": extra,
         "extra_cost": str(money(extra * org.sms_rate)),
     }

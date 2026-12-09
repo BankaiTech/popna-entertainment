@@ -40,6 +40,7 @@ export function RenewSection({ plan, onChanged }: { plan: MyPlan; onChanged: () 
   const [months, setMonths] = useState(best?.months ?? 1);
   const chosen = options.find((o) => o.months === months) ?? options[0];
   const oneMonth = options.find((o) => o.months === 1);
+  const pp = plan.subscription.plan;
   const state = plan.subscription.state;
   const stateLabel = state === 'expired' ? tr('Expired') : state === 'not_started' ? tr('Not started') : tr('Active');
 
@@ -56,8 +57,33 @@ export function RenewSection({ plan, onChanged }: { plan: MyPlan; onChanged: () 
           <Row label={tr('Days left')} value={plan.subscription.daysLeft} />
         )}
         <Row label={tr('Monthly fee')} value={oneMonth ? rupees(oneMonth.amount) : tr('Not set')} />
+        {pp && pp.basis === 'customers' && (
+          <>
+            <Row label={tr('Your plan')} value={pp.planCustom || pp.planMax == null
+              ? tr('Above {{n}} customers', { n: (3000).toLocaleString('en-IN') })
+              : tr('Up to {{n}} customers', { n: pp.planMax.toLocaleString('en-IN') })} />
+            <Row label={tr('Active customers')} value={pp.activeCustomers.toLocaleString('en-IN')} />
+            <Row label={tr('SMS included every month')} value={pp.smsIncluded.toLocaleString('en-IN')} />
+          </>
+        )}
         <Row label={tr('Your ID')} value={<span className="font-mono">{plan.organizationId}</span>} />
       </div>
+
+      {pp?.basis === 'legacy' && pp.legacyUntil && (
+        <p className="rounded-lg bg-blue-50 dark:bg-blue-900/20 p-3 text-sm text-blue-900 dark:text-blue-200">
+          {tr('Your current price stays till {{date}}. After that: ₹{{amount}} / month for your {{n}} active customers, with {{sms}} SMS included every month.', {
+            date: formatDateIN(pp.legacyUntil),
+            amount: Number(pp.newPlanAfterLegacy ?? pp.planMonthly).toLocaleString('en-IN'),
+            n: pp.activeCustomers.toLocaleString('en-IN'),
+            sms: pp.planSms.toLocaleString('en-IN'),
+          })}
+        </p>
+      )}
+      {pp?.basis === 'customers' && (
+        <p className="text-xs text-muted-foreground">
+          {tr('Price is by active customers and is checked when you renew.')}
+        </p>
+      )}
 
       {!chosen ? (
         <p className="text-sm text-muted-foreground">{tr('Your monthly fee is not set yet. Contact LCO Desk to renew.')}</p>
@@ -180,7 +206,7 @@ export default function PlanAndSms() {
       <div>
         <h2 className="text-base sm:text-lg font-semibold">{tr('Plan & SMS')}</h2>
         <p className="text-sm text-muted-foreground mt-1">
-          {tr('{{free}} SMS free every month. After that, ₹{{rate}} per SMS from SMS you buy.', { free: sms.freeLimit, rate: rate.toFixed(2) })}
+          {tr('{{free}} SMS included every month. After that, ₹{{rate}} per SMS from SMS you buy.', { free: sms.freeLimit.toLocaleString('en-IN'), rate: rate.toFixed(2) })}
         </p>
       </div>
 

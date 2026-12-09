@@ -24,7 +24,7 @@ OWNER_EDITABLE = [
 PLATFORM_CONTROLLED = [
     "status", "distributor", "subscription_start", "subscription_end", "allowed_modules",
     "allowed_settings_tabs", "max_providers", "max_plans",
-    "monthly_fee", "sms_free_per_month", "sms_rate", "sms_credits", "app_language",
+    "monthly_fee", "legacy_price_until", "sms_free_per_month", "sms_rate", "sms_credits", "app_language",
 ]
 COMPUTED = [
     "industry_type", "subscription_state", "days_left", "providers_used", "plans_used", "internet_sms_available",
@@ -115,13 +115,21 @@ class OrganizationSerializer(OrgComputedMixin, serializers.ModelSerializer):
     # The owner's login name, so the app owner knows which account a password reset applies to.
     owner_login = serializers.SerializerMethodField()
     sms_free_used = serializers.SerializerMethodField()
+    sms_free_limit = serializers.SerializerMethodField()
 
     class Meta:
         model = Organization
         fields = [
             "id", "name", "code", *PLATFORM_CONTROLLED, *OWNER_EDITABLE, *COMPUTED, "created_at",
             "owner_name", "owner_username", "owner_password", "renew_months", "owner_login", "sms_free_used",
+            "sms_free_limit",
         ]
+
+    def get_sms_free_limit(self, obj):
+        """Free SMS this month after the plan by customer count (may be more than sms_free_per_month)."""
+        from .pricing import effective_free_sms
+
+        return effective_free_sms(obj)
 
     def get_sms_free_used(self, obj):
         from .billing import free_used_this_month

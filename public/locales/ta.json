@@ -3085,5 +3085,17 @@
   "{{from}} gave {{to}}": "{{from}} → {{to}} கொடுத்தார்",
   "{{n}} could not be saved. Tap to see why.": "{{n}} சேமிக்க முடியவில்லை. காரணம் பார்க்கத் தொடுங்கள்.",
   "{{n}} offline payments saved: {{receipts}}": "{{n}} ஆஃப்லைன் கட்டணங்கள் சேமிக்கப்பட்டன: {{receipts}}",
-  "{{n}} payments ({{amount}}) waiting for internet": "{{n}} கட்டணங்கள் ({{amount}}) இணையத்திற்காகக் காத்திருக்கின்றன"
+  "{{n}} payments ({{amount}}) waiting for internet": "{{n}} கட்டணங்கள் ({{amount}}) இணையத்திற்காகக் காத்திருக்கின்றன",
+  "{{free}} SMS included every month. After that, ₹{{rate}} per SMS from SMS you buy.": "ஒவ்வொரு மாதமும் {{free}} SMS இலவசமாக அடங்கும். அதன் பிறகு, நீங்கள் வாங்கும் SMS-இலிருந்து ஒரு SMS-க்கு ₹{{rate}}.",
+  "Your plan": "உங்கள் திட்டம்",
+  "Up to {{n}} customers": "{{n}} வாடிக்கையாளர்கள் வரை",
+  "Above {{n}} customers": "{{n}} வாடிக்கையாளர்களுக்கு மேல்",
+  "SMS included every month": "மாதந்தோறும் அடங்கிய SMS",
+  "Your current price stays till {{date}}. After that: ₹{{amount}} / month for your {{n}} active customers, with {{sms}} SMS included every month.": "உங்கள் தற்போதைய விலை {{date}} வரை தொடரும். அதன் பிறகு: உங்கள் {{n}} செயலில் உள்ள வாடிக்கையாளர்களுக்கு மாதம் ₹{{amount}}, ஒவ்வொரு மாதமும் {{sms}} SMS அடங்கும்.",
+  "Price is by active customers and is checked when you renew.": "விலை செயலில் உள்ள வாடிக்கையாளர் எண்ணிக்கையைப் பொறுத்தது; புதுப்பிக்கும்போது சரிபார்க்கப்படும்.",
+  "By customer count": "வாடிக்கையாளர் எண்ணிக்கைப்படி",
+  "Empty = price by active customers (₹499 up to 500, ₹799 up to 1,500, ₹1,299 up to 3,000, then +₹40 per 100). Fill only for a special price.": "காலியாக விட்டால் = செயலில் உள்ள வாடிக்கையாளர்படி விலை (500 வரை ₹499, 1,500 வரை ₹799, 3,000 வரை ₹1,299, அதன் மேல் ஒவ்வொரு 100-க்கும் +₹40). சிறப்பு விலைக்கு மட்டும் நிரப்பவும்.",
+  "Old price until": "பழைய விலை வரை",
+  "Till this date: old prices (₹375 / 1,085 / 2,075 / 4,050) and own free SMS. Empty = new prices.": "இந்த தேதி வரை: பழைய விலை (₹375 / 1,085 / 2,075 / 4,050) மற்றும் தனி இலவச SMS. காலி = புதிய விலை.",
+  "Old price till {{date}}": "{{date}} வரை பழைய விலை"
 }

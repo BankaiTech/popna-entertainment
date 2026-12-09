@@ -112,9 +112,13 @@ class Organization(TimeStampedModel):
     # Field staff rules
     # Platform billing, set per operator by the app owner (superadmin).
     monthly_fee = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True,
-                                      help_text="LCO Desk fee per month (Rs). Empty = not set")
-    sms_free_per_month = models.PositiveIntegerField(default=70, help_text="Free SMS every month")
-    sms_rate = models.DecimalField(max_digits=6, decimal_places=2, default=Decimal("0.30"),
+                                      help_text="Special LCO Desk fee per month (Rs). Empty = price by customer count")
+    # Operators who joined before customer-count pricing keep the old flat offer prices until this date.
+    legacy_price_until = models.DateField(null=True, blank=True,
+                                          help_text="Old flat prices until this date. Empty = new prices")
+    sms_free_per_month = models.PositiveIntegerField(default=70, help_text="Free SMS every month (at least; "
+                                                     "the plan by customer count may include more)")
+    sms_rate = models.DecimalField(max_digits=6, decimal_places=2, default=Decimal("0.35"),
                                    help_text="Rs per SMS after the free ones")
     sms_credits = models.PositiveIntegerField(default=0, help_text="Paid SMS left (bought, not yet used)")
 
@@ -134,6 +138,9 @@ class Organization(TimeStampedModel):
         self.gstin = (self.gstin or "").upper()
         self.code = (self.code or "").upper()
         super().save(*args, **kwargs)
+        if self.pk:  # free SMS limit may change with fee / plan / legacy date
+            from django.core.cache import cache
+            cache.delete(f"sms_free_limit:{self.pk}")
 
     def subscription_state(self, today=None):
         """'active' | 'expired' | 'not_started'. Uses the Indian date, not the server's UTC date."""

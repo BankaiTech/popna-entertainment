@@ -39,6 +39,20 @@ export interface PlatformPayment {
   gatewayOrderId: string;
 }
 
+export interface PricePlan {
+  activeCustomers: number;
+  /** special = admin's fee; legacy = old flat prices until legacyUntil; customers = new plan by customer count */
+  basis: 'special' | 'legacy' | 'customers';
+  planMax: number | null;
+  planCustom: boolean;
+  planMonthly: string;
+  /** SMS included in the plan by customer count (also during legacy, for the 'after that' note). */
+  planSms: number;
+  smsIncluded: number;
+  legacyUntil: string | null;
+  newPlanAfterLegacy: string | null;
+}
+
 export interface MyPlan {
   organizationId: number;
   organizationName: string;
@@ -52,6 +66,8 @@ export interface MyPlan {
     specialFee: boolean;
     /** Renewal choices worked out by the server (offer prices, or special fee x months). */
     renewalOptions: { months: number; amount: string; perMonth: string; save: string }[];
+    /** Plan by active customers (SMS included). Optional so an older server still works. */
+    plan?: PricePlan;
   };
   sms: {
     freeLimit: number;

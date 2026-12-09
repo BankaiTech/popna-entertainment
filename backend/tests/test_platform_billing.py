@@ -19,6 +19,8 @@ class SmsQuotaTests(TestCase):
     def setUp(self):
         self.org = make_org("QTA")
         self.org.sms_free_per_month = 2
+        # old flat price: the org's own free SMS setting applies (new plans include more)
+        self.org.legacy_price_until = timezone.localdate() + timedelta(days=30)
         self.org.save()
 
     def _msgs(self, n, prefix="m"):
@@ -63,11 +65,16 @@ class EstimateTests(TestCase):
         make_customer(org, cable, mobile="")  # no mobile = no SMS
         make_customer(org, net, mobile="9876500001", sms_opt_in=True)
         org.sms_free_per_month = 5
+        org.sms_rate = Decimal("0.30")
         org.second_reminder_days_before = 1
         org.save()
         e = sms_estimate(org)
         self.assertEqual((e["cable_customers"], e["receipts"], e["reminders"], e["total"]), (3, 3, 6, 9))
-        self.assertEqual((e["extra"], e["extra_cost"]), (4, "1.20"))
+        self.assertEqual((e["free"], e["extra"]), (500, 0))  # new plan: 500 SMS included
+        org.legacy_price_until = timezone.localdate() + timedelta(days=30)
+        org.save()
+        e = sms_estimate(org)
+        self.assertEqual((e["extra"], e["extra_cost"]), (4, "1.20"))  # old plan: own 5 free
         org.internet_payment_sms_enabled = True
         org.internet_reminders_enabled = True
         org.save()
@@ -146,7 +153,9 @@ class PlatformPaymentTests(TestCase):
                                 format="json").status_code, 201)
 
     def test_no_special_fee_means_offer_prices(self):
+        # existing operators keep the old offer prices until legacy_price_until
         self.org.monthly_fee = None
+        self.org.legacy_price_until = timezone.localdate() + timedelta(days=30)
         self.org.save()
         c = client_for(self.owner)
         options = c.get("/api/my-plan").json()["subscription"]["renewal_options"]

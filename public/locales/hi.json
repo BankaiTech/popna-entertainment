@@ -3084,5 +3084,17 @@
   "{{from}} gave {{to}}": "{{from}} ने {{to}} को दिया",
   "{{n}} could not be saved. Tap to see why.": "{{n}} सेव नहीं हुए। कारण देखने के लिए टैप करें।",
   "{{n}} offline payments saved: {{receipts}}": "{{n}} ऑफ़लाइन भुगतान सेव हुए: {{receipts}}",
-  "{{n}} payments ({{amount}}) waiting for internet": "{{n}} भुगतान ({{amount}}) इंटरनेट का इंतज़ार कर रहे हैं"
+  "{{n}} payments ({{amount}}) waiting for internet": "{{n}} भुगतान ({{amount}}) इंटरनेट का इंतज़ार कर रहे हैं",
+  "{{free}} SMS included every month. After that, ₹{{rate}} per SMS from SMS you buy.": "हर महीने {{free}} SMS शामिल हैं। उसके बाद, आपके खरीदे गए SMS से ₹{{rate}} प्रति SMS।",
+  "Your plan": "आपका प्लान",
+  "Up to {{n}} customers": "{{n}} ग्राहकों तक",
+  "Above {{n}} customers": "{{n}} से अधिक ग्राहक",
+  "SMS included every month": "हर महीने शामिल SMS",
+  "Your current price stays till {{date}}. After that: ₹{{amount}} / month for your {{n}} active customers, with {{sms}} SMS included every month.": "आपकी मौजूदा कीमत {{date}} तक रहेगी। उसके बाद: आपके {{n}} सक्रिय ग्राहकों के लिए ₹{{amount}} / महीना, हर महीने {{sms}} SMS शामिल।",
+  "Price is by active customers and is checked when you renew.": "कीमत सक्रिय ग्राहकों के हिसाब से है और रिन्यू करते समय जाँची जाती है।",
+  "By customer count": "ग्राहक संख्या के अनुसार",
+  "Empty = price by active customers (₹499 up to 500, ₹799 up to 1,500, ₹1,299 up to 3,000, then +₹40 per 100). Fill only for a special price.": "खाली = सक्रिय ग्राहकों के हिसाब से कीमत (500 तक ₹499, 1,500 तक ₹799, 3,000 तक ₹1,299, फिर हर 100 पर +₹40)। केवल विशेष कीमत के लिए भरें।",
+  "Old price until": "पुरानी कीमत तक",
+  "Till this date: old prices (₹375 / 1,085 / 2,075 / 4,050) and own free SMS. Empty = new prices.": "इस तारीख तक: पुरानी कीमतें (₹375 / 1,085 / 2,075 / 4,050) और अपने मुफ़्त SMS। खाली = नई कीमतें।",
+  "Old price till {{date}}": "{{date}} तक पुरानी कीमत"
 }
