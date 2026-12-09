@@ -41,16 +41,12 @@ export interface PlatformPayment {
 
 export interface PricePlan {
   activeCustomers: number;
-  /** special = admin's fee; legacy = old flat prices until legacyUntil; customers = new plan by customer count */
-  basis: 'special' | 'legacy' | 'customers';
+  /** special = admin's fee; customers = plan by active customer count (same for every operator) */
+  basis: 'special' | 'customers';
   planMax: number | null;
   planCustom: boolean;
   planMonthly: string;
-  /** SMS included in the plan by customer count (also during legacy, for the 'after that' note). */
-  planSms: number;
   smsIncluded: number;
-  legacyUntil: string | null;
-  newPlanAfterLegacy: string | null;
 }
 
 export interface MyPlan {

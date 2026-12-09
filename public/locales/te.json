@@ -3090,11 +3090,7 @@
   "Up to {{n}} customers": "{{n}} కస్టమర్ల వరకు",
   "Above {{n}} customers": "{{n}} కంటే ఎక్కువ కస్టమర్లు",
   "SMS included every month": "ప్రతి నెలా చేర్చిన SMS",
-  "Your current price stays till {{date}}. After that: ₹{{amount}} / month for your {{n}} active customers, with {{sms}} SMS included every month.": "మీ ప్రస్తుత ధర {{date}} వరకు ఉంటుంది. ఆ తర్వాత: మీ {{n}} యాక్టివ్ కస్టమర్లకు నెలకు ₹{{amount}}, ప్రతి నెలా {{sms}} SMS చేర్చబడతాయి.",
   "Price is by active customers and is checked when you renew.": "ధర యాక్టివ్ కస్టమర్ల సంఖ్యను బట్టి ఉంటుంది, రిన్యూ చేసినప్పుడు తనిఖీ చేయబడుతుంది.",
   "By customer count": "కస్టమర్ల సంఖ్య ప్రకారం",
-  "Empty = price by active customers (₹499 up to 500, ₹799 up to 1,500, ₹1,299 up to 3,000, then +₹40 per 100). Fill only for a special price.": "ఖాళీ = యాక్టివ్ కస్టమర్ల ప్రకారం ధర (500 వరకు ₹499, 1,500 వరకు ₹799, 3,000 వరకు ₹1,299, ఆపై ప్రతి 100కి +₹40). ప్రత్యేక ధరకు మాత్రమే నింపండి.",
-  "Old price until": "పాత ధర వరకు",
-  "Till this date: old prices (₹375 / 1,085 / 2,075 / 4,050) and own free SMS. Empty = new prices.": "ఈ తేదీ వరకు: పాత ధరలు (₹375 / 1,085 / 2,075 / 4,050) మరియు స్వంత ఉచిత SMS. ఖాళీ = కొత్త ధరలు.",
-  "Old price till {{date}}": "{{date}} వరకు పాత ధర"
+  "Empty = price by active customers (₹499 up to 500, ₹799 up to 1,500, ₹1,299 up to 3,000, then +₹40 per 100). Fill only for a special price.": "ఖాళీ = యాక్టివ్ కస్టమర్ల ప్రకారం ధర (500 వరకు ₹499, 1,500 వరకు ₹799, 3,000 వరకు ₹1,299, ఆపై ప్రతి 100కి +₹40). ప్రత్యేక ధరకు మాత్రమే నింపండి."
 }

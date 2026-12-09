@@ -34,7 +34,7 @@ const emptyForm = () => {
     return {
         name: '', code: '', ownerName: '', ownerUsername: '', ownerPassword: '', ownerMobile: '',
         subscriptionStart: today, subscriptionEnd: addDays(today, 364), maxProviders: '', maxPlans: '',
-        monthlyFee: '', legacyPriceUntil: '', smsFreePerMonth: '70', smsRate: '0.35', smsCredits: '0',
+        monthlyFee: '', smsFreePerMonth: '70', smsRate: '0.35', smsCredits: '0',
         appLanguage: 'ta',
     };
 };
@@ -187,7 +187,6 @@ const Organizations = () => {
             maxProviders: org.maxProviders == null ? '' : String(org.maxProviders),
             maxPlans: org.maxPlans == null ? '' : String(org.maxPlans),
             monthlyFee: org.monthlyFee == null ? '' : String(org.monthlyFee),
-            legacyPriceUntil: org.legacyPriceUntil ?? '',
             smsFreePerMonth: String(org.smsFreePerMonth ?? 70),
             smsRate: String(org.smsRate ?? 0.35),
             smsCredits: String(org.smsCredits ?? 0),
@@ -209,7 +208,6 @@ const Organizations = () => {
             maxProviders: limitValue(form.maxProviders),
             maxPlans: limitValue(form.maxPlans),
             monthlyFee: form.monthlyFee.trim() === '' ? null : Math.max(0, Number(form.monthlyFee)),
-            legacyPriceUntil: form.legacyPriceUntil || null,
             smsFreePerMonth: Math.max(0, Math.floor(Number(form.smsFreePerMonth) || 0)),
             smsRate: Math.max(0, Number(form.smsRate) || 0),
             smsCredits: Math.max(0, Math.floor(Number(form.smsCredits) || 0)),
@@ -305,7 +303,7 @@ const Organizations = () => {
                                     <dt className="text-muted-foreground">{tr('Connection products')}</dt>
                                     <dd>{usage(org.plansUsed, org.maxPlans)}</dd>
                                     <dt className="text-muted-foreground">{tr('Monthly fee')}</dt>
-                                    <dd>{org.monthlyFee != null ? `₹${org.monthlyFee}` : org.legacyPriceUntil && org.legacyPriceUntil >= todayInIndia() ? tr('Old price till {{date}}', { date: formatDateIN(org.legacyPriceUntil) }) : tr('By customer count')}</dd>
+                                    <dd>{org.monthlyFee != null ? `₹${org.monthlyFee}` : tr('By customer count')}</dd>
                                     <dt className="text-muted-foreground">{tr('Free SMS this month')}</dt>
                                     <dd>{org.smsFreeUsed ?? 0} / {org.smsFreeLimit ?? org.smsFreePerMonth ?? 70}</dd>
                                     <dt className="text-muted-foreground">{tr('Paid SMS balance')}</dt>
@@ -475,14 +473,6 @@ const Organizations = () => {
                                             onChange={(e) => setForm({ ...form, monthlyFee: e.target.value })} placeholder={tr('By customer count')} />
                                         <span className="block text-xs text-muted-foreground mt-1">
                                             {tr('Empty = price by active customers (₹499 up to 500, ₹799 up to 1,500, ₹1,299 up to 3,000, then +₹40 per 100). Fill only for a special price.')}
-                                        </span>
-                                    </label>
-                                    <label className="block text-sm">
-                                        <span className="block font-medium mb-1">{tr('Old price until')}</span>
-                                        <Input type="date" value={form.legacyPriceUntil}
-                                            onChange={(e) => setForm({ ...form, legacyPriceUntil: e.target.value })} />
-                                        <span className="block text-xs text-muted-foreground mt-1">
-                                            {tr('Till this date: old prices (₹375 / 1,085 / 2,075 / 4,050) and own free SMS. Empty = new prices.')}
                                         </span>
                                     </label>
                                     <label className="block text-sm">

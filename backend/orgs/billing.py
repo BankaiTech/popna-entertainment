@@ -66,19 +66,15 @@ def renewal_price(org, months):
     """
     Total Rs for renewing `months` months. Never from the browser.
     - Operator with a special monthly fee (set by the platform admin): fee x months.
-    - Joined before the new prices, until legacy_price_until: the old flat offer (settings.RENEWAL_OFFER_PRICES).
     - Everyone else: the plan for their active customers (orgs/pricing.py).
     Returns None when that choice is not on offer.
     """
-    from .pricing import active_customers, legacy_active, plan_for
+    from .pricing import active_customers, plan_for
 
     if months not in RENEWAL_CHOICES:
         return None
     if org.monthly_fee is not None:
         return money(org.monthly_fee * months)
-    if legacy_active(org):
-        price = settings.RENEWAL_OFFER_PRICES.get(months)
-        return money(price) if price is not None else None
     price = plan_for(active_customers(org))["prices"].get(months)
     return money(price) if price is not None else None
 

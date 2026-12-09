@@ -231,13 +231,6 @@ PAYU_FALLBACK_EMAIL = env("PAYU_FALLBACK_EMAIL", "payments@lcodesk.in")  # PayU 
 PAYU_SANDBOX_ORG_IDS = {int(x) for x in env_list("PAYU_SANDBOX_ORG_IDS", "") if x.strip().isdigit()}
 
 # Where operators pay LCO Desk (SMS packs, renewals). The app opens the chosen UPI app with this ID.
-# Renewal offer prices (months: total Rs) for every operator with no special monthly fee.
-# .env format: RENEWAL_OFFER_PRICES=1:375,3:1085,6:2075,12:4050
-RENEWAL_OFFER_PRICES = {
-    int(m): Decimal(p) for m, p in
-    (pair.split(":") for pair in env_list("RENEWAL_OFFER_PRICES", "1:375,3:1085,6:2075,12:4050") if ":" in pair)
-}
-
 # Price by active customers (Rs). Each plan includes that many SMS a month (1 per customer).
 # .env (optional) PRICE_TIERS_JSON='[{"max":500,"sms":500,"prices":{"1":499,"3":1449,"6":2699,"12":4999}}, ...]'
 PRICE_TIERS = [
@@ -251,8 +244,6 @@ PRICE_TIERS = [
 # Above the top plan: + Rs per extra 100 customers per month; multi-month totals use these multipliers.
 PRICE_PER_100_ABOVE_TOP = Decimal(env("PRICE_PER_100_ABOVE_TOP", "40"))
 PRICE_MONTH_MULTIPLIERS = {1: Decimal("1"), 3: Decimal("2.9"), 6: Decimal("5.4"), 12: Decimal("10")}
-# Operators already on LCO Desk when the new prices start keep the old flat prices this many days.
-LEGACY_PRICE_DAYS = int(env("LEGACY_PRICE_DAYS", "182"))
 
 PLATFORM_UPI_PAYEE_NAME = env("PLATFORM_UPI_PAYEE_NAME", "LCO Desk")
 PLATFORM_UPI_IDS = {

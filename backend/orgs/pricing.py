@@ -6,19 +6,17 @@
   More than 3,000          Rs 1,299 + Rs 40 per extra 100 customers; SMS included = number of customers
 
   3 / 6 / 12 months cost less (settings.PRICE_TIERS). Extra SMS beyond the included ones use paid credits
-  (organization.sms_rate, Rs 0.35 for new operators).
+  (organization.sms_rate, Rs 0.35).
 
-Who pays what (first match wins):
+Who pays what (same rules for every operator, old and new):
   1. A special monthly fee set by the platform admin (organization.monthly_fee).
-  2. Operators that joined before these prices: the old flat offer prices until organization.legacy_price_until.
-  3. Everyone else: the plan for their number of active customers (counted when they renew).
+  2. Everyone else: the plan for their number of active customers (counted when they renew).
 """
 import math
 from decimal import ROUND_HALF_UP, Decimal
 
 from django.conf import settings
 from django.core.cache import cache
-from django.utils import timezone
 
 
 def _money(v):
@@ -29,11 +27,6 @@ def active_customers(org):
     from customers.models import Customer
 
     return Customer.objects.filter(organization=org, status=Customer.Status.ACTIVE).count()
-
-
-def legacy_active(org, today=None):
-    today = today or timezone.localdate()
-    return org.legacy_price_until is not None and today <= org.legacy_price_until
 
 
 def plan_for(count):
@@ -51,7 +44,7 @@ def plan_for(count):
 
 def effective_free_sms(org, count=None):
     """Free SMS this month: the plan's included SMS, but never less than the operator's own setting."""
-    if org.monthly_fee is not None or legacy_active(org):
+    if org.monthly_fee is not None:
         return org.sms_free_per_month
     count = active_customers(org) if count is None else count
     return max(org.sms_free_per_month, plan_for(count)["sms"])
@@ -76,12 +69,9 @@ def plan_summary(org):
     plan = plan_for(count)
     return {
         "active_customers": count,
-        "basis": "special" if org.monthly_fee is not None else "legacy" if legacy_active(org) else "customers",
+        "basis": "special" if org.monthly_fee is not None else "customers",
         "plan_max": plan["max"],
         "plan_custom": plan["custom"],
         "plan_monthly": str(plan["prices"][1]),
-        "plan_sms": plan["sms"],
         "sms_included": effective_free_sms(org, count),
-        "legacy_until": org.legacy_price_until if legacy_active(org) else None,
-        "new_plan_after_legacy": str(plan["prices"][1]) if legacy_active(org) else None,
     }

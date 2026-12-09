@@ -69,16 +69,6 @@ export function RenewSection({ plan, onChanged }: { plan: MyPlan; onChanged: () 
         <Row label={tr('Your ID')} value={<span className="font-mono">{plan.organizationId}</span>} />
       </div>
 
-      {pp?.basis === 'legacy' && pp.legacyUntil && (
-        <p className="rounded-lg bg-blue-50 dark:bg-blue-900/20 p-3 text-sm text-blue-900 dark:text-blue-200">
-          {tr('Your current price stays till {{date}}. After that: ₹{{amount}} / month for your {{n}} active customers, with {{sms}} SMS included every month.', {
-            date: formatDateIN(pp.legacyUntil),
-            amount: Number(pp.newPlanAfterLegacy ?? pp.planMonthly).toLocaleString('en-IN'),
-            n: pp.activeCustomers.toLocaleString('en-IN'),
-            sms: pp.planSms.toLocaleString('en-IN'),
-          })}
-        </p>
-      )}
       {pp?.basis === 'customers' && (
         <p className="text-xs text-muted-foreground">
           {tr('Price is by active customers and is checked when you renew.')}

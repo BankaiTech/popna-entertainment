@@ -99,8 +99,6 @@ export interface Organization {
   ownerLogin?: string | null;
   /** LCO Desk billing, set per operator by the app owner */
   monthlyFee?: number | null;
-  /** Old flat prices (₹375/month offer) until this date; null = price by customer count */
-  legacyPriceUntil?: string | null;
   smsFreePerMonth?: number;
   smsRate?: number;
   smsCredits?: number;

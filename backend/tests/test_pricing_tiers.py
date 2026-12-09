@@ -1,10 +1,8 @@
-"""Price by active customers, SMS included by plan, old prices kept for existing operators."""
-from datetime import timedelta
+"""Price by active customers, SMS included by plan, same rules for every operator."""
 from decimal import Decimal
 
 from django.core.cache import cache
 from django.test import TestCase
-from django.utils import timezone
 
 from core.permissions import Roles
 from customers.models import Customer
@@ -53,17 +51,6 @@ class RenewalPriceTests(TestCase):
         self.assertEqual(billing.renewal_price(self.org, 6), Decimal("1500.00"))
         self.assertEqual(effective_free_sms(self.org), 70)
 
-    def test_old_price_until_date(self):
-        today = timezone.localdate()
-        self.org.legacy_price_until = today + timedelta(days=30)
-        self.org.save()
-        self.assertEqual(billing.renewal_price(self.org, 1), Decimal("375.00"))
-        self.assertEqual(billing.renewal_price(self.org, 12), Decimal("4050.00"))
-        self.assertEqual(effective_free_sms(self.org), 70)
-        self.org.legacy_price_until = today - timedelta(days=1)
-        self.org.save()
-        self.assertEqual(billing.renewal_price(self.org, 1), Decimal("499.00"))
-
     def test_my_plan_and_checkout_use_new_price(self):
         self.add(2)
         c = client_for(self.owner)
@@ -84,10 +71,9 @@ class RenewalPriceTests(TestCase):
         self.add(1)
         self.assertEqual(billing.reserve_sms(self.org.id), "free")
         self.org.sms_free_per_month = 0
-        self.org.legacy_price_until = timezone.localdate() + timedelta(days=5)
+        self.org.monthly_fee = Decimal("300")
         self.org.save()
-        cache.clear()
-        self.assertIsNone(billing.reserve_sms(self.org.id))  # legacy: own setting (0), no credits
+        self.assertIsNone(billing.reserve_sms(self.org.id))  # special fee: own setting (0), no credits
 
 
 class NewOperatorDefaultsTests(TestCase):
@@ -95,20 +81,13 @@ class NewOperatorDefaultsTests(TestCase):
         self.assertEqual(make_org("PT2").sms_rate, Decimal("0.35"))
 
 
-class AdminSetsOldPriceTests(TestCase):
-    def test_only_platform_admin_sets_old_price_date(self):
+class OldOperatorsTests(TestCase):
+    def test_no_old_price_field_and_same_price(self):
         cache.clear()
-        org = make_org("PT3")
-        owner = make_user("pt3_owner", Roles.OWNER, org=org)
+        org = make_org("PT3", sms_rate=Decimal("0.30"))
+        self.assertFalse(hasattr(org, "legacy_price_until"))
         admin = make_user("pt3_platform", Roles.PLATFORM_ADMIN)
-        until = (timezone.localdate() + timedelta(days=60)).isoformat()
-        client_for(owner).patch(f"/api/organizations/{org.id}", {"legacy_price_until": until}, format="json")
-        org.refresh_from_db()
-        self.assertIsNone(org.legacy_price_until)  # owner cannot keep the old price
-        r = client_for(admin).patch(f"/api/organizations/{org.id}", {"legacy_price_until": until}, format="json")
-        self.assertEqual(r.status_code, 200, r.content)
-        self.assertEqual((r.json()["legacy_price_until"], r.json()["sms_free_limit"]), (until, 70))
-        org.refresh_from_db()
-        self.assertEqual(billing.renewal_price(org, 1), Decimal("375.00"))
-        r = client_for(admin).patch(f"/api/organizations/{org.id}", {"legacy_price_until": None}, format="json")
-        self.assertEqual(r.json()["sms_free_limit"], 500)
+        r = client_for(admin).get(f"/api/organizations/{org.id}").json()
+        self.assertNotIn("legacy_price_until", r)
+        self.assertEqual(r["sms_free_limit"], 500)
+        self.assertEqual(billing.renewal_price(org, 1), Decimal("499.00"))

@@ -24,7 +24,7 @@ OWNER_EDITABLE = [
 PLATFORM_CONTROLLED = [
     "status", "distributor", "subscription_start", "subscription_end", "allowed_modules",
     "allowed_settings_tabs", "max_providers", "max_plans",
-    "monthly_fee", "legacy_price_until", "sms_free_per_month", "sms_rate", "sms_credits", "app_language",
+    "monthly_fee", "sms_free_per_month", "sms_rate", "sms_credits", "app_language",
 ]
 COMPUTED = [
     "industry_type", "subscription_state", "days_left", "providers_used", "plans_used", "internet_sms_available",
