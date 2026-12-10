@@ -7,13 +7,14 @@ import { customerPortalApi, type PortalProfile } from '@/api/customerPortal';
 import { useLt } from '@/lib/lt';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import type { PortalContext } from '@/pages/customer/portalShared';
+import { useToastMessage } from '@/lib/useToastMessage';
 
 const CustomerLayout = () => {
   const tr = useLt();
   const navigate = useNavigate();
   const logout = useAuthStore((s) => s.logout);
   const [profile, setProfile] = useState<PortalProfile | null>(null);
-  const [error, setError] = useState('');
+  const [error, setError] = useToastMessage('error', tr);
 
   const reload = useCallback(() => {
     customerPortalApi.me()

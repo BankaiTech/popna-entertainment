@@ -4,6 +4,7 @@ import { Dialog, DialogHeader, DialogBody, DialogFooter } from '@/components/ui/
 import Button from './ui/Button';
 import Input from './ui/Input';
 import Select from './ui/Select';
+import { useToastSetter } from '@/lib/useToastMessage';
 import type { Product } from '@/models/types';
 
 interface ProductModalProps {
@@ -24,7 +25,7 @@ const ProductModal = ({ isOpen, onClose, onSave, onUpdate, editingProduct }: Pro
     cutoffDays: undefined,
   });
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
+  const setError = useToastSetter('error');
 
   useEffect(() => {
     if (editingProduct) {
@@ -160,11 +161,6 @@ const ProductModal = ({ isOpen, onClose, onSave, onUpdate, editingProduct }: Pro
                 <p className="text-xs text-muted-foreground mt-1">
                   {t('productManagement.cutoffDaysHint', 'Number of days after due date for internet service cut-off')}
                 </p>
-              </div>
-            )}
-            {error && (
-              <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-md text-sm text-destructive">
-                {error}
               </div>
             )}
           </div>

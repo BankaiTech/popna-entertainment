@@ -12,6 +12,7 @@ import type { Vendor } from '@/models/types';
 import VendorFormModal from '@/components/VendorFormModal';
 import { Dialog, DialogHeader, DialogBody, DialogFooter } from '@/components/ui/Dialog';
 import { formatCurrencyINR } from '@/lib/utils';
+import { useToastSetter } from '@/lib/useToastMessage';
 
 interface PurchaseInvoiceModalProps {
   isOpen: boolean;
@@ -32,7 +33,7 @@ const PurchaseInvoiceModal = ({ isOpen, onClose, onSuccess }: PurchaseInvoiceMod
   const [gstRate, setGstRate] = useState<number>(18);
   const [issueDate, setIssueDate] = useState(new Date().toISOString().split('T')[0]);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
+  const setError = useToastSetter('error');
   const [vendorFormOpen, setVendorFormOpen] = useState(false);
 
   useEffect(() => {
@@ -290,11 +291,6 @@ const PurchaseInvoiceModal = ({ isOpen, onClose, onSuccess }: PurchaseInvoiceMod
                 </CardContent>
               </Card>
 
-              {error && (
-                <div className="p-4 bg-destructive/10 border-2 border-destructive/20 rounded-lg text-sm text-destructive">
-                  {error}
-                </div>
-              )}
             </div>
           </DialogBody>
           <DialogFooter>

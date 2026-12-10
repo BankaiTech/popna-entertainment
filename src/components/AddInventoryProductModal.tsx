@@ -8,6 +8,7 @@ import InlineAddModal from './InlineAddModal';
 import { Plus, Trash2 } from 'lucide-react';
 import type { InventoryProduct, ProductVariant, Category, SubCategory, Unit, Branch, TaxRate, Warranty } from '@/models/types';
 import { cn } from '@/lib/utils';
+import { useToastSetter } from '@/lib/useToastMessage';
 
 interface AddInventoryProductModalProps {
     isOpen: boolean;
@@ -65,7 +66,7 @@ const AddInventoryProductModal = ({
     const { t } = useTranslation();
     const [activeTab, setActiveTab] = useState<FormTab>('general');
     const [saving, setSaving] = useState(false);
-    const [error, setError] = useState('');
+    const setError = useToastSetter('error');
     const [showInline, setShowInline] = useState<'unit' | 'category' | 'branch' | 'taxRate' | 'subCategory' | 'warranty' | null>(null);
     const [formData, setFormData] = useState(defaultFormData);
     const [variants, setVariants] = useState<Omit<ProductVariant, 'id'>[]>([]);
@@ -585,9 +586,6 @@ const AddInventoryProductModal = ({
                             </div>
                         )}
 
-                        {error && (
-                            <div className="mt-4 p-3 bg-destructive/10 border border-destructive/20 rounded-md text-sm text-destructive">{error}</div>
-                        )}
                     </DialogBody>
                     <DialogFooter>
                         <Button type="button" variant="outline" onClick={onClose} disabled={saving}>{t('common.cancel', 'Cancel')}</Button>

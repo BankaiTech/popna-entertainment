@@ -6,6 +6,7 @@ import type { Vendor } from '@/models/types';
 import { Dialog, DialogHeader, DialogBody, DialogFooter } from '@/components/ui/Dialog';
 import { MOCK_ORGANIZATION_ID } from '@/models/types';
 import { vendorsApi } from '@/api/purchaseInvoices';
+import { useToastSetter } from '@/lib/useToastMessage';
 
 interface VendorFormModalProps {
   isOpen: boolean;
@@ -30,7 +31,7 @@ const VendorFormModal = ({ isOpen, onClose, onSuccess, editingVendor }: VendorFo
   const { t } = useTranslation();
   const [form, setForm] = useState(emptyForm);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
+  const setError = useToastSetter('error');
 
   useEffect(() => {
     if (!isOpen) return;
@@ -193,11 +194,6 @@ const VendorFormModal = ({ isOpen, onClose, onSuccess, editingVendor }: VendorFo
             </div>
           </div>
 
-          {error && (
-            <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-lg text-sm text-destructive">
-              {error}
-            </div>
-          )}
           </div>
         </DialogBody>
         <DialogFooter>

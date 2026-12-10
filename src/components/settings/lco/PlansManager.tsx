@@ -11,6 +11,7 @@ import { plansApi, planMonthly, planPriceWithGst } from '@/api/api';
 import type { Plan, Product } from '@/models/types';
 import { showError, showSuccess } from '@/utils/toast';
 import { useLt } from '@/lib/lt';
+import { useToastSetter } from '@/lib/useToastMessage';
 
 const input = 'w-full h-10 rounded-lg border border-border bg-background px-3 text-sm';
 const GST_RATES = [0, 5, 12, 18, 28];
@@ -44,7 +45,7 @@ export default function PlansManager({ providers }: { providers: Product[] }) {
   const [loading, setLoading] = useState(true);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [saving, setSaving] = useState(false);
-  const [formError, setFormError] = useState('');
+  const setFormError = useToastSetter('error');
 
   const load = useCallback(async () => {
     try {
@@ -274,7 +275,6 @@ export default function PlansManager({ providers }: { providers: Product[] }) {
                   {tr('A new price is billed from the next bill. This month\'s unpaid bills keep their amount.')}
                 </p>
               )}
-              {formError && <p role="alert" className="text-sm text-red-600">{formError}</p>}
             </div>
           </DialogBody>
           <DialogFooter>

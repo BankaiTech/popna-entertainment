@@ -14,6 +14,7 @@ import { getPosition, GPS_HELP } from '@/lib/geo';
 import { formatDateIN } from '@/lib/subscription';
 import { useAuthStore } from '@/store/useAuthStore';
 import type { Customer } from '@/models/types';
+import { useToastSetter } from '@/lib/useToastMessage';
 import { tr } from '@/lib/lt';
 
 interface Props {
@@ -35,7 +36,7 @@ const CollectPaymentDialog = ({ customer, onClose, onCollected }: Props) => {
   const [method, setMethod] = useState<'cash' | 'upi'>('cash');
   const [note, setNote] = useState('');
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
+  const setError = useToastSetter('error');
   const [receipt, setReceipt] = useState<PaymentReceipt | null>(null);
   const [pending, setPending] = useState<ReceiptData | null>(null);
   const username = useAuthStore((s) => s.username);
@@ -216,7 +217,6 @@ const CollectPaymentDialog = ({ customer, onClose, onCollected }: Props) => {
               <MapPin className="w-3 h-3" /> {tr('Your location is saved with this collection.')}
             </p>
             </>)}
-            {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
           </div>
         </DialogBody>
         <DialogFooter>

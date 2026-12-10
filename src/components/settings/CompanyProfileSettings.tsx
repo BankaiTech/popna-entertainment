@@ -4,7 +4,9 @@ import { useStore } from '@/store/useStore';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import { Save } from 'lucide-react';
+import { useToastSetter } from '@/lib/useToastMessage';
 import type { CompanyProfile } from '@/models/types';
+import { showSuccess } from '@/utils/toast';
 
 const CompanyProfileSettings = () => {
   const { t } = useTranslation();
@@ -22,8 +24,7 @@ const CompanyProfileSettings = () => {
     email: '',
   });
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState(false);
+  const setError = useToastSetter('error');
 
   useEffect(() => {
     fetchCompanyProfile();
@@ -54,7 +55,6 @@ const CompanyProfileSettings = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    setSuccess(false);
 
     if (formData.gstin && !validateGSTIN(formData.gstin)) {
       setError(t('companyProfile.validation.gstinInvalid', 'GSTIN must be exactly 15 alphanumeric characters'));
@@ -64,8 +64,7 @@ const CompanyProfileSettings = () => {
     setSaving(true);
     try {
       await updateCompanyProfile(formData);
-      setSuccess(true);
-      setTimeout(() => setSuccess(false), 3000);
+      showSuccess(t('companyProfile.saveSuccess', 'Company profile updated successfully!'));
     } catch (err) {
       setError(err instanceof Error ? err.message : t('companyProfile.saveFailed', 'Failed to update company profile'));
     } finally {
@@ -77,17 +76,7 @@ const CompanyProfileSettings = () => {
     <div className="space-y-6">
       
       <form onSubmit={handleSubmit} className="space-y-4">
-            {error && (
-              <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-md text-sm text-destructive">
-                {error}
-              </div>
-            )}
 
-            {success && (
-              <div className="p-3 bg-green-100 border border-green-200 rounded-md text-sm text-green-800">
-                {t('companyProfile.saveSuccess', 'Company profile updated successfully!')}
-              </div>
-            )}
 
             {/* Mobile: 1 column. Web (md+): 2 columns per row */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

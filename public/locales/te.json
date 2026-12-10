@@ -3222,5 +3222,6 @@
   "Marked not received: {{n}}. Added to cash with staff.": "అందలేదు అని గుర్తించారు: {{n}}. సిబ్బంది వద్ద నగదులో చేర్చారు.",
   "Already checked or cancelled: {{n}}": "ఇప్పటికే తనిఖీ చేసినవి లేదా రద్దయినవి: {{n}}",
   "Receipts: {{n}} · {{amount}}": "రసీదులు: {{n}} · {{amount}}",
-  "Receipts from staff: {{n}}. Check your bank, then mark them.": "సిబ్బంది నుండి రసీదులు: {{n}}. మీ బ్యాంక్ చూసి, తర్వాత గుర్తించండి."
+  "Receipts from staff: {{n}}. Check your bank, then mark them.": "సిబ్బంది నుండి రసీదులు: {{n}}. మీ బ్యాంక్ చూసి, తర్వాత గుర్తించండి.",
+  "users.validation.passwordShort": "పాస్‌వర్డ్ కనీసం 8 అక్షరాలు ఉండాలి."
 }

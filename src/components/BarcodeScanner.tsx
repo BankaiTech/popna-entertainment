@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
+import { useToastMessage } from '@/lib/useToastMessage';
 import { X, Camera, ScanBarcode, Keyboard } from 'lucide-react';
 
 interface BarcodeScannerProps {
@@ -16,7 +17,7 @@ export default function BarcodeScanner({ onScan, onClose }: BarcodeScannerProps)
     const streamRef = useRef<MediaStream | null>(null);
     const animFrameRef = useRef<number>(0);
     const [manualBarcode, setManualBarcode] = useState('');
-    const [cameraError, setCameraError] = useState<string | null>(null);
+    const [cameraError, setCameraError] = useToastMessage('error');
     const [mode, setMode] = useState<'camera' | 'manual'>('camera');
     const [hasBarcodeDetector] = useState(() => typeof window !== 'undefined' && 'BarcodeDetector' in window);
 

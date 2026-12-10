@@ -20,6 +20,7 @@ import { LCO_MODULES, DEFAULT_AGENT_MODULES, DEFAULT_TECHNICIAN_MODULES } from '
 import { useOrganizationStore } from '@/store/useOrganizationStore';
 import { Plus, UserCog, Shield } from 'lucide-react';
 import { cn, formatCurrencyINR } from '@/lib/utils';
+import { useToastSetter } from '@/lib/useToastMessage';
 
 // Module key to i18n key mapping
 const MODULE_I18N_KEYS: Record<string, string> = {
@@ -69,7 +70,7 @@ const AdminUsers = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
   const itemsPerPage = 10;
-  const [addError, setAddError] = useState('');
+  const setAddError = useToastSetter('error');
   const [addSaving, setAddSaving] = useState(false);
   const [addName, setAddName] = useState('');
   const [addUsername, setAddUsername] = useState('');
@@ -81,7 +82,7 @@ const AdminUsers = () => {
   const [addLanguage, setAddLanguage] = useState('');
   const [editLanguage, setEditLanguage] = useState('');
   const [addAllowedModules, setAddAllowedModules] = useState<ModuleKey[]>(DEFAULT_AGENT_MODULES);
-  const [editError, setEditError] = useState('');
+  const setEditError = useToastSetter('error');
   const [editSaving, setEditSaving] = useState(false);
   const [editName, setEditName] = useState('');
   const [editUsername, setEditUsername] = useState('');
@@ -152,6 +153,7 @@ const AdminUsers = () => {
     if (!name) { setAddError(t('users.validation.nameRequired', 'Name is required')); return; }
     if (!username) { setAddError(t('users.validation.usernameRequired', 'Username is required')); return; }
     if (!password) { setAddError(t('users.validation.passwordRequired', 'Password is required')); return; }
+    if (password && password.length < 8) { setAddError(t('users.validation.passwordShort', 'Password must be at least 8 characters.')); return; }
 
     setAddSaving(true);
     try {
@@ -203,6 +205,7 @@ const AdminUsers = () => {
 
     if (!name) { setEditError(t('users.validation.nameRequired', 'Name is required')); return; }
     if (!username) { setEditError(t('users.validation.usernameRequired', 'Username is required')); return; }
+    if (editPassword && editPassword.length < 8) { setEditError(t('users.validation.passwordShort', 'Password must be at least 8 characters.')); return; }
 
     setEditSaving(true);
     try {
@@ -557,9 +560,6 @@ const AdminUsers = () => {
                     <ModuleAccessCheckboxes modules={addAllowedModules} setModules={setAddAllowedModules} job={addLcoRole} />
                   )}
 
-                  {addError && (
-                    <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-md text-sm text-destructive">{addError}</div>
-                  )}
                 </div>
               </DialogBody>
               <DialogFooter className="flex-col sm:flex-row gap-2">
@@ -629,9 +629,6 @@ const AdminUsers = () => {
                     <ModuleAccessCheckboxes modules={editAllowedModules} setModules={setEditAllowedModules} job={editLcoRole} />
                   )}
 
-                  {editError && (
-                    <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-md text-sm text-destructive">{editError}</div>
-                  )}
                 </div>
               </DialogBody>
               <DialogFooter className="flex-col sm:flex-row gap-2">

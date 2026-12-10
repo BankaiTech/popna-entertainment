@@ -4,7 +4,9 @@ import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import { Dialog, DialogHeader, DialogBody, DialogFooter } from '@/components/ui/Dialog';
 import { connectionRequestsApi } from '@/api/connectionRequests';
+import { useToastSetter } from '@/lib/useToastMessage';
 import type { Plan } from '@/models/types';
+import { showSuccess } from '@/utils/toast';
 
 interface PlanRequestModalProps {
   plan: Plan;
@@ -21,8 +23,7 @@ const PlanRequestModal = ({ plan, productId, productName, isOpen, onClose, onSuc
   const [mobile, setMobile] = useState('');
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState(false);
+  const setError = useToastSetter('error');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -54,8 +55,7 @@ const PlanRequestModal = ({ plan, productId, productName, isOpen, onClose, onSuc
         productName: productName,
       });
 
-      // Show success message
-      setSuccess(true);
+      showSuccess(t('planRequest.success'));
 
       // Reset form
       setName('');
@@ -64,7 +64,6 @@ const PlanRequestModal = ({ plan, productId, productName, isOpen, onClose, onSuc
 
       // Close modal after delay and call success callback
       setTimeout(() => {
-        setSuccess(false);
         onSuccess?.();
         onClose();
       }, 2000);
@@ -84,16 +83,6 @@ const PlanRequestModal = ({ plan, productId, productName, isOpen, onClose, onSuc
         <DialogBody>
           <div className="p-4 sm:p-6 space-y-4">
             <p className="text-sm text-muted-foreground">{plan.planName} - {productName}</p>
-            {success && (
-              <div className="p-3 rounded-md bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400 text-sm border border-green-200 dark:border-green-800">
-                {t('planRequest.success')}
-              </div>
-            )}
-            {error && (
-              <div className="p-3 rounded-md bg-destructive/10 text-destructive text-sm border border-destructive/20">
-                {error}
-              </div>
-            )}
 
             <div>
               <label htmlFor="name" className="block text-sm font-medium text-foreground mb-1.5">

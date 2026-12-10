@@ -11,6 +11,7 @@ import UpiPayPanel from '@/components/billing/UpiPayPanel';
 import { formatDateIN, formatDateTimeIN } from '@/lib/subscription';
 import { clearPayResult, readPayResult } from '@/lib/paymentResult';
 import { useLt } from '@/lib/lt';
+import { useToastMessage } from '@/lib/useToastMessage';
 import { cn } from '@/lib/utils';
 
 const rupees = (v: number | string) =>
@@ -197,7 +198,7 @@ function PaymentHistory({ payments }: { payments: PlatformPayment[] }) {
 export default function PlanAndSms() {
   const tr = useLt();
   const [plan, setPlan] = useState<MyPlan | null>(null);
-  const [error, setError] = useState('');
+  const [error, setError] = useToastMessage('error');
   const [qty, setQty] = useState(0);
 
   const load = useCallback(async () => {

@@ -3222,5 +3222,6 @@
   "Marked not received: {{n}}. Added to cash with staff.": "नहीं मिला चिह्नित: {{n}}। स्टाफ़ के पास नकद में जोड़ा गया।",
   "Already checked or cancelled: {{n}}": "पहले ही जाँची या रद्द: {{n}}",
   "Receipts: {{n}} · {{amount}}": "रसीदें: {{n}} · {{amount}}",
-  "Receipts from staff: {{n}}. Check your bank, then mark them.": "स्टाफ़ की रसीदें: {{n}}। अपना बैंक देखें, फिर चिह्नित करें।"
+  "Receipts from staff: {{n}}. Check your bank, then mark them.": "स्टाफ़ की रसीदें: {{n}}। अपना बैंक देखें, फिर चिह्नित करें।",
+  "users.validation.passwordShort": "पासवर्ड कम से कम 8 अक्षरों का होना चाहिए।"
 }

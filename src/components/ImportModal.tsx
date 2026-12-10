@@ -2,7 +2,8 @@ import { useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogHeader, DialogBody, DialogFooter } from '@/components/ui/Dialog';
 import Button from './ui/Button';
-import { Upload, Download, FileText, AlertCircle } from 'lucide-react';
+import { useToastSetter } from '@/lib/useToastMessage';
+import { Upload, Download, FileText } from 'lucide-react';
 
 interface ImportModalProps {
     isOpen: boolean;
@@ -32,8 +33,8 @@ const ImportModal = ({ isOpen, onClose, title, templateUrl, templateFileName, on
     const [file, setFile] = useState<File | null>(null);
     const [preview, setPreview] = useState<{ headers: string[]; rows: Record<string, string>[] } | null>(null);
     const [importing, setImporting] = useState(false);
-    const [error, setError] = useState('');
-    const [success, setSuccess] = useState('');
+    const setError = useToastSetter('error');
+    const setSuccess = useToastSetter('success');
     const fileRef = useRef<HTMLInputElement>(null);
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -170,15 +171,6 @@ const ImportModal = ({ isOpen, onClose, title, templateUrl, templateFileName, on
                         </div>
                     )}
 
-                    {error && (
-                        <div className="flex items-center gap-2 p-3 bg-destructive/10 border border-destructive/20 rounded-md text-sm text-destructive">
-                            <AlertCircle className="w-4 h-4 shrink-0" />
-                            {error}
-                        </div>
-                    )}
-                    {success && (
-                        <div className="p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-md text-sm text-green-700 dark:text-green-300">{success}</div>
-                    )}
                 </div>
             </DialogBody>
             <DialogFooter>

@@ -4,14 +4,14 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
-import { Save, Smartphone, CreditCard, RefreshCw, CheckCircle, AlertCircle } from 'lucide-react';
+import { Save, Smartphone, CreditCard, RefreshCw } from 'lucide-react';
 import { upiPaymentApi } from '@/api/upiPayment';
 import { organizationsApi } from '@/api/organizations';
 import { MOCK_ORGANIZATION_ID } from '@/models/types';
 import type { Organization } from '@/models/types';
 import UpiPaymentModal from '@/components/UpiPaymentModal';
 import { PLATFORM_UPI, hasPlatformUpi } from '@/config/platformUpi';
-import { showError } from '@/utils/toast';
+import { showError, showInfo, showSuccess } from '@/utils/toast';
 
 const UPI_APPS = [
   { id: 'gpay', label: 'Google Pay' },
@@ -26,10 +26,7 @@ const BillingSettings = () => {
   const [organization, setOrganization] = useState<Organization | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [success, setSuccess] = useState(false);
   const [renewLoading] = useState(false);
-  const [renewMessage, setRenewMessage] = useState<string | null>(null);
-  const [renewSuccess, setRenewSuccess] = useState<boolean | null>(null);
   const [showUpiModal, setShowUpiModal] = useState(false);
   const [form, setForm] = useState({
     upiId: '',
@@ -65,7 +62,6 @@ const BillingSettings = () => {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
-    setSuccess(false);
     try {
       await upiPaymentApi.updateConfig({
         upiId: form.upiId,
@@ -73,7 +69,7 @@ const BillingSettings = () => {
         enabled: form.enabled,
         supportedApps: form.supportedApps,
       });
-      setSuccess(true);
+      showSuccess(t('settings.saved', 'Settings saved.'));
     } catch (e) {
       console.error('Failed to save UPI config', e);
     } finally {
@@ -101,8 +97,7 @@ const BillingSettings = () => {
 
   const handlePaymentInitiated = () => {
     setShowUpiModal(false);
-    setRenewMessage('Payment initiated. Please share the payment screenshot or UTR number for verification.');
-    setRenewSuccess(null);
+    showInfo(t('settings.paymentInitiated', 'Payment initiated. Please share the payment screenshot or UTR number for verification.'));
   };
 
   if (loading) {
@@ -133,18 +128,6 @@ const BillingSettings = () => {
           <CreditCard className="w-4 h-4 mr-2" />
           {renewLoading ? t('settings.creatingPayment', 'Creating payment...') : t('settings.payViaUpi', 'Pay via UPI (monthly renewal)')}
         </Button>
-        {renewMessage && (
-          <div className={`flex items-start gap-2 p-3 rounded-md text-sm ${renewSuccess === true
-            ? 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-700 text-green-800 dark:text-green-300'
-            : renewSuccess === false
-              ? 'bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 text-red-800 dark:text-red-300'
-              : 'bg-muted/50 text-muted-foreground'
-            }`}>
-            {renewSuccess === true && <CheckCircle className="w-4 h-4 shrink-0 mt-0.5" />}
-            {renewSuccess === false && <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />}
-            <p>{renewMessage}</p>
-          </div>
-        )}
         <div className="rounded-lg p-3 bg-gray-50/50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 text-xs text-muted-foreground">
           <p className="font-medium text-foreground mb-1">{t('settings.howConfirmationWorks', 'How payment confirmation works')}</p>
           <p>{t('settings.confirmationNote', 'After you pay, share the payment screenshot or UTR number with support. We will verify and extend your subscription. With direct UPI there is no automatic confirmation - a payment gateway can be added later for instant verification.')}</p>
@@ -219,9 +202,6 @@ const BillingSettings = () => {
             </div>
           </div>
 
-          {success && (
-            <p className="text-sm text-green-600">{t('settings.saved', 'Settings saved.')}</p>
-          )}
 
           <div className="flex items-center gap-2">
             <Button type="submit" disabled={saving}>

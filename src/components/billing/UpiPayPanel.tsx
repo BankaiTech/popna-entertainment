@@ -15,6 +15,7 @@ import { showError, showSuccess } from '@/utils/toast';
 import { checkOnlinePayment } from '@/lib/cashfreeReturn';
 import { useLt } from '@/lib/lt';
 import { cn } from '@/lib/utils';
+import { useToastSetter } from '@/lib/useToastMessage';
 
 interface Props {
   kind: PaymentKind;
@@ -50,7 +51,7 @@ export default function UpiPayPanel({
   const [qr, setQr] = useState('');
   const [utr, setUtr] = useState('');
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
+  const setError = useToastSetter('error');
   const [sent, setSent] = useState(false);
   const valid = amount > 0 && quantity > 0;
   const upiId = upiIds[app];
@@ -208,7 +209,6 @@ export default function UpiPayPanel({
           placeholder={tr('e.g. 412345678901')}
           className="w-full h-10 rounded-lg border border-border bg-background px-3 text-sm font-mono" />
       </label>
-      {error && <p className="text-sm text-red-600">{error}</p>}
 
       <div className="grid grid-cols-2 gap-2">
         <Button variant="outline" onClick={cancel} disabled={busy}>{tr('Cancel')}</Button>

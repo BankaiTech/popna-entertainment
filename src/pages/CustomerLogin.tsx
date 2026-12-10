@@ -8,6 +8,7 @@ import { useLt } from '@/lib/lt';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import Logo from '@/components/Logo';
 import { LOGIN_AS_KEY } from '@/pages/customer/portalShared';
+import { useToastSetter } from '@/lib/useToastMessage';
 
 const inputClass =
   'w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 bg-gray-50 text-gray-900 placeholder-gray-400 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent';
@@ -19,7 +20,7 @@ const CustomerLogin = () => {
   const [mobile, setMobile] = useState('');
   const [box, setBox] = useState('');
   const [trap, setTrap] = useState(''); // hidden field: people never fill it, bots do
-  const [error, setError] = useState('');
+  const setError = useToastSetter('error');
   const [busy, setBusy] = useState(false);
   const [shaking, setShaking] = useState(false);
 
@@ -89,12 +90,6 @@ const CustomerLogin = () => {
             </ul>
 
             <form onSubmit={submit} noValidate className={`space-y-5 ${shaking ? 'animate-shake' : ''}`}>
-              {error && (
-                <div role="alert" className="flex items-start gap-2.5 p-3.5 bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-900 rounded-xl text-sm text-red-700 dark:text-red-200">
-                  <span className="shrink-0 mt-px">⚠</span>
-                  {error}
-                </div>
-              )}
               {/* Bot trap: hidden from people and screen readers */}
               <input type="text" name="lcd_trap_field" value={trap} onChange={(e) => setTrap(e.target.value)}
                 tabIndex={-1} autoComplete="off" aria-hidden="true"

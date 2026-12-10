@@ -6,6 +6,7 @@ import Select from './ui/Select';
 import { Dialog, DialogHeader, DialogBody, DialogFooter } from './ui/Dialog';
 import type { Plan, Provider } from '@/models/types';
 import { MOCK_ORGANIZATION_ID } from '@/models/types';
+import { useToastSetter } from '@/lib/useToastMessage';
 import { getProviderDisplayName } from '@/lib/providerUtils';
 
 interface PlanModalProps {
@@ -30,7 +31,7 @@ const PlanModal = ({ isOpen, onClose, onSave, onUpdate, editingPlan, providers }
     description: '',
   });
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
+  const setError = useToastSetter('error');
 
   useEffect(() => {
     if (editingPlan) {
@@ -208,11 +209,6 @@ const PlanModal = ({ isOpen, onClose, onSave, onUpdate, editingPlan, providers }
                 />
               </div>
             </div>
-            {error && (
-              <div className="mt-4 p-3 bg-destructive/10 border border-destructive/20 rounded-md text-sm text-destructive">
-                {error}
-              </div>
-            )}
           </div>
         </DialogBody>
         <DialogFooter className="flex-col sm:flex-row gap-2">

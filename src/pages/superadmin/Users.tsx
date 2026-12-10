@@ -20,6 +20,7 @@ const ROLE_CHOICE = isMockMode();
 const DEFAULT_ROLE: SuperAdminRole = ROLE_CHOICE ? 'manager' : 'super_admin';
 import { Plus, UserCog, Shield } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useToastSetter } from '@/lib/useToastMessage';
 
 const SA_PERMISSION_LABELS: Record<SAPermissionKey, string> = {
   sa_dashboard: 'Dashboard',
@@ -45,7 +46,7 @@ const SuperAdminUsers = () => {
   const itemsPerPage = 10;
 
   // Add form state
-  const [addError, setAddError] = useState('');
+  const setAddError = useToastSetter('error');
   const [addSaving, setAddSaving] = useState(false);
   const [addName, setAddName] = useState('');
   const [addUsername, setAddUsername] = useState('');
@@ -55,7 +56,7 @@ const SuperAdminUsers = () => {
   const [addPermissions, setAddPermissions] = useState<SAPermissionKey[]>(['sa_dashboard']);
 
   // Edit form state
-  const [editError, setEditError] = useState('');
+  const setEditError = useToastSetter('error');
   const [editSaving, setEditSaving] = useState(false);
   const [editName, setEditName] = useState('');
   const [editUsername, setEditUsername] = useState('');
@@ -99,6 +100,7 @@ const SuperAdminUsers = () => {
     if (!name) { setAddError(t('users.validation.nameRequired', 'Name is required')); return; }
     if (!username) { setAddError(t('users.validation.usernameRequired', 'Username is required')); return; }
     if (!addPassword) { setAddError(t('users.validation.passwordRequired', 'Password is required')); return; }
+    if (addPassword && addPassword.length < 8) { setAddError(t('users.validation.passwordShort', 'Password must be at least 8 characters.')); return; }
 
     setAddSaving(true);
     try {
@@ -135,6 +137,7 @@ const SuperAdminUsers = () => {
     const username = editUsername.trim();
     if (!name) { setEditError(t('users.validation.nameRequired', 'Name is required')); return; }
     if (!username) { setEditError(t('users.validation.usernameRequired', 'Username is required')); return; }
+    if (editPassword && editPassword.length < 8) { setEditError(t('users.validation.passwordShort', 'Password must be at least 8 characters.')); return; }
 
     setEditSaving(true);
     try {
@@ -435,9 +438,6 @@ const SuperAdminUsers = () => {
                 {addRole === 'manager' && (
                   <PermissionCheckboxes permissions={addPermissions} setPermissions={setAddPermissions} />
                 )}
-                {addError && (
-                  <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-md text-sm text-destructive">{addError}</div>
-                )}
               </div>
             </DialogBody>
             <DialogFooter className="flex-col sm:flex-row gap-2">
@@ -487,9 +487,6 @@ const SuperAdminUsers = () => {
                 </div>
                 {editRole === 'manager' && (
                   <PermissionCheckboxes permissions={editPermissions} setPermissions={setEditPermissions} />
-                )}
-                {editError && (
-                  <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-md text-sm text-destructive">{editError}</div>
                 )}
               </div>
             </DialogBody>

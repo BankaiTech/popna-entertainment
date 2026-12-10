@@ -14,6 +14,8 @@ import { parseCsv } from '@/lib/csv';
 import { parseXlsx } from '@/lib/xlsx';
 import { endpoints } from '@/api/endpoints';
 import { useLt } from '@/lib/lt';
+import { showSuccess } from '@/utils/toast';
+import { useToastSetter } from '@/lib/useToastMessage';
 
 export const CUSTOMER_TEMPLATE_URL = '/templates/customers_import_template.csv';
 
@@ -87,7 +89,7 @@ export default function CustomerImportDialog({ open, onClose, onImported }: {
   const [rows, setRows] = useState<ServerRow[]>([]);
   const [report, setReport] = useState<Report | null>(null);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
+  const setError = useToastSetter('error');
   const [done, setDone] = useState<Report | null>(null);
   const [ignored, setIgnored] = useState<string[]>([]);
   const [noDevice, setNoDevice] = useState(false);
@@ -141,6 +143,7 @@ export default function CustomerImportDialog({ open, onClose, onImported }: {
     try {
       const result = await send(rows, false);
       setDone(result);
+      showSuccess(tr('Import finished.'));
       setReport(null);
       onImported();
     } catch (err) {
@@ -181,7 +184,6 @@ export default function CustomerImportDialog({ open, onClose, onImported }: {
         )}
 
         {busy && <p className="text-sm text-muted-foreground text-center">{report ? tr('Importing...') : tr('Checking the file...')}</p>}
-        {error && <p className="text-sm text-red-600">{error}</p>}
 
         {report && !done && (ignored.length > 0 || noDevice) && (
           <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 dark:bg-amber-900/20 p-3 text-sm text-amber-800 dark:text-amber-200 space-y-1">
@@ -230,7 +232,6 @@ export default function CustomerImportDialog({ open, onClose, onImported }: {
                 </ul>
               </div>
             )}
-            {done && <p className="text-sm text-green-700 dark:text-green-400">{tr('Import finished.')}</p>}
           </div>
         )}
       </DialogBody>

@@ -12,6 +12,7 @@ import { salesInvoicesApi } from '@/api/invoices';
 import { branchesApi } from '@/api/branches';
 import { MOCK_ORGANIZATION_ID } from '@/models/types';
 import { Dialog, DialogHeader, DialogBody, DialogFooter } from '@/components/ui/Dialog';
+import { useToastSetter } from '@/lib/useToastMessage';
 import InvoiceLineItems from '@/components/InvoiceLineItems';
 
 interface InvoiceModalProps {
@@ -43,7 +44,7 @@ const InvoiceModal = ({ isOpen, onClose, customers, plans, onSuccess }: InvoiceM
   const [dueDate, setDueDate] = useState('');
   const [status, setStatus] = useState<'draft' | 'sent' | 'paid' | 'overdue'>('draft');
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
+  const setError = useToastSetter('error');
   const [lineItems, setLineItems] = useState<InvoiceLineItem[]>([]);
 
   useEffect(() => {
@@ -338,11 +339,6 @@ const InvoiceModal = ({ isOpen, onClose, customers, plans, onSuccess }: InvoiceM
               </Select>
             </div>
 
-            {error && (
-              <div className="p-4 bg-destructive/10 border-2 border-destructive/20 rounded-lg text-sm text-destructive">
-                {error}
-              </div>
-            )}
           </div>
         </DialogBody>
         <DialogFooter>

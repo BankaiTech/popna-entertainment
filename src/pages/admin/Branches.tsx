@@ -10,6 +10,7 @@ import type { Branch } from '@/models/types';
 import { MOCK_ORGANIZATION_ID } from '@/models/types';
 import { Plus, Search, MapPin, Edit, Trash2, Phone, CheckCircle, XCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useToastSetter } from '@/lib/useToastMessage';
 
 type DialogTab = 'info' | 'address';
 
@@ -35,7 +36,7 @@ const AdminBranches = () => {
     const [formState, setFormState] = useState('');
     const [formCountry, setFormCountry] = useState('India');
     const [formPincode, setFormPincode] = useState('');
-    const [formError, setFormError] = useState('');
+    const setFormError = useToastSetter('error');
     const [saving, setSaving] = useState(false);
 
     // Delete
@@ -368,9 +369,6 @@ const AdminBranches = () => {
                                 </div>
                             )}
 
-                            {formError && (
-                                <div className="mx-4 sm:mx-6 mb-4 p-3 bg-destructive/10 border border-destructive/20 rounded-md text-sm text-destructive">{formError}</div>
-                            )}
                         </DialogBody>
                         <DialogFooter className="flex-col sm:flex-row gap-2">
                             <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)} className="w-full sm:w-auto" disabled={saving}>{t('common.cancel', 'Cancel')}</Button>

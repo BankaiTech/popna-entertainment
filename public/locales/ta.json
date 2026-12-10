@@ -3223,5 +3223,6 @@
   "Marked not received: {{n}}. Added to cash with staff.": "பெறவில்லை எனக் குறிக்கப்பட்டது: {{n}}. ஊழியர்களிடம் உள்ள ரொக்கத்தில் சேர்க்கப்பட்டது.",
   "Already checked or cancelled: {{n}}": "ஏற்கனவே சரிபார்க்கப்பட்டவை அல்லது ரத்தானவை: {{n}}",
   "Receipts: {{n}} · {{amount}}": "ரசீதுகள்: {{n}} · {{amount}}",
-  "Receipts from staff: {{n}}. Check your bank, then mark them.": "ஊழியர்களிடமிருந்து ரசீதுகள்: {{n}}. உங்கள் வங்கியில் பார்த்து, பிறகு குறியுங்கள்."
+  "Receipts from staff: {{n}}. Check your bank, then mark them.": "ஊழியர்களிடமிருந்து ரசீதுகள்: {{n}}. உங்கள் வங்கியில் பார்த்து, பிறகு குறியுங்கள்.",
+  "users.validation.passwordShort": "கடவுச்சொல் குறைந்தது 8 எழுத்துகள் இருக்க வேண்டும்."
 }

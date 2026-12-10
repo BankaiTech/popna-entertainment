@@ -36,6 +36,7 @@ import { productsApi } from '@/api/products';
 import PlansManager from '@/components/settings/lco/PlansManager';
 import { tr } from '@/lib/lt';
 import type { IndustryType } from '@/models/types';
+import { useToastSetter } from '@/lib/useToastMessage';
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 function getCutoffSuffix(t: any, day: number): string {
@@ -192,7 +193,7 @@ const ProductFormModal = ({ isOpen, onClose, onSubmit, editing, industryType }: 
     cutoffDays: undefined,
   });
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
+  const setError = useToastSetter('error');
 
   useEffect(() => {
     if (!isOpen) return;
@@ -399,11 +400,6 @@ const ProductFormModal = ({ isOpen, onClose, onSubmit, editing, industryType }: 
             </label>
           </div>
 
-          {error && (
-            <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/20 text-sm text-destructive">
-              {error}
-            </div>
-          )}
         </DialogBody>
 
         <DialogFooter>

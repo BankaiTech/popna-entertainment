@@ -3222,5 +3222,6 @@
   "Marked not received: {{n}}. Added to cash with staff.": "ಬಂದಿಲ್ಲ ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ: {{n}}. ಸಿಬ್ಬಂದಿ ಬಳಿಯ ನಗದಿಗೆ ಸೇರಿಸಲಾಗಿದೆ.",
   "Already checked or cancelled: {{n}}": "ಈಗಾಗಲೇ ಪರಿಶೀಲಿಸಿದ ಅಥವಾ ರದ್ದಾದವು: {{n}}",
   "Receipts: {{n}} · {{amount}}": "ರಸೀದಿಗಳು: {{n}} · {{amount}}",
-  "Receipts from staff: {{n}}. Check your bank, then mark them.": "ಸಿಬ್ಬಂದಿಯಿಂದ ರಸೀದಿಗಳು: {{n}}. ನಿಮ್ಮ ಬ್ಯಾಂಕ್ ನೋಡಿ, ನಂತರ ಗುರುತಿಸಿ."
+  "Receipts from staff: {{n}}. Check your bank, then mark them.": "ಸಿಬ್ಬಂದಿಯಿಂದ ರಸೀದಿಗಳು: {{n}}. ನಿಮ್ಮ ಬ್ಯಾಂಕ್ ನೋಡಿ, ನಂತರ ಗುರುತಿಸಿ.",
+  "users.validation.passwordShort": "ಪಾಸ್‌ವರ್ಡ್ ಕನಿಷ್ಠ 8 ಅಕ್ಷರಗಳಿರಬೇಕು."
 }

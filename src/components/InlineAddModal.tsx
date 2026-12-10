@@ -4,6 +4,7 @@ import { Dialog, DialogHeader, DialogBody, DialogFooter } from '@/components/ui/
 import Button from './ui/Button';
 import Input from './ui/Input';
 import Select from './ui/Select';
+import { useToastSetter } from '@/lib/useToastMessage';
 
 interface InlineFieldOption {
     value: string;
@@ -22,7 +23,7 @@ const InlineAddModal = ({ isOpen, onClose, title, fields, onSave }: InlineAddMod
     const { t } = useTranslation();
     const [formData, setFormData] = useState<Record<string, string>>({});
     const [saving, setSaving] = useState(false);
-    const [error, setError] = useState('');
+    const setError = useToastSetter('error');
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -79,9 +80,6 @@ const InlineAddModal = ({ isOpen, onClose, title, fields, onSave }: InlineAddMod
                                 )}
                             </div>
                         ))}
-                        {error && (
-                            <div className="p-2 bg-destructive/10 border border-destructive/20 rounded text-sm text-destructive">{error}</div>
-                        )}
                     </div>
                 </DialogBody>
                 <DialogFooter>

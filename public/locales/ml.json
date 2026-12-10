@@ -3222,5 +3222,6 @@
   "Marked not received: {{n}}. Added to cash with staff.": "ലഭിച്ചില്ല എന്ന് അടയാളപ്പെടുത്തി: {{n}}. ജീവനക്കാരുടെ കൈയിലെ പണത്തിൽ ചേർത്തു.",
   "Already checked or cancelled: {{n}}": "ഇതിനകം പരിശോധിച്ചതോ റദ്ദാക്കിയതോ: {{n}}",
   "Receipts: {{n}} · {{amount}}": "രസീതുകൾ: {{n}} · {{amount}}",
-  "Receipts from staff: {{n}}. Check your bank, then mark them.": "ജീവനക്കാരിൽ നിന്നുള്ള രസീതുകൾ: {{n}}. നിങ്ങളുടെ ബാങ്ക് നോക്കി, പിന്നെ അടയാളപ്പെടുത്തുക."
+  "Receipts from staff: {{n}}. Check your bank, then mark them.": "ജീവനക്കാരിൽ നിന്നുള്ള രസീതുകൾ: {{n}}. നിങ്ങളുടെ ബാങ്ക് നോക്കി, പിന്നെ അടയാളപ്പെടുത്തുക.",
+  "users.validation.passwordShort": "പാസ്‌വേഡിന് കുറഞ്ഞത് 8 അക്ഷരങ്ങൾ വേണം."
 }

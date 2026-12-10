@@ -11,10 +11,11 @@ import {
 
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { signupRequestsApi, SIGNUP_SIZES, type SignupService, type SignupSize } from '@/api/signupRequests';
-import { showError } from '@/utils/toast';
+import { showError, showWarning } from '@/utils/toast';
 import { env } from '@/lib/env';
 import Logo from '@/components/Logo';
 import { SUBSCRIPTION_MSG_KEY } from '@/lib/subscription';
+import { useToastSetter } from '@/lib/useToastMessage';
 
 /**
  * Where to go after login, from ?next=. Only pages on this list: never a link to another site
@@ -40,7 +41,7 @@ const Login = () => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState('');
+  const setError = useToastSetter('error');
   const [isLoading, setIsLoading] = useState(false);
   const [shaking, setShaking] = useState(false);
   // /login?signup=1&size=under_500 (from the pricing page) opens the sign-up form with the size picked.
@@ -49,6 +50,8 @@ const Login = () => {
   const [isSignup, setIsSignup] = useState(() => new URLSearchParams(window.location.search).get('signup') === '1');
   // Set when an operator was logged out because the subscription ended
   const [subscriptionNotice] = useState<string | null>(() => sessionStorage.getItem(SUBSCRIPTION_MSG_KEY));
+  // Shown on the page and as a toast, so it is seen on small phones too.
+  useEffect(() => { if (subscriptionNotice) showWarning(subscriptionNotice); }, [subscriptionNotice]);
   useEffect(() => {
     sessionStorage.removeItem(SUBSCRIPTION_MSG_KEY); // show once
   }, []);
@@ -268,12 +271,6 @@ const Login = () => {
                   onSubmit={handleSubmit}
                   className={`space-y-5 ${shaking ? 'animate-shake' : ''}`}
                 >
-                  {error && (
-                    <div className="flex items-start gap-2.5 p-3.5 bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-900 rounded-xl text-sm text-red-700 dark:text-red-200">
-                      <span className="shrink-0 mt-px">⚠</span>
-                      {error}
-                    </div>
-                  )}
 
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">

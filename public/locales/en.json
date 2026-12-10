@@ -2892,5 +2892,6 @@
   "Marked not received: {{n}}. Added to cash with staff.": "Marked not received: {{n}}. Added to cash with staff.",
   "Already checked or cancelled: {{n}}": "Already checked or cancelled: {{n}}",
   "Receipts: {{n}} · {{amount}}": "Receipts: {{n}} · {{amount}}",
-  "Receipts from staff: {{n}}. Check your bank, then mark them.": "Receipts from staff: {{n}}. Check your bank, then mark them."
+  "Receipts from staff: {{n}}. Check your bank, then mark them.": "Receipts from staff: {{n}}. Check your bank, then mark them.",
+  "users.validation.passwordShort": "Password must be at least 8 characters."
 }

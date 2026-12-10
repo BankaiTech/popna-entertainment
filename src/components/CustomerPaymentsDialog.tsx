@@ -12,6 +12,7 @@ import { paymentsApi, type PaymentReceipt } from '@/api/collections';
 import { useAuthStore } from '@/store/useAuthStore';
 import type { Customer } from '@/models/types';
 import { tr } from '@/lib/lt';
+import { useToastMessage } from '@/lib/useToastMessage';
 import i18n from '@/i18n';
 
 interface Props {
@@ -30,7 +31,7 @@ const month = (iso: string) => {
 const CustomerPaymentsDialog = ({ customer, onClose, onChanged }: Props) => {
   const isOffice = useAuthStore((s) => s.role === 'admin');
   const [rows, setRows] = useState<PaymentReceipt[] | null>(null);
-  const [error, setError] = useState('');
+  const [error, setError] = useToastMessage('error', tr);
   const [cancelId, setCancelId] = useState<number | null>(null);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
@@ -150,7 +151,6 @@ const CustomerPaymentsDialog = ({ customer, onClose, onChanged }: Props) => {
               );
             })}
           </ul>
-          {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
         </div>
       </DialogBody>
       <DialogFooter>

@@ -13,6 +13,7 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { formatDateIN } from '@/lib/subscription';
 import { tr } from '@/lib/lt';
 import i18n from '@/i18n';
+import { useToastMessage } from '@/lib/useToastMessage';
 
 interface Stats {
   period: string;
@@ -100,7 +101,7 @@ const LcoDashboard = () => {
   const [stats, setStats] = useState<Stats | null>(null);
   const [cutoff, setCutoff] = useState<number | null>(null);
   const [toCheck, setToCheck] = useState<{ count: number; total: string } | null>(null);
-  const [error, setError] = useState('');
+  const [error, setError] = useToastMessage('error');
 
   useEffect(() => {
     if (role !== 'admin') return;

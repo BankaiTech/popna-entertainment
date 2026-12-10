@@ -4,6 +4,7 @@ import { Dialog, DialogHeader, DialogBody, DialogFooter } from '@/components/ui/
 import Button from './ui/Button';
 import Input from './ui/Input';
 import { Plus, Trash2 } from 'lucide-react';
+import { useToastSetter } from '@/lib/useToastMessage';
 import type { Supplier, Address } from '@/models/types';
 
 interface SupplierModalProps {
@@ -17,7 +18,7 @@ interface SupplierModalProps {
 const SupplierModal = ({ isOpen, onClose, onSave, onUpdate, editingSupplier }: SupplierModalProps) => {
     const { t } = useTranslation();
     const [saving, setSaving] = useState(false);
-    const [error, setError] = useState('');
+    const setError = useToastSetter('error');
     const [formData, setFormData] = useState({
         name: '', contactPerson: '', mobile: '', email: '', taxNumber: '',
         openingBalance: 0,
@@ -204,9 +205,6 @@ const SupplierModal = ({ isOpen, onClose, onSave, onUpdate, editingSupplier }: S
                             </div>
                         ))}
 
-                        {error && (
-                            <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-md text-sm text-destructive">{error}</div>
-                        )}
                     </div>
                 </DialogBody>
                 <DialogFooter>

@@ -5,6 +5,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { Camera, ScanLine, X } from 'lucide-react';
+import { showError, showSuccess, showWarning } from '@/utils/toast';
 import { tr } from '@/lib/lt';
 
 interface Props {
@@ -25,7 +26,6 @@ export function ScanBox({ codes, onChange, validate, placeholder = 'Scan or type
   const input = useRef<HTMLInputElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [value, setValue] = useState('');
-  const [msg, setMsg] = useState<{ text: string; bad: boolean } | null>(null);
   const [camera, setCamera] = useState(false);
   const codesRef = useRef(codes);
   codesRef.current = codes;
@@ -35,18 +35,18 @@ export function ScanBox({ codes, onChange, validate, placeholder = 'Scan or type
     const code = raw.trim();
     if (!code) return;
     if (codesRef.current.includes(code)) {
-      setMsg({ text: tr('{{code}} already scanned', { code }), bad: true });
+      showWarning(tr('{{code}} already scanned', { code }));
       buzz();
       return;
     }
     const error = validate ? await validate(code) : null;
     if (error) {
-      setMsg({ text: error, bad: true });
+      showError(error);
       buzz();
       return;
     }
     onChange([...codesRef.current, code]);
-    setMsg({ text: tr('Added {{code}}', { code }), bad: false });
+    showSuccess(tr('Added {{code}}', { code }));
   };
 
   // Camera scanning loop
@@ -73,7 +73,7 @@ export function ScanBox({ codes, onChange, validate, placeholder = 'Scan or type
           await new Promise((r) => setTimeout(r, 400));
         }
       } catch {
-        setMsg({ text: tr('Camera not available. Allow camera access or use a scanner.'), bad: true });
+        showError(tr('Camera not available. Allow camera access or use a scanner.'));
         setCamera(false);
       }
     })();
@@ -112,7 +112,6 @@ export function ScanBox({ codes, onChange, validate, placeholder = 'Scan or type
         )}
       </div>
       {camera && <video ref={video} className="w-full max-h-56 rounded-lg bg-black object-cover" muted playsInline />}
-      {msg && <p className={`text-xs ${msg.bad ? 'text-red-600' : 'text-green-700'}`}>{msg.text}</p>}
       {codes.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {codes.map((c) => (

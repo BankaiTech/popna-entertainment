@@ -6,13 +6,14 @@ import { customerPortalApi, type PortalBill, type PortalPayment } from '@/api/cu
 import {
   billStatusClass, billStatusLabel, fmtDate, fmtMonth, methodLabel, rupees,
 } from './portalShared';
+import { useToastMessage } from '@/lib/useToastMessage';
 
 type Row = PortalBill & { payments: PortalPayment[] };
 
 const CustomerHistory = () => {
   const tr = useLt();
   const [rows, setRows] = useState<Row[] | null>(null);
-  const [error, setError] = useState('');
+  const [error, setError] = useToastMessage('error', tr);
 
   useEffect(() => {
     customerPortalApi.bills().then(setRows).catch((e: Error) => setError(e.message));
