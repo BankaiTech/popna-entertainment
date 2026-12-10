@@ -216,7 +216,7 @@ class OrganizationSerializer(OrgComputedMixin, serializers.ModelSerializer):
 
 
 class DistributorOrganizationSerializer(OrgComputedMixin, serializers.ModelSerializer):
-    """Distributors can add and view their operators, but never change subscriptions, limits or modules."""
+    """Distributors can add and view their operators. They never change one afterwards (see perform_update)."""
 
     class Meta:
         model = Organization

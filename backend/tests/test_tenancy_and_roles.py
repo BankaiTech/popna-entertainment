@@ -141,6 +141,30 @@ class DistributorTests(TestCase):
         self.assertEqual(res.json()["distributor"], d1.id)
         self.assertEqual(res.json()["code"], "NEW01")
 
+    def test_distributor_cannot_change_operator_after_creation(self):
+        d1 = Distributor.objects.create(name="D1")
+        org = make_org("MINE", distributor=d1)
+        org.upi_id = "owner@okaxis"
+        org.owner_mobile = "9840012345"
+        org.save()
+        c = client_for(make_user("dist", Roles.DISTRIBUTOR, distributor=d1))
+        for body in ({"upi_id": "thief@ybl"}, {"extra_alert_mobiles": "9000000001"},
+                     {"require_gps_for_collection": False}, {"name": "Renamed"}):
+            for method in (c.patch, c.put):
+                res = method(f"/api/organizations/{org.id}", body, format="json")
+                self.assertEqual(res.status_code, 403, (method, body, res.content))
+        org.refresh_from_db()
+        self.assertEqual((org.upi_id, org.extra_alert_mobiles, org.name), ("owner@okaxis", "", "Operator MINE"))
+        # Still allowed: view own operators and create new ones (with their initial settings).
+        self.assertEqual(c.get(f"/api/organizations/{org.id}").status_code, 200)
+        res = c.post("/api/organizations", {"name": "New LCO", "code": "new02", "upi_id": "newlco@okaxis"}, format="json")
+        self.assertEqual(res.status_code, 201, res.content)
+        self.assertEqual(res.json()["upi_id"], "newlco@okaxis")
+        # The operator's owner still changes their own UPI ID.
+        owner = make_user("mine_owner", Roles.OWNER, org=org)
+        res = client_for(owner).patch(f"/api/organizations/{org.id}", {"upi_id": "owner2@okaxis"}, format="json")
+        self.assertEqual(res.status_code, 200, res.content)
+
 
 class AppLanguageTests(TestCase):
     def test_operator_language_flows_to_owner_and_staff_and_user_can_change_own(self):

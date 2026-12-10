@@ -95,6 +95,14 @@ class OrganizationViewSet(viewsets.ModelViewSet):
                 SignupRequest.Status.NEW, SignupRequest.Status.CONTACTED]).update(status=SignupRequest.Status.JOINED)
         audit(user, "organization_created", obj)
 
+    def update(self, request, *args, **kwargs):
+        if request.user.role == Roles.DISTRIBUTOR:
+            # A distributor sets up an operator once. After that, payment details (UPI ID), alert mobiles and
+            # field rules belong to the operator's owner: a distributor must never be able to redirect payments.
+            raise PermissionDenied("Distributors cannot change an operator after it is created. "
+                                   "The operator's owner or LCO Desk can.")
+        return super().update(request, *args, **kwargs)
+
     def perform_update(self, serializer):
         user = self.request.user
         obj = serializer.save()

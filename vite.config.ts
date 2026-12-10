@@ -27,13 +27,37 @@ function appShell(): Plugin {
   };
 }
 
-export default defineConfig(({ mode }) => {
+// Live builds never contain the demo customers / users: every import of mockData gets empty lists.
+function noDemoData(): Plugin {
+  const stub = path.resolve(__dirname, 'src/api/mockData.off.ts');
+  return {
+    name: 'lcodesk-no-demo-data',
+    enforce: 'pre',
+    resolveId(source) {
+      return /(^|\/)mockData$/.test(source) ? stub : null;
+    },
+  };
+}
+
+export default defineConfig(({ mode, command }) => {
   const fileEnv = loadEnv(mode, process.cwd(), '');
+  const mockFlag = fileEnv.VITE_USE_MOCK_API;
+  // Fail closed: a build must say which backend it talks to. A missing .env must not ship the demo app.
+  if (command === 'build') {
+    if (mockFlag !== 'true' && mockFlag !== 'false') {
+      throw new Error('VITE_USE_MOCK_API must be "false" (live) or "true" (demo) in .env / .env.local / .env.production. Build stopped.');
+    }
+    if (mockFlag === 'false' && !fileEnv.VITE_API_BASE_URL) {
+      throw new Error('VITE_API_BASE_URL is missing (e.g. https://api.lcodesk.in/api). Build stopped.');
+    }
+  }
+  const demo = mockFlag === 'true';
   // Dev only: '/api' is forwarded to Django, so the browser sees one origin (no CORS setup needed).
   const devApiTarget = fileEnv.VITE_DEV_API_TARGET || 'http://127.0.0.1:8000';
 
   return {
   plugins: [
+    ...(demo ? [] : [noDemoData()]),
     react(),
     appShell(),
     VitePWA({
