@@ -121,6 +121,10 @@ export default function Payments() {
                 <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
                   <span className="text-muted-foreground">{tr('For')}</span>
                   <span>{p.kind === 'sms' ? tr('{{n}} SMS', { n: p.quantity }) : tr('Renewal {{n}} months', { n: p.quantity })}</span>
+                  {p.planCustomers ? (<>
+                    <span className="text-muted-foreground">{tr('Plan')}</span>
+                    <span>{tr('Up to {{n}} customers', { n: p.planCustomers.toLocaleString('en-IN') })}</span>
+                  </>) : null}
                   <span className="text-muted-foreground">{tr('Paid to')}</span>
                   <span>{p.gateway === 'cashfree' ? tr('Cashfree (automatic)') : p.gateway === 'payu' ? tr('PayU (automatic)') : (appLabel(p.upiApp) || '-')}</span>
                   {p.gateway !== 'upi_qr' ? (<>

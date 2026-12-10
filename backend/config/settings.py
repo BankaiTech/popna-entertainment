@@ -1,6 +1,7 @@
 """LCO Desk backend settings. All secrets come from environment variables (.env)."""
 import json
 import os
+import tempfile
 from datetime import timedelta
 from decimal import Decimal
 from pathlib import Path
@@ -72,6 +73,8 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    # First: the real visitor IP (Caddy / Cloudflare aware) for rate limits and logs.
+    "core.clientip.RealClientIPMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "corsheaders.middleware.CorsMiddleware",
@@ -165,7 +168,8 @@ REST_FRAMEWORK = {
                                "customer_login": "10/min", "customer_login_mobile": "20/hour",
                                "receipt_verify": "30/min", "public_pricing": "60/min"},
     # Caddy sits in front of Django and adds the real client IP as the last X-Forwarded-For entry.
-    "NUM_PROXIES": int(env("DRF_NUM_PROXIES", "1")),
+    # 0: REMOTE_ADDR already holds the real visitor IP (core.clientip.RealClientIPMiddleware).
+    "NUM_PROXIES": int(env("DRF_NUM_PROXIES", "0")),
 }
 
 SIMPLE_JWT = {
@@ -175,6 +179,22 @@ SIMPLE_JWT = {
     "BLACKLIST_AFTER_ROTATION": True,
     "UPDATE_LAST_LOGIN": True,
 }
+
+# One cache shared by all gunicorn workers (rate limits, login lock, SMS limits). The default (per-process
+# memory) would give each of the 3 workers its own counters, so every limit would really be 3x looser.
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
+        "LOCATION": env("DJANGO_CACHE_DIR", os.path.join(tempfile.gettempdir(), "lcodesk-cache")),
+        "OPTIONS": {"MAX_ENTRIES": 20000},
+    }
+}
+
+# Wrong passwords for ONE login (from any number of IPs): after this many in LOGIN_LOCK_MINUTES, that login
+# is locked for LOGIN_LOCK_MINUTES. Stops slow password guessing spread over many IPs.
+LOGIN_FAIL_LIMIT = int(env("LOGIN_FAIL_LIMIT", "10"))
+LOGIN_LOCK_MINUTES = int(env("LOGIN_LOCK_MINUTES", "15"))
+CLOUDFLARE_IP_RANGES = env_list("CLOUDFLARE_IP_RANGES", "")
 
 # Customer app (mobile + box number) stays logged in for this many days, then asks again.
 CUSTOMER_REFRESH_DAYS = int(env("CUSTOMER_REFRESH_DAYS", "30"))
@@ -236,9 +256,9 @@ PAYU_SANDBOX_ORG_IDS = {int(x) for x in env_list("PAYU_SANDBOX_ORG_IDS", "") if 
 PRICE_TIERS = [
     {"max": int(t["max"]), "sms": int(t["sms"]), "prices": {int(m): Decimal(str(p)) for m, p in t["prices"].items()}}
     for t in json.loads(env("PRICE_TIERS_JSON", json.dumps([
-        {"max": 500, "sms": 500, "prices": {"1": 499, "3": 1449, "6": 2699, "12": 4999}},
-        {"max": 1500, "sms": 1500, "prices": {"1": 799, "3": 2319, "6": 4299, "12": 7999}},
-        {"max": 3000, "sms": 3000, "prices": {"1": 1299, "3": 3769, "6": 6999, "12": 12999}},
+        {"max": 500, "sms": 500, "prices": {"1": 499, "3": 1449, "6": 2699, "12": 4990}},
+        {"max": 1500, "sms": 1500, "prices": {"1": 799, "3": 2319, "6": 4299, "12": 7990}},
+        {"max": 3000, "sms": 3000, "prices": {"1": 1299, "3": 3769, "6": 6999, "12": 12990}},
     ])))
 ]
 # Above the top plan: + Rs per extra 100 customers per month; multi-month totals use these multipliers.

@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarClock, MessageSquare, Calculator, Receipt, AlertTriangle } from 'lucide-react';
+import { CalendarClock, MessageSquare, Calculator, Receipt, AlertTriangle, RefreshCw } from 'lucide-react';
 import { PAYMENTS_CHANGED_EVENT, platformBillingApi, type MyPlan, type PlatformPayment } from '@/api/platformBilling';
 import UpiPayPanel from '@/components/billing/UpiPayPanel';
 import { formatDateIN, formatDateTimeIN } from '@/lib/subscription';
@@ -33,19 +33,50 @@ function Row({ label, value, strong }: { label: string; value: React.ReactNode; 
   );
 }
 
+/** ?plan=1500&months=12 from the pricing page ("Pay" on a plan card). Numbers only; checked again on the server. */
+function pickedFromUrl(): { plan: number | null; months: number | null } {
+  const q = new URLSearchParams(window.location.search);
+  const num = (v: string | null) => (v && /^\d{1,7}$/.test(v) ? Number(v) : null);
+  return { plan: num(q.get('plan')), months: num(q.get('months')) };
+}
+
 export function RenewSection({ plan, onChanged }: { plan: MyPlan; onChanged: () => void }) {
   const tr = useLt();
-  const options = plan.subscription.renewalOptions ?? [];
-  const best = options.reduce((a, o) => (Number(o.save) > Number(a?.save ?? 0) ? o : a), options[0]);
-  const [months, setMonths] = useState(best?.months ?? 1);
-  const chosen = options.find((o) => o.months === months) ?? options[0];
-  const oneMonth = options.find((o) => o.months === 1);
   const pp = plan.subscription.plan;
+  const choices = (pp?.choices ?? []).filter((c) => c.allowed);
+  const [picked] = useState(pickedFromUrl);
+  // Plan: the one picked on the pricing page, else the one they pay for now, else the one for their customers.
+  const [planCustomers, setPlanCustomers] = useState<number | null>(() => {
+    if (!choices.length) return null;
+    const ok = (n: number | null) => (n != null && choices.some((c) => c.planCustomers === n) ? n : null);
+    return ok(picked.plan) ?? ok(pp?.planCustomers ?? null) ?? choices[0].planCustomers;
+  });
+  const choice = choices.find((c) => c.planCustomers === planCustomers);
+  // Options for the chosen plan (customer-count prices), or the server's options (special fee).
+  const options = choice
+    ? choice.options.map((o) => ({ ...o, perMonth: (Number(o.amount) / o.months).toFixed(2) }))
+    : (plan.subscription.renewalOptions ?? []);
+  const best = options.reduce((a, o) => (Number(o.save) > Number(a?.save ?? 0) ? o : a), options[0]);
+  const [months, setMonths] = useState(() =>
+    (picked.months && options.some((o) => o.months === picked.months) ? picked.months : best?.months ?? 1));
+  const chosen = options.find((o) => o.months === months) ?? options[0];
+  // Monthly fee shown = the plan they pay for now (or the one for their customers), not the one being picked.
+  const nowPlan = (pp?.choices ?? []).find((c) => c.current)
+    ?? (pp?.choices ?? []).find((c) => c.planCustomers === pp?.nextPlanCustomers);
+  const oneMonth = nowPlan
+    ? nowPlan.options.find((o) => o.months === 1)
+    : (plan.subscription.renewalOptions ?? []).find((o) => o.months === 1);
   const state = plan.subscription.state;
   const stateLabel = state === 'expired' ? tr('Expired') : state === 'not_started' ? tr('Not started') : tr('Active');
 
   return (
     <Section icon={CalendarClock} title={tr('LCO Desk subscription')}>
+      {pp?.basis === 'customers' && (
+        <Link to="/pricing" className="flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
+          <RefreshCw className="w-4 h-4" /> {tr('Renew')}
+          <span className="hidden sm:inline font-normal opacity-90">· {tr('See all plans')}</span>
+        </Link>
+      )}
       <div className="space-y-2">
         <Row label={tr('Status')} value={
           <span className={cn('px-2 py-0.5 rounded-full text-xs font-medium',
@@ -83,8 +114,6 @@ export function RenewSection({ plan, onChanged }: { plan: MyPlan; onChanged: () 
       {pp?.basis === 'customers' && (
         <p className="text-xs text-muted-foreground">
           {tr('Price is by customers and is checked when you renew. Counted: active customers, plus any that paid in the last {{days}} days.', { days: pp.countedNoteDays })}
-          {' '}
-          <a href="/pricing" target="_blank" rel="noopener" className="text-primary underline">{tr('See all plans')}</a>
         </p>
       )}
 
@@ -92,6 +121,29 @@ export function RenewSection({ plan, onChanged }: { plan: MyPlan; onChanged: () 
         <p className="text-sm text-muted-foreground">{tr('Your monthly fee is not set yet. Contact LCO Desk to renew.')}</p>
       ) : (
         <div className="space-y-3">
+          {choice && (
+            <div className="rounded-lg border border-border p-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="min-w-0">
+                <span className="block text-xs text-muted-foreground">{tr('Plan')}</span>
+                <span className="block text-sm font-semibold">
+                  {tr('Up to {{n}} customers', { n: choice.planCustomers.toLocaleString('en-IN') })}
+                  {' · '}{tr('{{n}} SMS included every month', { n: choice.sms.toLocaleString('en-IN') })}
+                </span>
+              </div>
+              {choices.length > 1 && (
+                <div className="flex flex-wrap gap-1.5" role="group" aria-label={tr('Plan')}>
+                  {choices.map((c) => (
+                    <button key={c.planCustomers} type="button" onClick={() => setPlanCustomers(c.planCustomers)}
+                      aria-pressed={c.planCustomers === planCustomers}
+                      className={cn('rounded-full border px-3 py-1 text-xs font-medium',
+                        c.planCustomers === planCustomers ? 'border-primary bg-primary/10 text-primary' : 'border-border')}>
+                      {c.planCustomers.toLocaleString('en-IN')}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
           <div>
             <span className="block text-sm font-medium mb-1.5">{tr('Renew for')}</span>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -109,6 +161,9 @@ export function RenewSection({ plan, onChanged }: { plan: MyPlan; onChanged: () 
                     <span className="block text-sm font-medium">
                       {o.months === 1 ? tr('1 month') : tr('{{n}} months', { n: o.months })}
                     </span>
+                    {o.months === 12 && choice && (
+                      <span className="block text-[11px] font-medium text-green-700 dark:text-green-400">{tr('Pay for 10, get 2 free')}</span>
+                    )}
                     <span className="block text-base font-bold">{rupees(o.amount)}</span>
                     <span className="block text-xs text-muted-foreground">
                       {tr('₹{{amount}} / month', { amount: Number(o.perMonth).toLocaleString('en-IN', { minimumFractionDigits: Number.isInteger(Number(o.perMonth)) ? 0 : 2, maximumFractionDigits: 2 }) })}
@@ -125,8 +180,9 @@ export function RenewSection({ plan, onChanged }: { plan: MyPlan; onChanged: () 
           </div>
           <Row label={tr('Amount to pay')} value={rupees(chosen.amount)} strong />
           <UpiPayPanel
-            key={`renew-${chosen.months}`}
+            key={`renew-${planCustomers ?? 'fee'}-${chosen.months}`}
             kind="renewal" quantity={chosen.months} amount={Number(chosen.amount)} note={plan.pay.renewalNote}
+            planCustomers={choice ? planCustomers : null}
             payeeName={plan.pay.payeeName} upiIds={plan.pay.upiIds} onClaimed={onChanged}
             online={plan.pay.online} onlineMode={plan.pay.onlineMode} gateways={plan.pay.gateways}
           />

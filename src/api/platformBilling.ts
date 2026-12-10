@@ -26,6 +26,8 @@ export interface PlatformPayment {
   organizationCode: string;
   kind: PaymentKind;
   quantity: number;
+  /** Renewal: plan priced at checkout (customers covered); null for SMS / special fee */
+  planCustomers?: number | null;
   rate: string;
   amount: string;
   upiApp: string;
@@ -55,6 +57,17 @@ export interface PricePlan {
   nextSms: number;
   overPlan: boolean;
   countedNoteDays: number;
+  /** Plans with prices; `allowed` = not smaller than the operator's customers. Empty for a special fee. */
+  choices?: PlanChoice[];
+}
+
+export interface PlanChoice {
+  planCustomers: number;
+  custom: boolean;
+  sms: number;
+  allowed: boolean;
+  current: boolean;
+  options: { months: number; amount: string; save: string }[];
 }
 
 export interface MyPlan {
@@ -123,9 +136,10 @@ export const platformBillingApi = {
   },
 
   /** Operator: "Paid" (UTR optional). */
-  claim: async (body: { kind: PaymentKind; quantity: number; upiApp: UpiApp; utr?: string }): Promise<PlatformPayment> =>
+  claim: async (body: { kind: PaymentKind; quantity: number; upiApp: UpiApp; utr?: string; planCustomers?: number | null }): Promise<PlatformPayment> =>
     toCamelCase<PlatformPayment>(unwrapApiData(await apiClient.post('/platform-payments', {
       kind: body.kind, quantity: body.quantity, upi_app: body.upiApp, utr: body.utr ?? '',
+      ...(body.planCustomers ? { plan_customers: body.planCustomers } : {}),
     }))),
 
   /** Operator: own payments. App owner: all payments (optionally by status). */
@@ -140,11 +154,13 @@ export const platformBillingApi = {
     toCamelCase<PlatformPayment>(unwrapApiData(await apiClient.post(`/platform-payments/${id}/reject`, { note }))),
 
   /** Operator: start an online payment. The server works out the amount (and signs the PayU form). */
-  checkout: async (kind: PaymentKind, quantity: number, gateway: OnlineGateway = 'cashfree'): Promise<{
+  checkout: async (kind: PaymentKind, quantity: number, gateway: OnlineGateway = 'cashfree', planCustomers?: number | null): Promise<{
     orderId: string; paymentSessionId?: string; action?: string; fields?: Record<string, string>;
   }> => {
     const raw = unwrapApiData<Record<string, unknown>>(
-      await apiClient.post('/platform-payments/checkout', { kind, quantity, gateway }));
+      await apiClient.post('/platform-payments/checkout', {
+        kind, quantity, gateway, ...(planCustomers ? { plan_customers: planCustomers } : {}),
+      }));
     // PayU form fields go to PayU exactly as the server signed them (no camelCase).
     return { ...toCamelCase<{ orderId: string; paymentSessionId?: string; action?: string }>(raw),
       fields: raw.fields as Record<string, string> | undefined };
@@ -187,9 +203,10 @@ export function isInstalledApp(): boolean {
  */
 export async function payOnline(
   kind: PaymentKind, quantity: number, mode: 'sandbox' | 'production', gateway: OnlineGateway = 'cashfree',
+  planCustomers?: number | null,
 ): Promise<{ orderId: string; inApp: boolean; finished: boolean }> {
-  if (gateway === 'payu') return payWithPayU(kind, quantity);
-  const { orderId, paymentSessionId } = await platformBillingApi.checkout(kind, quantity, 'cashfree');
+  if (gateway === 'payu') return payWithPayU(kind, quantity, planCustomers);
+  const { orderId, paymentSessionId } = await platformBillingApi.checkout(kind, quantity, 'cashfree', planCustomers);
   if (!paymentSessionId) throw new Error('Payment could not start.');
   const { load } = await import('@cashfreepayments/cashfree-js');
   const cashfree = await load({ mode });
@@ -208,8 +225,8 @@ const PAYU_HOSTS = ['secure.payu.in', 'test.payu.in'];
  * PayU sends the result to our server, which checks it with PayU and brings the operator back to
  * Settings > Plan & SMS with ?order_id=..., where the app checks it once more.
  */
-async function payWithPayU(kind: PaymentKind, quantity: number): Promise<never> {
-  const { action, fields } = await platformBillingApi.checkout(kind, quantity, 'payu');
+async function payWithPayU(kind: PaymentKind, quantity: number, planCustomers?: number | null): Promise<never> {
+  const { action, fields } = await platformBillingApi.checkout(kind, quantity, 'payu', planCustomers);
   let host = '';
   try { host = new URL(action ?? '').hostname; } catch { /* bad URL */ }
   if (!fields || !PAYU_HOSTS.includes(host) || !action?.startsWith('https://')) {

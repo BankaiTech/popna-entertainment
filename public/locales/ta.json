@@ -3131,7 +3131,6 @@
   "Simple prices. Every feature in every plan.": "எளிய விலை. ஒவ்வொரு திட்டத்திலும் எல்லா வசதிகளும்.",
   "Pay by the number of customers you have. SMS for receipts and reminders are included.": "உங்கள் வாடிக்கையாளர் எண்ணிக்கைக்கு ஏற்ப செலுத்துங்கள். ரசீது மற்றும் நினைவூட்டல் SMS அடங்கும்.",
   "Billing period": "கட்டண காலம்",
-  "2 months free": "2 மாதம் இலவசம்",
   "Most popular": "அதிகம் தேர்ந்தெடுக்கப்படுவது",
   "/ month": "/ மாதம்",
   "Billed monthly": "மாதந்தோறும் கட்டணம்",
@@ -3178,5 +3177,15 @@
   "Send {{n}} SMS again?": "{{n}} SMS மீண்டும் அனுப்பவா?",
   "This month's free SMS are used first, then paid SMS. Reminders for bills already paid are skipped.": "இந்த மாத இலவச SMS முதலில், பிறகு வாங்கிய SMS பயன்படுத்தப்படும். ஏற்கனவே செலுத்திய பில்களுக்கான நினைவூட்டல்கள் தவிர்க்கப்படும்.",
   "This bill is already paid. The reminder is not needed.": "இந்த பில் ஏற்கனவே செலுத்தப்பட்டது. நினைவூட்டல் தேவையில்லை.",
-  "Pick the SMS to send again.": "மீண்டும் அனுப்ப SMS-ஐத் தேர்வு செய்யுங்கள்."
+  "Pick the SMS to send again.": "மீண்டும் அனுப்ப SMS-ஐத் தேர்வு செய்யுங்கள்.",
+  "Back to app": "ஆப்பிற்குத் திரும்பு",
+  "Pay for 10, get 2 free": "10 மாதம் செலுத்தி, 2 மாதம் இலவசம்",
+  "You have {{n}} customers": "உங்களிடம் {{n}} வாடிக்கையாளர்கள் உள்ளனர்",
+  "You have a special price. Renew from Plan & SMS.": "உங்களுக்கு சிறப்பு விலை உள்ளது. திட்டம் & SMS-இல் புதுப்பிக்கவும்.",
+  "Only the owner or a manager can renew.": "உரிமையாளர் அல்லது மேனேஜர் மட்டுமே புதுப்பிக்க முடியும்.",
+  "For your customers": "உங்கள் வாடிக்கையாளர்களுக்கு ஏற்றது",
+  "Pay {{amount}}": "{{amount}} செலுத்து",
+  "Already using LCO Desk? Log in to renew": "ஏற்கனவே LCO Desk பயன்படுத்துகிறீர்களா? புதுப்பிக்க உள்நுழையுங்கள்",
+  "Renew": "புதுப்பி",
+  "This plan is smaller than your number of customers. Pick a bigger plan.": "இந்தத் திட்டம் உங்கள் வாடிக்கையாளர் எண்ணிக்கையை விட சிறியது. பெரிய திட்டத்தைத் தேர்வு செய்யுங்கள்."
 }

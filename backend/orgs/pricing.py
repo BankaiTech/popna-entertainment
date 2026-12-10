@@ -64,6 +64,37 @@ def plan_for(count):
     return {"max": None, "sms": covers, "prices": prices, "custom": True, "covers": covers}
 
 
+def allowed_plans(count):
+    """Plans an operator with `count` customers may buy: their own plan or a bigger listed one.
+    Above the top plan there is only one choice (the plan for their count)."""
+    need = plan_for(count)
+    if need["custom"]:
+        return [need["covers"]]
+    return [t["max"] for t in settings.PRICE_TIERS if t["max"] >= need["covers"]]
+
+
+def plan_choices(org, count=None):
+    """Every listed plan (and the custom one above the top plan) with its prices, for the Plan page and the
+    logged-in pricing page. `allowed` is False for plans smaller than the operator's customers."""
+    count = counted_customers(org) if count is None else count
+    ok = set(allowed_plans(count))
+    covers = [t["max"] for t in settings.PRICE_TIERS]
+    need = plan_for(count)
+    if need["custom"]:
+        covers.append(need["covers"])
+    out = []
+    for c in covers:
+        plan = plan_for(c)
+        one = plan["prices"][1]
+        out.append({
+            "plan_customers": plan["covers"], "custom": plan["custom"], "sms": plan["sms"],
+            "allowed": plan["covers"] in ok, "current": org.plan_customers == plan["covers"],
+            "options": [{"months": m, "amount": f"{_money(plan['prices'][m]):.2f}",
+                         "save": f"{_money(one * m - plan['prices'][m]):.2f}"} for m in sorted(plan["prices"])],
+        })
+    return out
+
+
 def effective_free_sms(org):
     """Free SMS this month: the paid plan's included SMS, never less than the operator's own setting."""
     if org.monthly_fee is not None or not org.plan_customers:
@@ -103,6 +134,7 @@ def plan_summary(org):
         "next_sms": nxt["sms"],
         "over_plan": bool(org.plan_customers) and count > org.plan_customers,
         "counted_note_days": RECENT_PAYMENT_DAYS,
+        "choices": [] if org.monthly_fee is not None else plan_choices(org, count),
     }
 
 

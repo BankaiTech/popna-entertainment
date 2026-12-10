@@ -1,3 +1,8 @@
+import hashlib
+import logging
+
+from django.conf import settings
+from django.core.cache import cache
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import status, viewsets
 from rest_framework.decorators import api_view, permission_classes, throttle_classes
@@ -5,7 +10,8 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
-from rest_framework_simplejwt.exceptions import TokenError
+from rest_framework.exceptions import AuthenticationFailed
+from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
@@ -19,11 +25,51 @@ from .models import User
 from .serializers import MeSerializer, UserSerializer
 
 
+LOCKED_MESSAGE = "Too many wrong passwords for this login. Try again after some time."
+log = logging.getLogger("lcodesk.auth")
+
+
+def _fail_key(username):
+    return "login_fail:" + hashlib.sha256(username.strip().lower().encode()).hexdigest()
+
+
 class LoginView(TokenObtainPairView):
+    """Staff login. Two limits: per IP (throttle "login") and per login name (LOGIN_FAIL_LIMIT wrong
+    passwords in LOGIN_LOCK_MINUTES, from any IPs). The answer never says whether the login name exists."""
+
     serializer_class = AppLoginSerializer
     permission_classes = [AllowAny]
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "login"
+
+    def post(self, request, *args, **kwargs):
+        username = str(request.data.get("username") or "")[:150]
+        key = _fail_key(username) if username.strip() else None
+        if key and cache.get(key, 0) >= settings.LOGIN_FAIL_LIMIT:
+            log.warning("login locked user=%r ip=%s", username[:40], request.META.get("REMOTE_ADDR"))
+            return Response({"detail": LOCKED_MESSAGE, "code": "login_locked"}, status=status.HTTP_429_TOO_MANY_REQUESTS)
+        try:
+            response = super().post(request, *args, **kwargs)
+        except (AuthenticationFailed, InvalidToken):
+            self._failed(key, username, request)
+            raise
+        if response.status_code == 200:
+            if key:
+                cache.delete(key)
+        elif response.status_code == 401:
+            self._failed(key, username, request)
+        return response
+
+    @staticmethod
+    def _failed(key, username, request):
+        if not key:
+            return
+        try:
+            n = cache.incr(key)
+        except ValueError:
+            cache.set(key, 1, settings.LOGIN_LOCK_MINUTES * 60)
+            n = 1
+        log.warning("login failed user=%r ip=%s count=%s", username[:40], request.META.get("REMOTE_ADDR"), n)
 
 
 class RefreshView(TokenRefreshView):

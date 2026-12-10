@@ -17,9 +17,9 @@ export interface PriceList {
 /** Shown until the server answers (and if it can't be reached). Same numbers as the server's defaults. */
 export const DEFAULT_PRICES: PriceList = {
   tiers: [
-    { customers: 500, sms: 500, prices: { 1: 499, 3: 1449, 6: 2699, 12: 4999 } },
-    { customers: 1500, sms: 1500, prices: { 1: 799, 3: 2319, 6: 4299, 12: 7999 } },
-    { customers: 3000, sms: 3000, prices: { 1: 1299, 3: 3769, 6: 6999, 12: 12999 } },
+    { customers: 500, sms: 500, prices: { 1: 499, 3: 1449, 6: 2699, 12: 4990 } },
+    { customers: 1500, sms: 1500, prices: { 1: 799, 3: 2319, 6: 4299, 12: 7990 } },
+    { customers: 3000, sms: 3000, prices: { 1: 1299, 3: 3769, 6: 6999, 12: 12990 } },
   ],
   per100AboveTop: 40,
   multipliers: { 1: 1, 3: 2.9, 6: 5.4, 12: 10 },

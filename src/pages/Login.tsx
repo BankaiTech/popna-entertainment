@@ -3,7 +3,7 @@ import { tr } from '@/lib/lt';
 import { LOGIN_AS_KEY } from '@/pages/customer/portalShared';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useAuthStore } from '@/store/useAuthStore';
+import { lastLoginFailStatus, useAuthStore } from '@/store/useAuthStore';
 import {
   Lock, User, ArrowRight, Building2, Eye, EyeOff, Mail, Phone, MapPin, CheckCircle2, Tv,
 } from 'lucide-react';
@@ -14,6 +14,16 @@ import { showError } from '@/utils/toast';
 import { env } from '@/lib/env';
 import Logo from '@/components/Logo';
 import { SUBSCRIPTION_MSG_KEY } from '@/lib/subscription';
+
+/**
+ * Where to go after login, from ?next=. Only pages on this list: never a link to another site
+ * (no open redirect), and nothing a customer could use to reach staff pages.
+ */
+const NEXT_ALLOWED = ['/pricing'];
+function safeNext(search: string = window.location.search): string | null {
+  const next = new URLSearchParams(search).get('next');
+  return next && NEXT_ALLOWED.includes(next) ? next : null;
+}
 
 const EMPTY_SIGNUP = {
   name: '', mobile: '', email: '', businessName: '', city: '',
@@ -32,6 +42,8 @@ const Login = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [shaking, setShaking] = useState(false);
   // /login?signup=1&size=under_500 (from the pricing page) opens the sign-up form with the size picked.
+  // Read once when the page opens: after login the address changes, and a second read would lose it.
+  const [next] = useState(() => safeNext());
   const [isSignup, setIsSignup] = useState(() => new URLSearchParams(window.location.search).get('signup') === '1');
   // Set when an operator was logged out because the subscription ended
   const [subscriptionNotice] = useState<string | null>(() => sessionStorage.getItem(SUBSCRIPTION_MSG_KEY));
@@ -60,6 +72,10 @@ const Login = () => {
 
   useEffect(() => {
     if (!isAuthenticated || !role) return;
+    if (next && (role === 'admin' || role === 'employee')) {
+      navigate(next, { replace: true });
+      return;
+    }
     if (role === 'customer') {
       navigate('/customer/dashboard', { replace: true });
       return;
@@ -73,7 +89,7 @@ const Login = () => {
       return;
     }
     navigate('/admin/customers', { replace: true });
-  }, [isAuthenticated, role, navigate]);
+  }, [isAuthenticated, role, navigate, next]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -92,7 +108,9 @@ const Login = () => {
       try { localStorage.setItem(LOGIN_AS_KEY, 'staff'); } catch { /* private mode */ }
       const userRole = useAuthStore.getState().role;
       setIsLoading(false);
-      if (userRole === 'customer') {
+      if (next && (userRole === 'admin' || userRole === 'employee')) {
+        navigate(next, { replace: true });
+      } else if (userRole === 'customer') {
         navigate('/customer/dashboard', { replace: true });
       } else if (userRole === 'superadmin') {
         navigate('/superadmin/dashboard', { replace: true });
@@ -105,7 +123,9 @@ const Login = () => {
     }
 
     setIsLoading(false);
-    setError(t('login.wrongCredentials', 'Username and password is wrong'));
+    setError(lastLoginFailStatus() === 429
+      ? tr('Too many tries. Please wait a few minutes and try again.')
+      : t('login.wrongCredentials', 'Username and password is wrong'));
     triggerShake();
   };
 

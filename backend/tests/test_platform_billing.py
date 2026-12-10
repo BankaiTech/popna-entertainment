@@ -164,9 +164,9 @@ class PlatformPaymentTests(TestCase):
         options = c.get("/api/my-plan").json()["subscription"]["renewal_options"]
         self.assertEqual(
             [(o["months"], o["amount"], o["save"]) for o in options],
-            [(1, "499.00", "0.00"), (3, "1449.00", "48.00"), (6, "2699.00", "295.00"), (12, "4999.00", "989.00")],
+            [(1, "499.00", "0.00"), (3, "1449.00", "48.00"), (6, "2699.00", "295.00"), (12, "4990.00", "998.00")],
         )
-        for months, amount in ((1, "499.00"), (3, "1449.00"), (6, "2699.00"), (12, "4999.00")):
+        for months, amount in ((1, "499.00"), (3, "1449.00"), (6, "2699.00"), (12, "4990.00")):
             r = c.post("/api/platform-payments", {"kind": "renewal", "quantity": months, "upi_app": "gpay"},
                        format="json")
             self.assertEqual((r.status_code, r.json()["amount"]), (201, amount), r.content)

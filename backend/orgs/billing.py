@@ -62,22 +62,32 @@ def money(value):
 RENEWAL_CHOICES = (1, 3, 6, 12)
 
 
-def renewal_quote(org, months, count=None):
+def renewal_quote(org, months, count=None, plan_customers=None):
     """
     (total Rs, plan_customers) for renewing `months` months. Never from the browser.
     - Operator with a special monthly fee (set by the platform admin): fee x months, no plan.
     - Everyone else: the plan for their counted customers (orgs/pricing.py).
     Returns (None, None) when that choice is not on offer.
     """
-    from .pricing import counted_customers, plan_for
+    from .pricing import allowed_plans, counted_customers, plan_for
 
     if months not in RENEWAL_CHOICES:
         return None, None
     if org.monthly_fee is not None:
         return money(org.monthly_fee * months), None
-    plan = plan_for(counted_customers(org) if count is None else count)
+    count = counted_customers(org) if count is None else count
+    if plan_customers is not None:
+        # A plan picked on the pricing page: only the operator's own plan or a bigger listed one.
+        if plan_customers not in allowed_plans(count):
+            raise PlanNotAllowed()
+        count = plan_customers
+    plan = plan_for(count)
     price = plan["prices"].get(months)
     return (money(price), plan["covers"]) if price is not None else (None, None)
+
+
+class PlanNotAllowed(Exception):
+    """The picked plan is smaller than the operator's customers (or not a listed plan)."""
 
 
 def renewal_price(org, months):

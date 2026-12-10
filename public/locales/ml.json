@@ -3130,7 +3130,6 @@
   "Simple prices. Every feature in every plan.": "ലളിതമായ വില. എല്ലാ പ്ലാനിലും എല്ലാ സൗകര്യങ്ങളും.",
   "Pay by the number of customers you have. SMS for receipts and reminders are included.": "നിങ്ങളുടെ ഉപഭോക്താക്കളുടെ എണ്ണം അനുസരിച്ച് പണമടയ്ക്കുക. രസീതിനും ഓർമ്മപ്പെടുത്തലിനുമുള്ള SMS ഉൾപ്പെടുന്നു.",
   "Billing period": "ബില്ലിംഗ് കാലയളവ്",
-  "2 months free": "2 മാസം സൗജന്യം",
   "Most popular": "ഏറ്റവും ജനപ്രിയം",
   "/ month": "/ മാസം",
   "Billed monthly": "മാസംതോറും ബിൽ",
@@ -3177,5 +3176,15 @@
   "Send {{n}} SMS again?": "{{n}} SMS വീണ്ടും അയയ്ക്കണോ?",
   "This month's free SMS are used first, then paid SMS. Reminders for bills already paid are skipped.": "ആദ്യം ഈ മാസത്തെ സൗജന്യ SMS, പിന്നെ വാങ്ങിയ SMS ഉപയോഗിക്കും. ഇതിനകം അടച്ച ബില്ലുകളുടെ ഓർമ്മപ്പെടുത്തലുകൾ ഒഴിവാക്കും.",
   "This bill is already paid. The reminder is not needed.": "ഈ ബിൽ ഇതിനകം അടച്ചു. ഓർമ്മപ്പെടുത്തൽ ആവശ്യമില്ല.",
-  "Pick the SMS to send again.": "വീണ്ടും അയയ്ക്കാൻ SMS തിരഞ്ഞെടുക്കുക."
+  "Pick the SMS to send again.": "വീണ്ടും അയയ്ക്കാൻ SMS തിരഞ്ഞെടുക്കുക.",
+  "Back to app": "ആപ്പിലേക്ക് മടങ്ങുക",
+  "Pay for 10, get 2 free": "10 അടയ്ക്കൂ, 2 സൗജന്യം",
+  "You have {{n}} customers": "നിങ്ങൾക്ക് {{n}} ഉപഭോക്താക്കളുണ്ട്",
+  "You have a special price. Renew from Plan & SMS.": "നിങ്ങൾക്ക് പ്രത്യേക വിലയുണ്ട്. പ്ലാൻ & SMS-ൽ നിന്ന് പുതുക്കുക.",
+  "Only the owner or a manager can renew.": "ഉടമയ്ക്കോ മാനേജർക്കോ മാത്രമേ പുതുക്കാനാകൂ.",
+  "For your customers": "നിങ്ങളുടെ ഉപഭോക്താക്കൾക്ക്",
+  "Pay {{amount}}": "{{amount}} അടയ്ക്കുക",
+  "Already using LCO Desk? Log in to renew": "ഇതിനകം LCO Desk ഉപയോഗിക്കുന്നുണ്ടോ? പുതുക്കാൻ ലോഗിൻ ചെയ്യുക",
+  "Renew": "പുതുക്കുക",
+  "This plan is smaller than your number of customers. Pick a bigger plan.": "ഈ പ്ലാൻ നിങ്ങളുടെ ഉപഭോക്താക്കളുടെ എണ്ണത്തേക്കാൾ ചെറുതാണ്. വലിയ പ്ലാൻ തിരഞ്ഞെടുക്കുക."
 }

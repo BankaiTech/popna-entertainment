@@ -1,7 +1,7 @@
 // Public pricing page (no login): plans by number of customers, SMS included, every feature in every plan.
 // Prices come from GET /api/pricing (the same numbers the server charges); built-in defaults show until then.
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Banknote, Bluetooth, Check, Languages, MapPin, MessageSquare, QrCode, Smartphone, Users, WifiOff,
 } from 'lucide-react';
@@ -10,6 +10,9 @@ import { cn } from '@/lib/utils';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import Logo from '@/components/Logo';
 import { DEFAULT_PRICES, MONTH_CHOICES, fetchPrices, quote, signupSize, type Months, type PriceList } from '@/api/pricing';
+import { platformBillingApi, type MyPlan } from '@/api/platformBilling';
+import { useAuthStore } from '@/store/useAuthStore';
+import { formatDateIN } from '@/lib/subscription';
 
 const inr = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`;
 const num = (n: number) => n.toLocaleString('en-IN');
@@ -22,11 +25,29 @@ export default function Pricing() {
   const [list, setList] = useState<PriceList>(DEFAULT_PRICES);
   const [months, setMonths] = useState<Months>(12);
   const [count, setCount] = useState('1500');
+  const navigate = useNavigate();
+  const { isAuthenticated, role } = useAuthStore();
+  // Logged in as owner / manager: show their plan and let them pay for one (opened from Plan & SMS > Renew).
+  const canRenew = isAuthenticated && role === 'admin';
+  const isStaff = isAuthenticated && (role === 'admin' || role === 'employee');
+  const [mine, setMine] = useState<MyPlan | null>(null);
 
   useEffect(() => {
     document.title = 'LCO Desk – Pricing';
     fetchPrices().then(setList).catch(() => { /* keep the built-in prices */ });
   }, []);
+  useEffect(() => {
+    if (!canRenew) return;
+    platformBillingApi.myPlan().then((p) => {
+      setMine(p);
+      const n = p.subscription.plan?.activeCustomers;
+      if (n != null) setCount(String(n));
+    }).catch(() => setMine(null));
+  }, [canRenew]);
+
+  const pp = mine?.subscription.plan;
+  const choiceFor = (customers: number) => pp?.choices?.find((c) => c.planCustomers === customers);
+  const payFor = (customers: number) => navigate(`/admin/settings?tab=plan&plan=${customers}&months=${months}`);
 
   const periodLabel = (m: Months) => (m === 1 ? tr('Monthly') : tr('{{n}} months', { n: m }));
   const calc = useMemo(() => quote(list, Number(count) || 0, months), [list, count, months]);
@@ -82,9 +103,16 @@ export default function Pricing() {
           <Link to="/login" aria-label="LCO Desk"><Logo size="sm" /></Link>
           <div className="flex items-center gap-2">
             <LanguageSwitcher />
-            <Link to="/login" className="text-sm font-medium px-3 py-1.5 rounded-md border border-border bg-card hover:bg-muted">
-              {tr('Log in')}
-            </Link>
+            {isStaff ? (
+              <Link to={canRenew ? '/admin/settings?tab=plan' : '/admin/dashboard'}
+                className="text-sm font-medium px-3 py-1.5 rounded-md border border-border bg-card hover:bg-muted">
+                {tr('Back to app')}
+              </Link>
+            ) : (
+              <Link to="/login?next=/pricing" className="text-sm font-medium px-3 py-1.5 rounded-md border border-border bg-card hover:bg-muted">
+                {tr('Log in')}
+              </Link>
+            )}
           </div>
         </div>
       </header>
@@ -105,7 +133,7 @@ export default function Pricing() {
                 {periodLabel(m)}
                 {m === 12 && (
                   <span className={cn('ml-1.5 text-xs font-semibold', months === m ? 'text-primary-foreground' : 'text-green-700 dark:text-green-400')}>
-                    {tr('2 months free')}
+                    {tr('Pay for 10, get 2 free')}
                   </span>
                 )}
               </button>
@@ -113,17 +141,37 @@ export default function Pricing() {
           </div>
         </section>
 
+        {canRenew && pp && mine && (
+          <div className="mb-6 rounded-xl border border-blue-200 dark:border-blue-900 bg-blue-50 dark:bg-blue-950/50 p-4 text-sm text-blue-900 dark:text-blue-100 flex flex-wrap gap-x-4 gap-y-1">
+            <span>{tr('You have {{n}} customers', { n: num(pp.activeCustomers) })}</span>
+            {pp.planCustomers != null && <span>· {tr('Your plan')}: {tr('Up to {{n}} customers', { n: num(pp.planCustomers) })}</span>}
+            {mine.subscription.end && <span>· {tr('Valid till')} {formatDateIN(mine.subscription.end)}</span>}
+            {pp.basis === 'special' && (
+              <span className="basis-full">{tr('You have a special price. Renew from Plan & SMS.')}{' '}
+                <Link to="/admin/settings?tab=plan" className="underline font-medium">{tr('Plan & SMS')}</Link></span>
+            )}
+          </div>
+        )}
+        {isAuthenticated && role === 'employee' && (
+          <p className="mb-6 text-center text-sm text-muted-foreground">{tr('Only the owner or a manager can renew.')}</p>
+        )}
+
         <section className="grid gap-4 md:grid-cols-3" aria-label={tr('Plans')}>
           {list.tiers.map((t, i) => {
             const q = quote(list, t.customers, months);
-            const popular = i === 1;
+            const ch = choiceFor(t.customers);
+            const renewMode = canRenew && pp?.basis === 'customers' && !!ch;
+            const yours = renewMode && (ch!.current || (pp!.planCustomers == null && pp!.nextPlanCustomers === t.customers));
+            const tooSmall = renewMode && !ch!.allowed;
+            const popular = renewMode ? yours : i === 1;
             return (
               <div key={t.customers}
                 className={cn('relative rounded-2xl border bg-card p-6 flex flex-col',
-                  popular ? 'border-primary ring-2 ring-primary/30 shadow-md' : 'border-border')}>
+                  popular ? 'border-primary ring-2 ring-primary/30 shadow-md' : 'border-border',
+                  tooSmall && 'bg-muted/40')}>
                 {popular && (
                   <span className="absolute -top-3 left-6 rounded-full bg-primary px-3 py-0.5 text-xs font-semibold text-primary-foreground">
-                    {tr('Most popular')}
+                    {renewMode ? (ch!.current ? tr('Your plan') : tr('For your customers')) : tr('Most popular')}
                   </span>
                 )}
                 <h2 className="text-lg font-semibold">{tr(PLAN_NAMES[i] ?? `Plan ${i + 1}`)}</h2>
@@ -150,12 +198,30 @@ export default function Pricing() {
                   <li className="flex gap-2"><Check className="w-4 h-4 mt-0.5 text-primary shrink-0" />
                     <span>{tr('About {{amount}} per customer a month', { amount: `₹${(q.perMonth / t.customers).toFixed(2)}` })}</span></li>
                 </ul>
-                <Link to={signupLink(t.customers)}
-                  className={cn('mt-6 inline-flex justify-center rounded-lg px-4 py-2.5 text-sm font-semibold',
-                    popular ? 'bg-primary text-primary-foreground hover:bg-primary/90'
-                      : 'border border-border bg-background hover:bg-muted')}>
-                  {tr('Get started')}
-                </Link>
+                {tooSmall ? (
+                  <p className="mt-6 rounded-lg bg-amber-50 dark:bg-amber-950/40 px-3 py-2.5 text-center text-sm text-amber-900 dark:text-amber-200">
+                    {tr('You have {{n}} customers', { n: num(pp!.activeCustomers) })}
+                  </p>
+                ) : renewMode ? (
+                  <button type="button" onClick={() => payFor(t.customers)}
+                    className={cn('mt-6 inline-flex justify-center rounded-lg px-4 py-2.5 text-sm font-semibold',
+                      popular ? 'bg-primary text-primary-foreground hover:bg-primary/90'
+                        : 'border border-border bg-background hover:bg-muted')}>
+                    {tr('Pay {{amount}}', { amount: inr(q.total) })}
+                  </button>
+                ) : isStaff ? null : (
+                  <>
+                    <Link to={signupLink(t.customers)}
+                      className={cn('mt-6 inline-flex justify-center rounded-lg px-4 py-2.5 text-sm font-semibold',
+                        popular ? 'bg-primary text-primary-foreground hover:bg-primary/90'
+                          : 'border border-border bg-background hover:bg-muted')}>
+                      {tr('Get started')}
+                    </Link>
+                    <Link to="/login?next=/pricing" className="mt-2 text-center text-xs text-primary hover:underline">
+                      {tr('Already using LCO Desk? Log in to renew')}
+                    </Link>
+                  </>
+                )}
               </div>
             );
           })}
@@ -190,10 +256,22 @@ export default function Pricing() {
               <dt className="text-muted-foreground">{tr('SMS included every month')}</dt>
               <dd className="text-right">{num(calc.sms)}</dd>
             </dl>
-            <Link to={signupLink(Number(count) || 0)}
-              className="mt-4 inline-flex w-full justify-center rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
-              {tr('Get started')}
-            </Link>
+            {canRenew && pp?.basis === 'customers' && pp.choices?.some((c) => c.custom) ? (
+              (() => {
+                const own = pp.choices!.find((c) => c.custom)!;
+                return (
+                  <button type="button" onClick={() => payFor(own.planCustomers)}
+                    className="mt-4 inline-flex w-full justify-center rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
+                    {tr('Pay {{amount}}', { amount: inr(quote(list, own.planCustomers, months).total) })}
+                  </button>
+                );
+              })()
+            ) : !isStaff && (
+              <Link to={signupLink(Number(count) || 0)}
+                className="mt-4 inline-flex w-full justify-center rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
+                {tr('Get started')}
+              </Link>
+            )}
           </div>
         </section>
 
@@ -239,10 +317,10 @@ export default function Pricing() {
 
         <section className="mt-14 rounded-2xl bg-primary/10 p-6 text-center">
           <p className="font-semibold">{tr('Trusted by Popna Entertainments, Chengalpattu')}</p>
-          <Link to={signupLink(Number(count) || 0)}
+          {!isStaff && <Link to={signupLink(Number(count) || 0)}
             className="mt-4 inline-flex rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
             {tr('Get started')}
-          </Link>
+          </Link>}
         </section>
       </main>
     </div>

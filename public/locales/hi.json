@@ -3130,7 +3130,6 @@
   "Simple prices. Every feature in every plan.": "आसान कीमतें। हर प्लान में हर सुविधा।",
   "Pay by the number of customers you have. SMS for receipts and reminders are included.": "अपने ग्राहकों की संख्या के हिसाब से भुगतान करें। रसीद और रिमाइंडर के SMS शामिल हैं।",
   "Billing period": "बिलिंग अवधि",
-  "2 months free": "2 महीने मुफ़्त",
   "Most popular": "सबसे लोकप्रिय",
   "/ month": "/ महीना",
   "Billed monthly": "हर महीने बिल",
@@ -3177,5 +3176,15 @@
   "Send {{n}} SMS again?": "{{n}} SMS दोबारा भेजें?",
   "This month's free SMS are used first, then paid SMS. Reminders for bills already paid are skipped.": "पहले इस महीने के मुफ़्त SMS, फिर खरीदे गए SMS इस्तेमाल होंगे। पहले से भरे बिलों के रिमाइंडर छोड़ दिए जाएँगे।",
   "This bill is already paid. The reminder is not needed.": "यह बिल पहले ही भर दिया गया है। रिमाइंडर की ज़रूरत नहीं।",
-  "Pick the SMS to send again.": "दोबारा भेजने के लिए SMS चुनें।"
+  "Pick the SMS to send again.": "दोबारा भेजने के लिए SMS चुनें।",
+  "Back to app": "ऐप पर वापस",
+  "Pay for 10, get 2 free": "10 का भुगतान, 2 मुफ़्त",
+  "You have {{n}} customers": "आपके {{n}} ग्राहक हैं",
+  "You have a special price. Renew from Plan & SMS.": "आपकी विशेष कीमत है। प्लान और SMS से रिन्यू करें।",
+  "Only the owner or a manager can renew.": "केवल मालिक या मैनेजर ही रिन्यू कर सकते हैं।",
+  "For your customers": "आपके ग्राहकों के लिए",
+  "Pay {{amount}}": "{{amount}} चुकाएँ",
+  "Already using LCO Desk? Log in to renew": "पहले से LCO Desk इस्तेमाल करते हैं? रिन्यू के लिए लॉग इन करें",
+  "Renew": "रिन्यू करें",
+  "This plan is smaller than your number of customers. Pick a bigger plan.": "यह प्लान आपके ग्राहकों की संख्या से छोटा है। बड़ा प्लान चुनें।"
 }

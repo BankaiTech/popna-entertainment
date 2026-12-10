@@ -294,7 +294,7 @@ class PlatformPaymentSerializer(serializers.ModelSerializer):
         fields = [
             "id", "organization", "organization_name", "organization_code", "kind", "quantity", "rate", "amount",
             "upi_app", "utr", "status", "admin_note", "created_by_name", "created_at", "decided_at", "gateway",
-            "gateway_order_id",
+            "gateway_order_id", "plan_customers",
         ]
         read_only_fields = fields
 
@@ -307,6 +307,8 @@ class PlatformPaymentClaimSerializer(serializers.Serializer):
 
     kind = serializers.ChoiceField(choices=PlatformPayment.Kind.choices)
     quantity = serializers.IntegerField(min_value=1, max_value=100000)
+    # Renewal only: the plan picked on the pricing page (500 / 1500 / 3000 ...). Checked on the server.
+    plan_customers = serializers.IntegerField(min_value=1, max_value=1000000, required=False, allow_null=True)
     upi_app = serializers.ChoiceField(choices=[(a, a) for a in ("gpay", "phonepe", "paytm", "bhim")], required=False,
                                       allow_blank=True)
     # Optional: helps the app owner find the payment in the bank app.

@@ -29,12 +29,15 @@ interface Props {
   onlineMode?: 'sandbox' | 'production';
   /** Which gateways (one button each). Default: Cashfree when `online`. */
   gateways?: OnlineGateway[];
+  /** Renewal: the plan picked (500 / 1500 / 3000 ...). The server checks it and works out the price. */
+  planCustomers?: number | null;
 }
 
 const GATEWAY_LABEL: Record<OnlineGateway, string> = { cashfree: 'Cashfree', payu: 'PayU' };
 
 export default function UpiPayPanel({
   kind, quantity, amount, note, payeeName, upiIds, onClaimed, online = false, onlineMode = 'sandbox', gateways,
+  planCustomers,
 }: Props) {
   const ready: OnlineGateway[] = gateways ?? (online ? ['cashfree'] : []);
   const tr = useLt();
@@ -67,7 +70,7 @@ export default function UpiPayPanel({
     setBusy(true);
     try {
       // Browser tab: leaves this page for the gateway. Cashfree in the installed app: popup, resolves when it closes.
-      const { orderId, inApp, finished } = await payOnline(kind, quantity, onlineMode, gateway);
+      const { orderId, inApp, finished } = await payOnline(kind, quantity, onlineMode, gateway, planCustomers);
       if (inApp) {
         await checkOnlinePayment(orderId, finished);
         setBusy(false);
@@ -90,7 +93,7 @@ export default function UpiPayPanel({
     setBusy(true);
     setError('');
     try {
-      await platformBillingApi.claim({ kind, quantity, upiApp: app, utr: ref });
+      await platformBillingApi.claim({ kind, quantity, upiApp: app, utr: ref, planCustomers });
       setSent(true);
       setOpen(false);
       onClaimed();

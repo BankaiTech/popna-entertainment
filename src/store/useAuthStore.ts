@@ -11,6 +11,10 @@ import { ALL_SA_PERMISSIONS } from '@/models/types';
 
 export type UserRole = 'superadmin' | 'admin' | 'employee' | 'customer';
 
+/** HTTP status of the last failed staff login (429 = too many tries / login locked). */
+let loginFailStatus = 0;
+export const lastLoginFailStatus = () => loginFailStatus;
+
 interface AuthState {
   isAuthenticated: boolean;
   role: UserRole | null;
@@ -148,8 +152,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         if (newState.organizationId) {
           localStorage.setItem('current_org_id', newState.organizationId);
         }
+        loginFailStatus = 0;
         return true;
-      } catch {
+      } catch (err) {
+        loginFailStatus = (err as { response?: { status?: number } })?.response?.status ?? 0;
         return false;
       }
     }

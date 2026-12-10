@@ -299,15 +299,19 @@ def my_plan(request):
     })
 
 
-def _price(org, kind, quantity):
-    """(rate, amount, plan_customers) from the operator's own rates / plan. Never from the browser."""
+def _price(org, kind, quantity, plan_customers=None):
+    """(rate, amount, plan_customers) from the operator's own rates / plan. Never from the browser:
+    the browser may only say WHICH plan (checked against the operator's customers), never the amount."""
     if kind == PlatformPayment.Kind.SMS:
         rate = org.sms_rate
         amount = platform_billing.money(rate * quantity)
         if amount <= 0:
             raise ValidationError({"kind": "Nothing to pay for SMS. Contact LCO Desk."})
         return rate, amount, None
-    amount, plan_customers = platform_billing.renewal_quote(org, quantity)
+    try:
+        amount, plan_customers = platform_billing.renewal_quote(org, quantity, plan_customers=plan_customers)
+    except platform_billing.PlanNotAllowed:
+        raise ValidationError({"plan_customers": "This plan is smaller than your number of customers. Pick a bigger plan."})
     if amount is None:
         raise ValidationError({"quantity": "Choose 1, 3, 6 or 12 months."})
     if amount <= 0:
@@ -347,7 +351,7 @@ class PlatformPaymentViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
         form = PlatformPaymentClaimSerializer(data=request.data)
         form.is_valid(raise_exception=True)
         data = form.validated_data
-        rate, amount, plan_customers = _price(org, data["kind"], data["quantity"])
+        rate, amount, plan_customers = _price(org, data["kind"], data["quantity"], data.get("plan_customers"))
         # "Paid" tapped twice by mistake: keep the first one.
         recent = PlatformPayment.objects.filter(
             organization=org, kind=data["kind"], amount=amount, status=PlatformPayment.Status.PENDING,
@@ -395,10 +399,11 @@ class PlatformPaymentViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
         if gateway not in modules or not modules[gateway].enabled(org):
             raise ValidationError({"detail": "Online payment is not available. Pay by UPI QR."})
         form = PlatformPaymentClaimSerializer(data={"kind": request.data.get("kind"),
-                                                    "quantity": request.data.get("quantity")})
+                                                    "quantity": request.data.get("quantity"),
+                                                    "plan_customers": request.data.get("plan_customers")})
         form.is_valid(raise_exception=True)
         kind, quantity = form.validated_data["kind"], form.validated_data["quantity"]
-        rate, amount, plan_customers = _price(org, kind, quantity)
+        rate, amount, plan_customers = _price(org, kind, quantity, form.validated_data.get("plan_customers"))
         order_id = f"lcod_{org.id}_{uuid.uuid4().hex[:12]}"
         payment = PlatformPayment.objects.create(
             organization=org, kind=kind, quantity=quantity, rate=rate, amount=amount,

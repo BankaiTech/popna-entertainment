@@ -3130,7 +3130,6 @@
   "Simple prices. Every feature in every plan.": "సులభమైన ధరలు. ప్రతి ప్లాన్‌లో అన్ని ఫీచర్లు.",
   "Pay by the number of customers you have. SMS for receipts and reminders are included.": "మీ కస్టమర్ల సంఖ్యను బట్టి చెల్లించండి. రసీదులు, రిమైండర్ల SMS చేర్చబడ్డాయి.",
   "Billing period": "బిల్లింగ్ వ్యవధి",
-  "2 months free": "2 నెలలు ఉచితం",
   "Most popular": "అత్యంత ప్రజాదరణ",
   "/ month": "/ నెల",
   "Billed monthly": "ప్రతి నెలా బిల్లు",
@@ -3177,5 +3176,15 @@
   "Send {{n}} SMS again?": "{{n}} SMS మళ్లీ పంపాలా?",
   "This month's free SMS are used first, then paid SMS. Reminders for bills already paid are skipped.": "ముందు ఈ నెల ఉచిత SMS, తర్వాత కొన్న SMS వాడతాం. ఇప్పటికే చెల్లించిన బిల్లుల రిమైండర్లు వదిలేస్తాం.",
   "This bill is already paid. The reminder is not needed.": "ఈ బిల్లు ఇప్పటికే చెల్లించారు. రిమైండర్ అవసరం లేదు.",
-  "Pick the SMS to send again.": "మళ్లీ పంపడానికి SMS ఎంచుకోండి."
+  "Pick the SMS to send again.": "మళ్లీ పంపడానికి SMS ఎంచుకోండి.",
+  "Back to app": "యాప్‌కు తిరిగి",
+  "Pay for 10, get 2 free": "10 చెల్లించండి, 2 ఉచితం",
+  "You have {{n}} customers": "మీకు {{n}} కస్టమర్లు ఉన్నారు",
+  "You have a special price. Renew from Plan & SMS.": "మీకు ప్రత్యేక ధర ఉంది. ప్లాన్ & SMS నుండి రిన్యూ చేయండి.",
+  "Only the owner or a manager can renew.": "యజమాని లేదా మేనేజర్ మాత్రమే రిన్యూ చేయగలరు.",
+  "For your customers": "మీ కస్టమర్లకు తగినది",
+  "Pay {{amount}}": "{{amount}} చెల్లించండి",
+  "Already using LCO Desk? Log in to renew": "ఇప్పటికే LCO Desk వాడుతున్నారా? రిన్యూ కోసం లాగిన్ అవ్వండి",
+  "Renew": "రిన్యూ",
+  "This plan is smaller than your number of customers. Pick a bigger plan.": "ఈ ప్లాన్ మీ కస్టమర్ల సంఖ్య కంటే చిన్నది. పెద్ద ప్లాన్ ఎంచుకోండి."
 }

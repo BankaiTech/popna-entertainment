@@ -3130,7 +3130,6 @@
   "Simple prices. Every feature in every plan.": "ಸರಳ ಬೆಲೆಗಳು. ಪ್ರತಿ ಪ್ಲಾನ್‌ನಲ್ಲೂ ಎಲ್ಲಾ ಸೌಲಭ್ಯಗಳು.",
   "Pay by the number of customers you have. SMS for receipts and reminders are included.": "ನಿಮ್ಮ ಗ್ರಾಹಕರ ಸಂಖ್ಯೆಗೆ ತಕ್ಕಂತೆ ಪಾವತಿಸಿ. ರಸೀದಿ ಮತ್ತು ಜ್ಞಾಪನೆ SMS ಸೇರಿವೆ.",
   "Billing period": "ಬಿಲ್ಲಿಂಗ್ ಅವಧಿ",
-  "2 months free": "2 ತಿಂಗಳು ಉಚಿತ",
   "Most popular": "ಹೆಚ್ಚು ಜನಪ್ರಿಯ",
   "/ month": "/ ತಿಂಗಳು",
   "Billed monthly": "ಪ್ರತಿ ತಿಂಗಳು ಬಿಲ್",
@@ -3177,5 +3176,15 @@
   "Send {{n}} SMS again?": "{{n}} SMS ಮತ್ತೆ ಕಳುಹಿಸಬೇಕೇ?",
   "This month's free SMS are used first, then paid SMS. Reminders for bills already paid are skipped.": "ಮೊದಲು ಈ ತಿಂಗಳ ಉಚಿತ SMS, ನಂತರ ಖರೀದಿಸಿದ SMS ಬಳಸಲಾಗುತ್ತದೆ. ಈಗಾಗಲೇ ಪಾವತಿಸಿದ ಬಿಲ್‌ಗಳ ಜ್ಞಾಪನೆಗಳನ್ನು ಬಿಡಲಾಗುತ್ತದೆ.",
   "This bill is already paid. The reminder is not needed.": "ಈ ಬಿಲ್ ಈಗಾಗಲೇ ಪಾವತಿಸಲಾಗಿದೆ. ಜ್ಞಾಪನೆ ಬೇಡ.",
-  "Pick the SMS to send again.": "ಮತ್ತೆ ಕಳುಹಿಸಲು SMS ಆರಿಸಿ."
+  "Pick the SMS to send again.": "ಮತ್ತೆ ಕಳುಹಿಸಲು SMS ಆರಿಸಿ.",
+  "Back to app": "ಆ್ಯಪ್‌ಗೆ ಹಿಂತಿರುಗಿ",
+  "Pay for 10, get 2 free": "10 ಪಾವತಿಸಿ, 2 ಉಚಿತ",
+  "You have {{n}} customers": "ನಿಮಗೆ {{n}} ಗ್ರಾಹಕರಿದ್ದಾರೆ",
+  "You have a special price. Renew from Plan & SMS.": "ನಿಮಗೆ ವಿಶೇಷ ಬೆಲೆ ಇದೆ. ಪ್ಲಾನ್ & SMS ನಿಂದ ನವೀಕರಿಸಿ.",
+  "Only the owner or a manager can renew.": "ಮಾಲೀಕ ಅಥವಾ ಮ್ಯಾನೇಜರ್ ಮಾತ್ರ ನವೀಕರಿಸಬಹುದು.",
+  "For your customers": "ನಿಮ್ಮ ಗ್ರಾಹಕರಿಗೆ",
+  "Pay {{amount}}": "{{amount}} ಪಾವತಿಸಿ",
+  "Already using LCO Desk? Log in to renew": "ಈಗಾಗಲೇ LCO Desk ಬಳಸುತ್ತಿದ್ದೀರಾ? ನವೀಕರಿಸಲು ಲಾಗಿನ್ ಆಗಿ",
+  "Renew": "ನವೀಕರಿಸಿ",
+  "This plan is smaller than your number of customers. Pick a bigger plan.": "ಈ ಪ್ಲಾನ್ ನಿಮ್ಮ ಗ್ರಾಹಕರ ಸಂಖ್ಯೆಗಿಂತ ಚಿಕ್ಕದು. ದೊಡ್ಡ ಪ್ಲಾನ್ ಆರಿಸಿ."
 }
