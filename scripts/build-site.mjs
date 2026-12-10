@@ -1,0 +1,383 @@
+// Builds the public frontsite (lcodesk.in/, /ta/, /pricing/, /features/...) as plain HTML after `vite build`.
+// Why static: search engines and link previews read the full text at once; pages are fast and need no app code.
+//
+//   node scripts/build-site.mjs        (run by `npm run build`)
+//
+// Text: site/i18n/<lang>.json (English is the fallback for any missing text).
+// Prices: read from backend/config/settings.py, the same numbers the server charges.
+// Every text is HTML-escaped; pages carry a strict Content-Security-Policy (no inline scripts).
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const DIST = path.join(ROOT, 'dist');
+const SITE = path.join(ROOT, 'site');
+const BASE = 'https://lcodesk.in';
+const LANGS = ['en', 'ta', 'hi', 'te', 'kn', 'ml'];
+const HREFLANG = { en: 'en-IN', ta: 'ta-IN', hi: 'hi-IN', te: 'te-IN', kn: 'kn-IN', ml: 'ml-IN' };
+const CONTACT = { phone: '+918072787387', phoneShown: '+91 80727 87387', whatsapp: '918072787387', email: 'bankai.tech12@gmail.com' };
+const PLAN_NAMES = ['Starter', 'Growth', 'Pro'];
+const TODAY = new Date().toISOString().slice(0, 10);
+
+if (!fs.existsSync(path.join(DIST, 'app.html'))) {
+  console.error('dist/app.html is missing: run `vite build` first.');
+  process.exit(1);
+}
+
+// ---------- prices (single source: backend settings) ----------
+function readPrices() {
+  const src = fs.readFileSync(path.join(ROOT, 'backend', 'config', 'settings.py'), 'utf8');
+  // Only the real list (not the example in the comment above it).
+  const block = src.slice(src.indexOf('PRICE_TIERS = ['), src.indexOf('PRICE_PER_100_ABOVE_TOP ='));
+  const tiers = [...block.matchAll(/\{"max":\s*(\d+),\s*"sms":\s*(\d+),\s*"prices":\s*\{"1":\s*(\d+),\s*"3":\s*(\d+),\s*"6":\s*(\d+),\s*"12":\s*(\d+)\}\}/g)]
+    .map((m) => ({ customers: +m[1], sms: +m[2], prices: { 1: +m[3], 3: +m[4], 6: +m[5], 12: +m[6] } }));
+  const per100 = +(src.match(/PRICE_PER_100_ABOVE_TOP\s*=\s*Decimal\(env\("PRICE_PER_100_ABOVE_TOP",\s*"(\d+)"\)\)/) || [])[1];
+  const multLine = (src.match(/PRICE_MONTH_MULTIPLIERS\s*=\s*\{([^}]*)\}/) || [])[1] || '';
+  const mult = Object.fromEntries([...multLine.matchAll(/(\d+):\s*Decimal\("([\d.]+)"\)/g)].map((m) => [m[1], +m[2]]));
+  const rate = +(fs.readFileSync(path.join(ROOT, 'backend', 'orgs', 'models.py'), 'utf8')
+    .match(/sms_rate = models\.DecimalField\([^)]*default=Decimal\("([\d.]+)"\)/) || [])[1];
+  if (tiers.length !== 3 || !per100 || !mult['12'] || !rate) throw new Error('Could not read prices from backend settings');
+  return { tiers, per100, mult: { 1: mult['1'], 3: mult['3'], 6: mult['6'], 12: mult['12'] }, rate };
+}
+const PRICES = readPrices();
+
+// ---------- text ----------
+const EN = JSON.parse(fs.readFileSync(path.join(SITE, 'i18n', 'en.json'), 'utf8'));
+const TEXT = Object.fromEntries(LANGS.map((l) => {
+  const file = path.join(SITE, 'i18n', `${l}.json`);
+  return [l, l === 'en' ? EN : deepMerge(EN, JSON.parse(fs.readFileSync(file, 'utf8')))];
+}));
+function deepMerge(base, over) {
+  if (Array.isArray(base)) return Array.isArray(over) && over.length === base.length ? over.map((v, i) => deepMerge(base[i], v)) : base;
+  if (base && typeof base === 'object') {
+    const out = { ...base };
+    for (const k of Object.keys(base)) if (over && k in over) out[k] = deepMerge(base[k], over[k]);
+    return out;
+  }
+  return typeof over === typeof base ? over : base;
+}
+
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fill = (s, vars = {}) => String(s).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
+const inr = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`;
+const num = (n) => n.toLocaleString('en-IN');
+const jsonLd = (obj) => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, '\\u003c')}</script>`;
+
+// ---------- pages ----------
+const FEATURES = ['cable', 'broadband', 'collection', 'sms'];
+const PAGES = [
+  { id: 'home', path: '' },
+  { id: 'pricing', path: 'pricing/' },
+  ...FEATURES.map((f) => ({ id: `feature:${f}`, path: `features/${EN.features[f].slug}/` })),
+];
+const LEGAL = [
+  { id: 'terms', path: 'terms/', file: 'terms.html' },
+  { id: 'privacy', path: 'privacy/', file: 'privacy.html' },
+  { id: 'refund', path: 'refund-policy/', file: 'refund.html' },
+];
+const signupSize = (n) => (n <= 500 ? 'under_500' : n <= 2000 ? '500_2000' : n <= 5000 ? '2000_5000' : 'over_5000');
+const url = (lang, p) => `${lang === 'en' ? '' : `/${lang}`}/${p}`;
+
+// ---------- assets (cache-busted by content hash) ----------
+const ASSET = {};
+function copyAsset(name) {
+  const data = fs.readFileSync(path.join(SITE, 'assets', name));
+  fs.mkdirSync(path.join(DIST, 'site'), { recursive: true });
+  fs.writeFileSync(path.join(DIST, 'site', name), data);
+  ASSET[name] = `/site/${name}?v=${crypto.createHash('sha256').update(data).digest('hex').slice(0, 10)}`;
+}
+['site.css', 'site.js', 'og.png'].forEach(copyAsset);
+ASSET['logo'] = '/lcodesk-icon-192.png';
+
+// ---------- layout ----------
+const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; "
+  + "connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests";
+
+function layout({ lang, page, title, description, body, ld = [], alternates = true, crumbs = null }) {
+  const t = TEXT[lang].common;
+  const self = `${BASE}${url(lang, page.path)}`;
+  const alt = alternates
+    ? [...LANGS.map((l) => `<link rel="alternate" hreflang="${HREFLANG[l]}" href="${BASE}${url(l, page.path)}">`),
+      `<link rel="alternate" hreflang="x-default" href="${BASE}${url('en', page.path)}">`].join('\n')
+    : '';
+  const langMenu = LANGS.map((l) => `<li><a href="${alternates ? url(l, page.path) : url(l, '')}" hreflang="${l}" lang="${l}" data-lang="${l}"${l === lang ? ' aria-current="true"' : ''}>${esc(TEXT[l].lang_name)}</a></li>`).join('');
+  const suggest = lang === 'en' ? `<div class="lang-suggest" id="lang-suggest" hidden>${LANGS.filter((l) => l !== 'en').map((l) => `<a href="${url(l, page.path)}" data-lang="${l}" data-suggest="${l}" lang="${l}" hidden>${esc(fill(TEXT[l].common.view_in_lang, { lang: TEXT[l].lang_name }))} →</a>`).join('')}</div>` : '';
+  const crumbsLd = crumbs ? [{
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: crumbs.map(([name, href], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${BASE}${href}` })),
+  }] : [];
+  const footFeatures = FEATURES.map((f) => `<li><a href="${url(lang, `features/${EN.features[f].slug}/`)}">${esc(TEXT[lang].features[f].h1)}</a></li>`).join('');
+  return `<!doctype html>
+<html lang="${lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="${CSP}">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}">
+<link rel="canonical" href="${self}">
+${alt}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LCO Desk">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="${self}">
+<meta property="og:image" content="${BASE}/site/og.png">
+<meta property="og:locale" content="${HREFLANG[lang].replace('-', '_')}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2563eb">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="${ASSET['site.css']}">
+<script src="${ASSET['site.js']}" defer></script>
+${[...ld, ...crumbsLd].map(jsonLd).join('\n')}
+</head>
+<body>
+<a class="skip" href="#main">${esc(t.skip)}</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="${url(lang, '')}" aria-label="LCO Desk"><img src="${ASSET.logo}" width="32" height="32" alt=""><span>LCO Desk</span></a>
+    <a class="btn primary mobile-cta" href="/login?signup=1" data-signup>${esc(t.get_started)}</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">${esc(t.menu)}</button>
+    <nav id="nav" class="nav" aria-label="${esc(t.menu)}">
+      <a href="${url(lang, '')}#features">${esc(t.nav_features)}</a>
+      <a href="${url(lang, 'pricing/')}">${esc(t.nav_pricing)}</a>
+      <a href="#contact">${esc(t.nav_contact)}</a>
+      <details class="lang"><summary>${esc(TEXT[lang].lang_name)}</summary><ul aria-label="${esc(t.language)}">${langMenu}</ul></details>
+      <a class="btn ghost" href="/login" data-login data-open-label="${esc(t.open_app)}">${esc(t.login)}</a>
+      <a class="btn primary" href="/login?signup=1" data-signup>${esc(t.get_started)}</a>
+    </nav>
+  </div>
+  ${suggest}
+</header>
+<main id="main">
+${body}
+</main>
+<footer class="foot" id="contact">
+  <div class="wrap cols">
+    <div>
+      <p class="brand"><img src="${ASSET.logo}" width="28" height="28" alt=""><span>LCO Desk</span></p>
+      <p class="muted">${esc(t.brand_tag)}</p>
+      <p class="muted">${esc(t.made_in)}</p>
+    </div>
+    <div><h2>${esc(t.footer_product)}</h2><ul>
+      <li><a href="${url(lang, 'pricing/')}">${esc(t.nav_pricing)}</a></li>
+      <li><a href="/login">${esc(t.login)}</a></li>
+      <li><a href="/login?signup=1">${esc(t.get_started)}</a></li>
+      <li><a href="/customer/login">${esc(t.customer_login)}</a></li>
+    </ul></div>
+    <div><h2>${esc(t.nav_features)}</h2><ul>${footFeatures}</ul></div>
+    <div><h2>${esc(t.nav_contact)}</h2><ul>
+      <li><a href="tel:${CONTACT.phone}">${esc(CONTACT.phoneShown)}</a></li>
+      <li><a href="https://wa.me/${CONTACT.whatsapp}" rel="noopener noreferrer" target="_blank">WhatsApp ↗</a></li>
+      <li><a href="mailto:${CONTACT.email}">${esc(CONTACT.email)}</a></li>
+    </ul>
+    <h2>${esc(t.footer_legal)}</h2><ul>
+      <li><a href="/terms/">${esc(t.terms)}</a></li>
+      <li><a href="/privacy/">${esc(t.privacy)}</a></li>
+      <li><a href="/refund-policy/">${esc(t.refund)}</a></li>
+    </ul></div>
+  </div>
+  <div class="wrap langs">${LANGS.map((l) => `<a href="${alternates ? url(l, page.path) : url(l, '')}" lang="${l}" data-lang="${l}">${esc(TEXT[l].lang_name)}</a>`).join(' · ')}</div>
+  <p class="wrap muted small">© ${new Date().getFullYear()} LCO Desk. ${esc(t.rights)}</p>
+</footer>
+</body>
+</html>
+`;
+}
+
+// ---------- building blocks ----------
+const ORG_LD = {
+  '@context': 'https://schema.org', '@type': 'Organization', name: 'LCO Desk', url: BASE, logo: `${BASE}/lcodesk-icon-512.png`,
+  email: CONTACT.email, telephone: CONTACT.phone, areaServed: 'IN',
+  contactPoint: [{ '@type': 'ContactPoint', telephone: CONTACT.phone, email: CONTACT.email, contactType: 'sales',
+    areaServed: 'IN', availableLanguage: ['English', 'Tamil', 'Hindi', 'Telugu', 'Kannada', 'Malayalam'] }],
+};
+const appLd = (lang) => ({
+  '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'LCO Desk',
+  applicationCategory: 'BusinessApplication', operatingSystem: 'Web, Android, iOS',
+  description: TEXT[lang].home.description, url: `${BASE}${url(lang, '')}`, inLanguage: HREFLANG[lang],
+  offers: { '@type': 'AggregateOffer', priceCurrency: 'INR', lowPrice: PRICES.tiers[0].prices[1],
+    highPrice: PRICES.tiers[PRICES.tiers.length - 1].prices[1], offerCount: PRICES.tiers.length },
+});
+const faqLd = (faq) => ({
+  '@context': 'https://schema.org', '@type': 'FAQPage',
+  mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+});
+const faqBlock = (title, faq) => `<section class="wrap faq"><h2>${esc(title)}</h2>${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</section>`;
+const cta = (lang) => {
+  const t = TEXT[lang].common;
+  return `<section class="cta"><div class="wrap">
+  <h2>${esc(t.cta_title)}</h2><p>${esc(t.cta_text)}</p>
+  <p class="actions"><a class="btn primary big" href="/login?signup=1">${esc(t.get_started)}</a>
+  <a class="btn ghost big" href="tel:${CONTACT.phone}">${esc(t.call_us)}: ${esc(CONTACT.phoneShown)}</a></p>
+  <p class="small muted">${esc(t.email_us)}: <a href="mailto:${CONTACT.email}">${esc(CONTACT.email)}</a></p>
+</div></section>`;
+};
+function planCards(lang, { months = 1, withButtons = true } = {}) {
+  const t = TEXT[lang];
+  return `<div class="plans">${PRICES.tiers.map((tier, i) => {
+    const total = tier.prices[months];
+    const save = tier.prices[1] * months - total;
+    const data = Object.entries(tier.prices).map(([m, p]) => `data-p${m}="${p}"`).join(' ');
+    return `<article class="plan${i === 1 ? ' popular' : ''}" ${data} data-one="${tier.prices[1]}" data-customers="${tier.customers}">
+    ${i === 1 ? `<span class="badge">${esc(t.common.most_popular)}</span>` : ''}
+    <h3>${esc(PLAN_NAMES[i])}</h3>
+    <p class="muted">${esc(fill(t.common.up_to, { n: num(tier.customers) }))}</p>
+    <p class="price"><span data-per-month>${inr(total / months)}</span> <small>${esc(t.common.per_month)}</small></p>
+    <p class="muted small" data-billed data-billed-monthly="${esc(t.pricing.billed_monthly)}" data-billed-every="${esc(t.pricing.billed_every)}" data-save-label="${esc(t.pricing.you_save)}">${months === 1 ? esc(t.pricing.billed_monthly) : esc(fill(t.pricing.billed_every, { total: inr(total), n: months }))}${save > 0 ? ` · ${esc(fill(t.pricing.you_save, { amount: inr(save) }))}` : ''}</p>
+    <ul class="ticks">
+      <li><strong>${esc(fill(t.common.sms_included, { n: num(tier.sms) }))}</strong></li>
+      <li>${esc(t.pricing.all_staff)}</li>
+      <li>${esc(t.common.every_feature)}</li>
+    </ul>
+    ${withButtons ? `<a class="btn ${i === 1 ? 'primary' : 'ghost'}" href="/login?signup=1&amp;size=${signupSize(tier.customers)}" data-signup>${esc(t.common.get_started)}</a>
+    <a class="btn primary" href="/renew" data-renew hidden>${esc(t.pricing.renew)}</a>` : ''}
+  </article>`;
+  }).join('')}</div>`;
+}
+
+// ---------- page bodies ----------
+function homeBody(lang) {
+  const t = TEXT[lang];
+  const h = t.home;
+  const featLink = (f) => url(lang, `features/${EN.features[f].slug}/`);
+  return `
+<section class="hero"><div class="wrap">
+  <h1>${esc(h.hero_title)}</h1>
+  <p class="lead">${esc(h.hero_text)}</p>
+  <p class="actions"><a class="btn primary big" href="/login?signup=1" data-signup>${esc(t.common.get_started)}</a>
+  <a class="btn ghost big" href="${url(lang, 'pricing/')}">${esc(t.common.see_pricing)}</a></p>
+  <p class="small muted">${esc(h.hero_note)}</p>
+</div></section>
+<section class="trust"><div class="wrap"><p>${esc(h.trust)}</p></div></section>
+<section class="wrap steps"><h2>${esc(h.how_title)}</h2><ol>
+  <li><h3>${esc(h.how_1_t)}</h3><p>${esc(h.how_1_d)}</p></li>
+  <li><h3>${esc(h.how_2_t)}</h3><p>${esc(h.how_2_d)}</p></li>
+  <li><h3>${esc(h.how_3_t)}</h3><p>${esc(h.how_3_d)}</p></li>
+</ol></section>
+<section class="wrap grid4" id="features"><h2>${esc(h.diff_title)}</h2><div class="cards">
+  ${h.diff.map(([a, b]) => `<article class="card"><h3>${esc(a)}</h3><p>${esc(b)}</p></article>`).join('')}
+</div></section>
+<section class="setup"><div class="wrap"><h2>${esc(h.setup_title)}</h2><div class="cards three">
+  ${h.setup.map(([a, b]) => `<article class="card"><h3>${esc(a)}</h3><p>${esc(b)}</p></article>`).join('')}
+</div><p class="small muted">${esc(t.common.tc_apply)} <a href="${featLink('sms')}">${esc(h.learn_more)} →</a></p></div></section>
+<section class="wrap two"><h2>${esc(h.for_title)}</h2><div class="cards two">
+  <article class="card"><h3>${esc(h.for_cable_t)}</h3><p>${esc(h.for_cable_d)}</p><a href="${featLink('cable')}">${esc(h.learn_more)} →</a></article>
+  <article class="card"><h3>${esc(h.for_bb_t)}</h3><p>${esc(h.for_bb_d)}</p><a href="${featLink('broadband')}">${esc(h.learn_more)} →</a></article>
+  <article class="card"><h3>${esc(t.features.collection.h1)}</h3><p>${esc(t.features.collection.lead)}</p><a href="${featLink('collection')}">${esc(h.learn_more)} →</a></article>
+  <article class="card"><h3>${esc(t.features.sms.h1)}</h3><p>${esc(t.features.sms.lead)}</p><a href="${featLink('sms')}">${esc(h.learn_more)} →</a></article>
+</div></section>
+<section class="wrap"><h2>${esc(h.pricing_title)}</h2><p class="lead">${esc(h.pricing_text)}</p>
+${planCards(lang)}
+<p><a class="btn ghost" href="${url(lang, 'pricing/')}">${esc(t.common.see_pricing)} →</a></p></section>
+${faqBlock(h.faq_title, h.faq)}
+${cta(lang)}`;
+}
+
+function pricingBody(lang) {
+  const t = TEXT[lang];
+  const p = t.pricing;
+  const top = PRICES.tiers[PRICES.tiers.length - 1];
+  const data = { tiers: PRICES.tiers, per100: PRICES.per100, mult: PRICES.mult,
+    labels: { plans: PLAN_NAMES, enterprise: p.enterprise, upTo: t.common.up_to, perMonth: t.common.per_month } };
+  return `
+<section class="hero small-hero"><div class="wrap">
+  <h1>${esc(p.h1)}</h1><p class="lead">${esc(p.lead)}</p>
+  <div class="period" role="group" aria-label="${esc(p.monthly)}">
+    ${[1, 3, 6, 12].map((m) => `<button type="button" data-months="${m}"${m === 1 ? ' aria-pressed="true"' : ' aria-pressed="false"'}>${esc(m === 1 ? p.monthly : fill(p.months, { n: m }))}${m === 12 ? ` <em>${esc(p.pay_10_get_2)}</em>` : ''}</button>`).join('')}
+  </div>
+</div></section>
+<section class="wrap" id="plans">${planCards(lang)}</section>
+<section class="wrap enterprise">
+  <div><h2>${esc(p.enterprise)}</h2><p class="muted">${esc(fill(p.more_than, { n: num(top.customers) }))}</p>
+  <p class="price">${esc(fill(p.enterprise_price, { base: inr(top.prices[1]), extra: inr(PRICES.per100) }))} <small>${esc(t.common.per_month)}</small></p>
+  <p class="muted">${esc(p.enterprise_sms)}</p></div>
+  <div class="calc"><label for="calc-n">${esc(p.calc_label)}</label>
+    <input id="calc-n" type="number" inputmode="numeric" min="0" max="999999" value="1500">
+    <dl><dt>${esc(p.calc_plan)}</dt><dd data-calc="plan">-</dd>
+    <dt>${esc(p.calc_total)}</dt><dd data-calc="total">-</dd>
+    <dt>${esc(p.calc_per_month)}</dt><dd data-calc="month">-</dd>
+    <dt>${esc(fill(t.common.sms_included, { n: '' }).trim())}</dt><dd data-calc="sms">-</dd></dl>
+  </div>
+</section>
+<p class="wrap small muted">${esc(fill(p.extra_sms, { rate: PRICES.rate.toFixed(2) }))} ${esc(p.gateway_extra)}</p>
+<script type="application/json" id="price-data">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
+${faqBlock(t.home.faq_title, p.faq)}
+${cta(lang)}`;
+}
+
+function featureBody(lang, f) {
+  const t = TEXT[lang];
+  const ft = t.features[f];
+  return `
+<nav class="wrap crumbs" aria-label="Breadcrumb"><a href="${url(lang, '')}">${esc(t.common.home)}</a> › <span>${esc(t.common.breadcrumb_features)}</span></nav>
+<section class="hero small-hero"><div class="wrap">
+  <h1>${esc(ft.h1)}</h1><p class="lead">${esc(ft.lead)}</p>
+  <p class="actions"><a class="btn primary big" href="/login?signup=1" data-signup>${esc(t.common.get_started)}</a>
+  <a class="btn ghost big" href="${url(lang, 'pricing/')}">${esc(t.common.see_pricing)}</a></p>
+</div></section>
+<section class="wrap"><div class="cards three">
+  ${ft.points.map(([a, b]) => `<article class="card"><h2 class="h3">${esc(a)}</h2><p>${esc(b)}</p></article>`).join('')}
+</div>${ft.note ? `<p class="small muted note">${esc(ft.note)}</p>` : ''}</section>
+${cta(lang)}`;
+}
+
+// ---------- write ----------
+function write(rel, html) {
+  const file = path.join(DIST, rel, 'index.html');
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, html);
+}
+const urls = [];
+for (const lang of LANGS) {
+  const t = TEXT[lang];
+  for (const page of PAGES) {
+    let html;
+    if (page.id === 'home') {
+      html = layout({ lang, page, title: t.home.title, description: t.home.description, body: homeBody(lang),
+        ld: [ORG_LD, appLd(lang), faqLd(t.home.faq)] });
+    } else if (page.id === 'pricing') {
+      html = layout({ lang, page, title: t.pricing.title, description: t.pricing.description, body: pricingBody(lang),
+        ld: [appLd(lang), faqLd(t.pricing.faq)], crumbs: [[t.common.home, url(lang, '')], [t.common.nav_pricing, url(lang, page.path)]] });
+    } else {
+      const f = page.id.split(':')[1];
+      html = layout({ lang, page, title: t.features[f].title, description: t.features[f].description, body: featureBody(lang, f),
+        crumbs: [[t.common.home, url(lang, '')], [t.features[f].h1, url(lang, page.path)]] });
+    }
+    write(url(lang, page.path), html);
+    urls.push(page);
+  }
+}
+// Legal pages: English only (linked from every language).
+for (const page of LEGAL) {
+  const raw = fs.readFileSync(path.join(SITE, 'legal', page.file), 'utf8');
+  const title = raw.match(/<h1>([^<]+)<\/h1>/)[1];
+  write(url('en', page.path), layout({ lang: 'en', page, title: `${title} – LCO Desk`, description: `${title} for LCO Desk, the billing and collection app for cable TV and broadband operators.`,
+    body: `<article class="wrap legal">${raw}</article>`, alternates: false }));
+}
+
+// sitemap + robots
+const sm = [`<?xml version="1.0" encoding="UTF-8"?>`,
+  `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">`];
+for (const page of PAGES) {
+  for (const lang of LANGS) {
+    sm.push(`<url><loc>${BASE}${url(lang, page.path)}</loc><lastmod>${TODAY}</lastmod>`
+      + LANGS.map((l) => `<xhtml:link rel="alternate" hreflang="${HREFLANG[l]}" href="${BASE}${url(l, page.path)}"/>`).join('')
+      + `<xhtml:link rel="alternate" hreflang="x-default" href="${BASE}${url('en', page.path)}"/></url>`);
+  }
+}
+for (const page of LEGAL) sm.push(`<url><loc>${BASE}${url('en', page.path)}</loc><lastmod>${TODAY}</lastmod></url>`);
+sm.push('</urlset>');
+fs.writeFileSync(path.join(DIST, 'sitemap.xml'), sm.join('\n'));
+fs.writeFileSync(path.join(DIST, 'robots.txt'), [
+  'User-agent: *', 'Allow: /',
+  ...['/admin', '/superadmin', '/customer', '/login', '/renew', '/r/', '/app.html', '/api/'].map((p) => `Disallow: ${p}`),
+  '', `Sitemap: ${BASE}/sitemap.xml`, '',
+].join('\n'));
+
+console.log(`Frontsite: ${PAGES.length * LANGS.length + LEGAL.length} pages in ${LANGS.length} languages, sitemap and robots.txt written.`);

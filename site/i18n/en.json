@@ -1,0 +1,316 @@
+{
+  "lang_name": "English",
+  "common": {
+    "brand_tag": "Billing and collection app for cable TV and broadband operators",
+    "nav_features": "Features",
+    "nav_pricing": "Pricing",
+    "nav_contact": "Contact",
+    "login": "Log in",
+    "open_app": "Open app",
+    "get_started": "Get started",
+    "see_pricing": "See pricing",
+    "menu": "Menu",
+    "language": "Language",
+    "per_month": "/ month",
+    "up_to": "Up to {n} customers",
+    "sms_included": "{n} SMS included every month",
+    "most_popular": "Most popular",
+    "every_feature": "Every feature included",
+    "cta_title": "Start collecting smarter this month",
+    "cta_text": "Tell us about your network. We set up LCO Desk, import your customers and train your staff.",
+    "call_us": "Call or WhatsApp",
+    "email_us": "Email",
+    "footer_product": "Product",
+    "footer_company": "Company",
+    "footer_legal": "Legal",
+    "terms": "Terms and conditions",
+    "privacy": "Privacy policy",
+    "refund": "Refund policy",
+    "rights": "All rights reserved.",
+    "made_in": "Made in Tamil Nadu for operators across India.",
+    "tc_apply": "Terms and conditions apply.",
+    "view_in_lang": "View this page in {lang}",
+    "home": "Home",
+    "breadcrumb_features": "Features",
+    "skip": "Skip to content",
+    "customer_login": "Customer login"
+  },
+  "home": {
+    "title": "LCO Desk – Cable TV & Broadband Billing and Collection App for Operators",
+    "description": "Billing, collection and customer app for cable TV and broadband operators (LCO) in India. Offline collection, Tamil receipts on Bluetooth printers, SMS reminders, QR-verified receipts. From ₹499 a month with SMS included.",
+    "hero_title": "Billing and collection app for cable TV and broadband operators",
+    "hero_text": "Collect payments in the field, print receipts in Tamil, send SMS reminders and track every rupee from agent to owner. Works even without internet.",
+    "hero_note": "From ₹499 a month · SMS included · Every feature in every plan",
+    "trust": "Popna Entertainments, Chengalpattu, run by Mr. Srinivasan, manages 1,500 customers on LCO Desk.",
+    "how_title": "How it works",
+    "how_1_t": "We set you up",
+    "how_1_d": "We import your customers, plans and areas, and create logins for your managers, agents and technicians.",
+    "how_2_t": "Your agents collect",
+    "how_2_d": "Agents collect at the door, print or WhatsApp the receipt, even with no signal. You see every payment live.",
+    "how_3_t": "You stay in control",
+    "how_3_d": "Due lists, SMS reminders, cut-off lists, cash with each agent and daily reports, all in one place.",
+    "diff_title": "What makes LCO Desk different",
+    "diff": [
+      [
+        "SMS included in the price",
+        "Every plan includes SMS for receipts and due reminders. No separate SMS bill until you use them up."
+      ],
+      [
+        "Works without internet",
+        "Agents collect and print receipts with no signal. Payments sync when the phone is back online."
+      ],
+      [
+        "Tamil receipts from any Bluetooth printer",
+        "Clear Tamil receipts straight from the phone, with no extra printer app."
+      ],
+      [
+        "Receipts no one can fake",
+        "Every receipt has a QR code. Customers scan it to check the payment is real."
+      ],
+      [
+        "Cash with staff, tracked",
+        "See how much cash each agent holds, and every handover from agent to manager to owner."
+      ],
+      [
+        "Live map of field staff",
+        "See where agents and technicians are on duty, and where each payment was collected."
+      ],
+      [
+        "Complaints with technicians",
+        "Customers raise complaints in the app; you assign a technician and track it to closure."
+      ],
+      [
+        "6 Indian languages",
+        "Tamil, English, Hindi, Telugu, Kannada and Malayalam. Each staff member picks their own."
+      ]
+    ],
+    "setup_title": "We set it up for you",
+    "setup": [
+      [
+        "Your own SMS sender name",
+        "We help you register your SMS header and templates on the DLT portal, so messages go out in your company name."
+      ],
+      [
+        "Internet SMS",
+        "We help you set up internet SMS for receipts and reminders, ready to use from day one."
+      ],
+      [
+        "Payment gateway for your company",
+        "We help you get a payment gateway in your own company name, so online payments reach your own bank account. Gateway charges apply."
+      ]
+    ],
+    "for_title": "Built for your business",
+    "for_cable_t": "Cable TV operators",
+    "for_cable_d": "Monthly bills by provider and plan, set-top box numbers, cut-off lists and reminders.",
+    "for_bb_t": "Broadband and internet providers",
+    "for_bb_d": "Plans, due dates, reminders, and complaints handled by your technicians. Payment gateway on request.",
+    "learn_more": "Learn more",
+    "pricing_title": "Simple prices. SMS included.",
+    "pricing_text": "Pay by the number of customers you have. 12 months: pay for 10, get 2 free.",
+    "faq_title": "Questions",
+    "faq": [
+      [
+        "What is LCO Desk?",
+        "LCO Desk is a billing and payment collection app for local cable operators (LCO) and broadband providers. It handles customers, monthly bills, collection by agents, receipts, SMS reminders, complaints and reports."
+      ],
+      [
+        "Does it work without internet?",
+        "Yes. Agents can collect payments and print receipts with no signal. Everything syncs when the phone is back online."
+      ],
+      [
+        "Can I print receipts in Tamil?",
+        "Yes. LCO Desk prints clear Tamil receipts on common Bluetooth thermal printers, straight from the phone."
+      ],
+      [
+        "Do I need to install anything?",
+        "No. LCO Desk works in the browser on any phone or computer. You can add it to the home screen like an app."
+      ],
+      [
+        "Will you help with SMS and payment gateway?",
+        "Yes. We help you register your SMS header on DLT, set up internet SMS, and get a payment gateway in your company name. Terms and conditions apply."
+      ],
+      [
+        "How much does it cost?",
+        "From ₹499 a month for up to 500 customers, with 500 SMS included. Every feature is in every plan."
+      ]
+    ]
+  },
+  "pricing": {
+    "title": "Pricing – LCO Desk Cable TV & Broadband Billing App | From ₹499/month",
+    "description": "LCO Desk pricing for cable TV and broadband operators: ₹499 up to 500 customers, ₹799 up to 1,500, ₹1,299 up to 3,000. SMS included. 12 months: pay for 10, get 2 free.",
+    "h1": "Simple prices. Every feature in every plan.",
+    "lead": "Pay by the number of customers you have. SMS for receipts and reminders are included.",
+    "monthly": "Monthly",
+    "months": "{n} months",
+    "pay_10_get_2": "Pay for 10, get 2 free",
+    "billed_every": "{total} billed every {n} months",
+    "billed_monthly": "Billed monthly",
+    "you_save": "You save {amount}",
+    "per_customer": "About {amount} per customer a month",
+    "all_staff": "All staff: owner, managers, agents, technicians",
+    "enterprise": "Enterprise",
+    "more_than": "More than {n} customers",
+    "enterprise_price": "{base} + {extra} per extra 100 customers",
+    "enterprise_sms": "SMS included every month: one for each customer.",
+    "calc_label": "Your number of customers",
+    "calc_plan": "Your plan",
+    "calc_total": "Total",
+    "calc_per_month": "Per month",
+    "extra_sms": "Extra SMS: ₹{rate} each.",
+    "gateway_extra": "Payment gateway charges, if you use one, are extra.",
+    "renew": "Renew",
+    "faq": [
+      [
+        "How are customers counted?",
+        "Active customers, plus any that paid in the last 45 days. The count is checked when you renew."
+      ],
+      [
+        "What if I use more SMS than included?",
+        "Buy extra SMS at ₹0.35 each. Unused paid SMS do not expire."
+      ],
+      [
+        "My customers grew. What happens?",
+        "Nothing changes until your plan ends. At your next renewal you move to the plan for your new count."
+      ],
+      [
+        "Can I pick a bigger plan for more SMS?",
+        "Yes. You can choose any plan that covers your number of customers."
+      ]
+    ]
+  },
+  "features": {
+    "cable": {
+      "slug": "cable-tv-billing",
+      "title": "Cable TV Billing Software for LCOs – LCO Desk",
+      "description": "Cable TV billing and collection software for local cable operators: monthly bills by provider and plan, set-top box numbers, agent collection, Tamil receipts, SMS reminders and cut-off lists.",
+      "h1": "Cable TV billing software for local cable operators",
+      "lead": "Bill every customer on time, collect at the door, and know who is due before the provider cut-off date.",
+      "points": [
+        [
+          "Bills by provider and plan",
+          "Monthly bills for each provider and package, with set-top box and card numbers on every customer."
+        ],
+        [
+          "Agents collect at the door",
+          "Agents see their area's due list, collect cash or UPI, and give a receipt on the spot."
+        ],
+        [
+          "Cut-off list on time",
+          "See unpaid customers before each provider's cut-off date and act in time."
+        ],
+        [
+          "SMS and WhatsApp reminders",
+          "Due reminders and receipts go out by SMS, and in one tap on WhatsApp."
+        ],
+        [
+          "Tamil receipts",
+          "Print Tamil or English receipts on any Bluetooth thermal printer."
+        ],
+        [
+          "Daily reports",
+          "Collection by agent, area and day, and cash still with each agent."
+        ]
+      ]
+    },
+    "broadband": {
+      "slug": "broadband-billing",
+      "title": "Broadband & Internet Billing Software for ISPs – LCO Desk",
+      "description": "Broadband billing software for local internet providers: plans and due dates, online payments, SMS reminders, complaints with technicians and live staff tracking.",
+      "h1": "Broadband billing software for local internet providers",
+      "lead": "Plans, renewals, payments and complaints for your broadband customers, in one app your whole team can use.",
+      "points": [
+        [
+          "Plans and due dates",
+          "Set speed plans and prices; every customer's due date is tracked for you."
+        ],
+        [
+          "Online payments on request",
+          "We help you get a payment gateway in your company name and connect it for your customers. Gateway charges apply."
+        ],
+        [
+          "Complaints to closure",
+          "Customers raise complaints in the app; you assign a technician and track the visit."
+        ],
+        [
+          "Technicians on the map",
+          "See where your technicians are while on duty."
+        ],
+        [
+          "Reminders before due",
+          "SMS reminders before the due date reduce late payments."
+        ],
+        [
+          "Customer app",
+          "Customers see their dues, payment history and complaints on their phone."
+        ]
+      ]
+    },
+    "collection": {
+      "slug": "collection-app",
+      "title": "Payment Collection App for Cable & Broadband Agents – LCO Desk",
+      "description": "Collection app for cable TV and broadband agents: works offline, Bluetooth receipts in Tamil, QR-verified receipts, WhatsApp receipts, GPS location and cash handover tracking.",
+      "h1": "Payment collection app for your field agents",
+      "lead": "Your agents collect faster, customers get a proper receipt, and you know where every rupee is.",
+      "points": [
+        [
+          "Works without internet",
+          "Collect and print with no signal; payments sync later, with no duplicates."
+        ],
+        [
+          "Bluetooth receipts in Tamil",
+          "Clear Tamil or English receipts on common thermal printers."
+        ],
+        [
+          "QR check on every receipt",
+          "Customers scan the QR to confirm the payment is genuine."
+        ],
+        [
+          "WhatsApp receipt",
+          "Send the receipt to the customer's WhatsApp in one tap, free."
+        ],
+        [
+          "GPS on every payment",
+          "Each payment records where it was collected."
+        ],
+        [
+          "Cash handover",
+          "Agent to manager to owner handovers, with the cash each person holds."
+        ]
+      ]
+    },
+    "sms": {
+      "slug": "sms-and-payment-gateway",
+      "title": "DLT SMS Header Registration & Payment Gateway Setup for Operators – LCO Desk",
+      "description": "We help cable and broadband operators register their SMS header on DLT, set up internet SMS, and get a payment gateway in their own company name. Terms and conditions apply.",
+      "h1": "SMS and payment gateway, set up for you",
+      "lead": "Send SMS in your own company name and get a payment gateway in your own company name. We guide you through the paperwork.",
+      "points": [
+        [
+          "DLT header registration",
+          "We help you register your SMS sender name (header) and message templates on the DLT portal."
+        ],
+        [
+          "Internet SMS",
+          "We help you set up internet SMS for receipts and due reminders."
+        ],
+        [
+          "SMS included in your plan",
+          "Every LCO Desk plan includes SMS each month; extra SMS cost ₹0.35 each."
+        ],
+        [
+          "Payment gateway in your name",
+          "We help you get a payment gateway for your own company, so online payments reach your bank account."
+        ],
+        [
+          "Online payments on request",
+          "Once your gateway is approved, we connect it so your customers can pay online. Gateway charges apply."
+        ],
+        [
+          "Guidance at every step",
+          "We guide you through the forms and approvals for DLT and the payment gateway."
+        ]
+      ],
+      "note": "Registration and gateway approval are done by the DLT operator and the payment gateway company; we guide you through it. Their fees and charges apply. Terms and conditions apply."
+    }
+  }
+}

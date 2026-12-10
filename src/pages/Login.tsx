@@ -19,7 +19,7 @@ import { SUBSCRIPTION_MSG_KEY } from '@/lib/subscription';
  * Where to go after login, from ?next=. Only pages on this list: never a link to another site
  * (no open redirect), and nothing a customer could use to reach staff pages.
  */
-const NEXT_ALLOWED = ['/pricing'];
+const NEXT_ALLOWED = ['/pricing', '/renew'];
 function safeNext(search: string = window.location.search): string | null {
   const next = new URLSearchParams(search).get('next');
   return next && NEXT_ALLOWED.includes(next) ? next : null;
@@ -370,9 +370,11 @@ const Login = () => {
                       {t('login.signUp', 'Sign Up')}
                     </button>
                   </p>
-                  <Link to="/pricing" className="mt-2 inline-block text-sm text-blue-600 font-medium hover:underline">
-                    {tr('See plans and prices')}
-                  </Link>
+                  {/* Full page load: the frontsite pages are static HTML, not part of the app. */}
+                  <span className="mt-2 flex justify-center gap-4 text-sm">
+                    <a href="/" className="text-blue-600 font-medium hover:underline">{tr('LCO Desk home')}</a>
+                    <a href="/pricing/" className="text-blue-600 font-medium hover:underline">{tr('See plans and prices')}</a>
+                  </span>
                 </div>
 
                 {/* Demo credentials — mock mode only, never shown with the real backend */}

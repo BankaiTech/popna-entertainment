@@ -8,6 +8,7 @@ import { useEffect } from 'react';
 import { PAYMENTS_CHANGED_EVENT, platformBillingApi, type PlatformPayment } from '@/api/platformBilling';
 import { showError, showInfo, showSuccess } from '@/utils/toast';
 import { tr } from '@/lib/lt';
+import { savePayResult } from '@/lib/paymentResult';
 
 const wait = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
 
@@ -22,6 +23,11 @@ export async function checkOnlinePayment(orderId: string, finished = true): Prom
       await wait(2500);
       p = await platformBillingApi.verify(orderId);
     }
+    const base = { kind: p.kind, quantity: p.quantity, planCustomers: p.planCustomers ?? null };
+    savePayResult({
+      ...base,
+      status: p.status === 'approved' ? 'paid' : p.status === 'rejected' ? 'failed' : finished ? 'checking' : 'failed',
+    });
     if (p.status === 'approved') {
       if (p.kind === 'sms') {
         showSuccess(tr('Payment received. {{n}} SMS added.', { n: p.quantity }));

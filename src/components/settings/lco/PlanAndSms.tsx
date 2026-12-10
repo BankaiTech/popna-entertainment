@@ -5,10 +5,11 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarClock, MessageSquare, Calculator, Receipt, AlertTriangle, RefreshCw } from 'lucide-react';
+import { CalendarClock, MessageSquare, Calculator, Receipt, AlertTriangle, RefreshCw, CheckCircle2, XCircle, Clock, X } from 'lucide-react';
 import { PAYMENTS_CHANGED_EVENT, platformBillingApi, type MyPlan, type PlatformPayment } from '@/api/platformBilling';
 import UpiPayPanel from '@/components/billing/UpiPayPanel';
 import { formatDateIN, formatDateTimeIN } from '@/lib/subscription';
+import { clearPayResult, readPayResult } from '@/lib/paymentResult';
 import { useLt } from '@/lib/lt';
 import { cn } from '@/lib/utils';
 
@@ -33,50 +34,77 @@ function Row({ label, value, strong }: { label: string; value: React.ReactNode; 
   );
 }
 
-/** ?plan=1500&months=12 from the pricing page ("Pay" on a plan card). Numbers only; checked again on the server. */
-function pickedFromUrl(): { plan: number | null; months: number | null } {
-  const q = new URLSearchParams(window.location.search);
-  const num = (v: string | null) => (v && /^\d{1,7}$/.test(v) ? Number(v) : null);
-  return { plan: num(q.get('plan')), months: num(q.get('months')) };
+/** Result of the last payment (set when the gateway / UPI claim comes back). Shown once, until closed. */
+function PaymentResultBanner({ end, payments }: { end: string | null; payments: PlatformPayment[] }) {
+  const tr = useLt();
+  const [saved, setR] = useState(readPayResult);
+  // "Waiting" / "being confirmed": follow the payment itself once LCO Desk approves or rejects it.
+  let r = saved;
+  if (saved && (saved.status === 'pending' || saved.status === 'checking')) {
+    const p = payments
+      .filter((x) => x.kind === saved.kind && new Date(x.createdAt).getTime() >= saved.at - 10 * 60 * 1000
+        && (saved.quantity == null || x.quantity === saved.quantity)
+        && (saved.planCustomers == null || (x.planCustomers ?? null) === saved.planCustomers))
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0];
+    if (p?.status === 'approved') r = { ...saved, status: 'paid', planCustomers: p.planCustomers ?? saved.planCustomers };
+    else if (p?.status === 'rejected') r = { ...saved, status: 'failed' };
+  }
+  const upiRejected = saved?.status === 'pending' && r?.status === 'failed';
+  useEffect(() => {
+    const again = () => setR(readPayResult());
+    window.addEventListener(PAYMENTS_CHANGED_EVENT, again);
+    return () => window.removeEventListener(PAYMENTS_CHANGED_EVENT, again);
+  }, []);
+  if (!r) return null;
+  const close = () => { clearPayResult(); setR(null); };
+  const tone = r.status === 'paid' ? 'bg-green-50 dark:bg-green-900/20 text-green-900 dark:text-green-200 border-green-200 dark:border-green-900'
+    : r.status === 'failed' ? 'bg-red-50 dark:bg-red-900/20 text-red-900 dark:text-red-200 border-red-200 dark:border-red-900'
+      : 'bg-amber-50 dark:bg-amber-900/20 text-amber-900 dark:text-amber-200 border-amber-200 dark:border-amber-900';
+  const Icon = r.status === 'paid' ? CheckCircle2 : r.status === 'failed' ? XCircle : Clock;
+  let text: string;
+  if (r.status === 'paid') {
+    text = r.kind === 'sms'
+      ? tr('Payment received. {{n}} SMS added.', { n: r.quantity ?? 0 })
+      : r.planCustomers
+        ? tr('Payment received. Plan for up to {{n}} customers active till {{date}}.', { n: r.planCustomers.toLocaleString('en-IN'), date: end ? formatDateIN(end) : '-' })
+        : tr('Payment received. Active till {{date}}.', { date: end ? formatDateIN(end) : '-' });
+  } else if (upiRejected) {
+    text = tr('LCO Desk could not confirm this UPI payment. See the note under Your payments to LCO Desk.');
+  } else if (r.status === 'failed') {
+    text = tr('Payment not completed. Nothing was charged. You can try again.');
+  } else if (r.status === 'checking') {
+    text = tr('Payment is being confirmed. Check again in a few minutes.');
+  } else {
+    text = tr('Waiting for LCO Desk to check your UPI payment. Usually within a few hours.');
+  }
+  return (
+    <div role="status" className={cn('flex items-start gap-2 rounded-lg border p-3 text-sm', tone)}>
+      <Icon className="w-4 h-4 mt-0.5 shrink-0" aria-hidden />
+      <p className="flex-1">{text}</p>
+      <button type="button" onClick={close} aria-label={tr('Close')} className="shrink-0 opacity-80 hover:opacity-100">
+        <X className="w-4 h-4" />
+      </button>
+    </div>
+  );
 }
 
-export function RenewSection({ plan, onChanged }: { plan: MyPlan; onChanged: () => void }) {
+/** Renewing happens on the pricing page (pick a plan and period, pay there). This shows where things stand. */
+export function RenewSection({ plan }: { plan: MyPlan; onChanged?: () => void }) {
   const tr = useLt();
   const pp = plan.subscription.plan;
-  const choices = (pp?.choices ?? []).filter((c) => c.allowed);
-  const [picked] = useState(pickedFromUrl);
-  // Plan: the one picked on the pricing page, else the one they pay for now, else the one for their customers.
-  const [planCustomers, setPlanCustomers] = useState<number | null>(() => {
-    if (!choices.length) return null;
-    const ok = (n: number | null) => (n != null && choices.some((c) => c.planCustomers === n) ? n : null);
-    return ok(picked.plan) ?? ok(pp?.planCustomers ?? null) ?? choices[0].planCustomers;
-  });
-  const choice = choices.find((c) => c.planCustomers === planCustomers);
-  // Options for the chosen plan (customer-count prices), or the server's options (special fee).
-  const options = choice
-    ? choice.options.map((o) => ({ ...o, perMonth: (Number(o.amount) / o.months).toFixed(2) }))
-    : (plan.subscription.renewalOptions ?? []);
-  const best = options.reduce((a, o) => (Number(o.save) > Number(a?.save ?? 0) ? o : a), options[0]);
-  const [months, setMonths] = useState(() =>
-    (picked.months && options.some((o) => o.months === picked.months) ? picked.months : best?.months ?? 1));
-  const chosen = options.find((o) => o.months === months) ?? options[0];
-  // Monthly fee shown = the plan they pay for now (or the one for their customers), not the one being picked.
+  // Monthly fee = the plan they pay for now (or the one for their customers); special fee from the server.
   const nowPlan = (pp?.choices ?? []).find((c) => c.current)
     ?? (pp?.choices ?? []).find((c) => c.planCustomers === pp?.nextPlanCustomers);
   const oneMonth = nowPlan
     ? nowPlan.options.find((o) => o.months === 1)
     : (plan.subscription.renewalOptions ?? []).find((o) => o.months === 1);
+  const canRenew = pp?.basis === 'customers' || (plan.subscription.renewalOptions ?? []).length > 0;
   const state = plan.subscription.state;
   const stateLabel = state === 'expired' ? tr('Expired') : state === 'not_started' ? tr('Not started') : tr('Active');
 
   return (
     <Section icon={CalendarClock} title={tr('LCO Desk subscription')}>
-      {pp?.basis === 'customers' && (
-        <Link to="/pricing" className="flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
-          <RefreshCw className="w-4 h-4" /> {tr('Renew')}
-          <span className="hidden sm:inline font-normal opacity-90">· {tr('See all plans')}</span>
-        </Link>
-      )}
+      <PaymentResultBanner end={plan.subscription.end} payments={plan.payments ?? []} />
       <div className="space-y-2">
         <Row label={tr('Status')} value={
           <span className={cn('px-2 py-0.5 rounded-full text-xs font-medium',
@@ -88,6 +116,7 @@ export function RenewSection({ plan, onChanged }: { plan: MyPlan; onChanged: () 
           <Row label={tr('Days left')} value={plan.subscription.daysLeft} />
         )}
         <Row label={tr('Monthly fee')} value={oneMonth ? rupees(oneMonth.amount) : tr('Not set')} />
+        {pp && pp.basis === 'special' && <Row label={tr('Price')} value={tr('Special price')} />}
         {pp && pp.basis === 'customers' && (
           <>
             {pp.planCustomers != null && (
@@ -117,76 +146,13 @@ export function RenewSection({ plan, onChanged }: { plan: MyPlan; onChanged: () 
         </p>
       )}
 
-      {!chosen ? (
-        <p className="text-sm text-muted-foreground">{tr('Your monthly fee is not set yet. Contact LCO Desk to renew.')}</p>
+      {canRenew ? (
+        <Link to="/renew" className="flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
+          <RefreshCw className="w-4 h-4" aria-hidden /> {tr('Renew')}
+          <span className="hidden sm:inline font-normal opacity-90">· {tr('Pick a plan and pay')}</span>
+        </Link>
       ) : (
-        <div className="space-y-3">
-          {choice && (
-            <div className="rounded-lg border border-border p-3 flex flex-wrap items-center justify-between gap-2">
-              <div className="min-w-0">
-                <span className="block text-xs text-muted-foreground">{tr('Plan')}</span>
-                <span className="block text-sm font-semibold">
-                  {tr('Up to {{n}} customers', { n: choice.planCustomers.toLocaleString('en-IN') })}
-                  {' · '}{tr('{{n}} SMS included every month', { n: choice.sms.toLocaleString('en-IN') })}
-                </span>
-              </div>
-              {choices.length > 1 && (
-                <div className="flex flex-wrap gap-1.5" role="group" aria-label={tr('Plan')}>
-                  {choices.map((c) => (
-                    <button key={c.planCustomers} type="button" onClick={() => setPlanCustomers(c.planCustomers)}
-                      aria-pressed={c.planCustomers === planCustomers}
-                      className={cn('rounded-full border px-3 py-1 text-xs font-medium',
-                        c.planCustomers === planCustomers ? 'border-primary bg-primary/10 text-primary' : 'border-border')}>
-                      {c.planCustomers.toLocaleString('en-IN')}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-          <div>
-            <span className="block text-sm font-medium mb-1.5">{tr('Renew for')}</span>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              {options.map((o) => {
-                const save = Number(o.save);
-                return (
-                  <button key={o.months} type="button" onClick={() => setMonths(o.months)}
-                    className={cn('relative rounded-lg border p-2.5 text-left',
-                      months === o.months ? 'border-primary bg-primary/10 ring-1 ring-primary' : 'border-border bg-card')}>
-                    {o.months === best?.months && save > 0 && (
-                      <span className="absolute -top-2 right-2 rounded-full bg-green-600 px-2 py-0.5 text-[10px] font-semibold text-white">
-                        {tr('Best value')}
-                      </span>
-                    )}
-                    <span className="block text-sm font-medium">
-                      {o.months === 1 ? tr('1 month') : tr('{{n}} months', { n: o.months })}
-                    </span>
-                    {o.months === 12 && choice && (
-                      <span className="block text-[11px] font-medium text-green-700 dark:text-green-400">{tr('Pay for 10, get 2 free')}</span>
-                    )}
-                    <span className="block text-base font-bold">{rupees(o.amount)}</span>
-                    <span className="block text-xs text-muted-foreground">
-                      {tr('₹{{amount}} / month', { amount: Number(o.perMonth).toLocaleString('en-IN', { minimumFractionDigits: Number.isInteger(Number(o.perMonth)) ? 0 : 2, maximumFractionDigits: 2 }) })}
-                    </span>
-                    {save > 0 && (
-                      <span className="block text-xs font-medium text-green-700 dark:text-green-400">
-                        {tr('Save ₹{{amount}}', { amount: save.toLocaleString('en-IN', { maximumFractionDigits: 2 }) })}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-          <Row label={tr('Amount to pay')} value={rupees(chosen.amount)} strong />
-          <UpiPayPanel
-            key={`renew-${planCustomers ?? 'fee'}-${chosen.months}`}
-            kind="renewal" quantity={chosen.months} amount={Number(chosen.amount)} note={plan.pay.renewalNote}
-            planCustomers={choice ? planCustomers : null}
-            payeeName={plan.pay.payeeName} upiIds={plan.pay.upiIds} onClaimed={onChanged}
-            online={plan.pay.online} onlineMode={plan.pay.onlineMode} gateways={plan.pay.gateways}
-          />
-        </div>
+        <p className="text-sm text-muted-foreground">{tr('Your monthly fee is not set yet. Contact LCO Desk to renew.')}</p>
       )}
     </Section>
   );

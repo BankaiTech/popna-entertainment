@@ -1,0 +1,90 @@
+// Frontsite: mobile menu, remember language for the app, logged-in buttons, pricing period and calculator.
+(function () {
+  'use strict';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+                set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } } };
+
+  // Mobile menu
+  var btn = $('.menu-btn'), nav = $('#nav');
+  if (btn && nav) btn.addEventListener('click', function () {
+    var open = nav.classList.toggle('open');
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+
+  // Language: remember the choice so the app opens in the same language.
+  $$('a[data-lang]').forEach(function (a) {
+    a.addEventListener('click', function () { store.set('language', a.getAttribute('data-lang')); });
+  });
+  var lang = document.documentElement.lang || 'en';
+  if (lang !== 'en') store.set('language', lang);
+  // English page, phone set to an Indian language, no choice made yet: offer that language.
+  var sug = $('#lang-suggest');
+  if (sug && !store.get('language')) {
+    var want = (navigator.languages || [navigator.language || '']).map(function (l) { return String(l).slice(0, 2); });
+    for (var i = 0; i < want.length; i++) {
+      var link = $('a[data-suggest="' + want[i] + '"]', sug);
+      if (link) { link.hidden = false; sug.hidden = false; break; }
+    }
+  }
+
+  // Logged in to the app (staff): "Open app" instead of "Log in"; Renew on plans instead of Get started.
+  var staff = null;
+  try {
+    var a = JSON.parse(store.get('auth-storage') || 'null');
+    if (a && a.isAuthenticated === true && a.role && a.role !== 'customer') staff = a.role;
+  } catch (e) { /* not logged in */ }
+  if (staff) {
+    var home = staff === 'superadmin' ? '/superadmin/dashboard' : '/admin/dashboard';
+    $$('[data-login]').forEach(function (el) { el.textContent = el.getAttribute('data-open-label'); el.setAttribute('href', home); });
+    $$('[data-signup]').forEach(function (el) { el.hidden = true; });
+    if (staff === 'admin') $$('[data-renew]').forEach(function (el) { el.hidden = false; });
+  }
+
+  // Pricing: billing period
+  var fmt = function (n) { return '₹' + Math.round(n).toLocaleString('en-IN'); };
+  var fill = function (s, v) { return String(s).replace(/\{(\w+)\}/g, function (m, k) { return k in v ? v[k] : m; }); };
+  var months = 1;
+  function showPeriod() {
+    $$('.plan[data-p1]').forEach(function (card) {
+      var total = Number(card.getAttribute('data-p' + months)), one = Number(card.getAttribute('data-one'));
+      var save = one * months - total;
+      $('[data-per-month]', card).textContent = fmt(total / months);
+      var b = $('[data-billed]', card);
+      var txt = months === 1 ? b.getAttribute('data-billed-monthly') : fill(b.getAttribute('data-billed-every'), { total: fmt(total), n: months });
+      if (save > 0) txt += ' · ' + fill(b.getAttribute('data-save-label'), { amount: fmt(save) });
+      b.textContent = txt;
+    });
+    $$('.period button').forEach(function (x) { x.setAttribute('aria-pressed', Number(x.getAttribute('data-months')) === months ? 'true' : 'false'); });
+    calc();
+  }
+  $$('.period button').forEach(function (x) {
+    x.addEventListener('click', function () { months = Number(x.getAttribute('data-months')) || 1; showPeriod(); });
+  });
+
+  // Pricing: calculator (same rules as the server)
+  var dataEl = $('#price-data'), input = $('#calc-n'), P = null;
+  try { P = dataEl ? JSON.parse(dataEl.textContent) : null; } catch (e) { P = null; }
+  function calc() {
+    if (!P || !input) return;
+    var n = Math.max(0, Math.min(999999, Math.floor(Number(input.value) || 0)));
+    var tier = null, i;
+    for (i = 0; i < P.tiers.length; i++) { if (n <= P.tiers[i].customers) { tier = P.tiers[i]; break; } }
+    var name, covers, total;
+    if (tier) {
+      name = P.labels.plans[i]; covers = tier.customers; total = tier.prices[months];
+    } else {
+      var top = P.tiers[P.tiers.length - 1], extra = Math.ceil((n - top.customers) / 100);
+      var monthly = top.prices[1] + P.per100 * extra;
+      name = P.labels.enterprise; covers = top.customers + extra * 100; total = Math.round(monthly * P.mult[months]);
+    }
+    var set = function (k, v) { var el = $('[data-calc="' + k + '"]'); if (el) el.textContent = v; };
+    set('plan', name + ' · ' + fill(P.labels.upTo, { n: covers.toLocaleString('en-IN') }));
+    set('total', fmt(total));
+    set('month', fmt(total / months));
+    set('sms', (tier ? tier.sms : covers).toLocaleString('en-IN'));
+  }
+  if (input) input.addEventListener('input', calc);
+  if ($('.period')) showPeriod();
+})();

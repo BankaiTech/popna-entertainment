@@ -23,7 +23,8 @@ interface Props {
   note: string;
   payeeName: string;
   upiIds: Record<UpiApp, string>;
-  onClaimed: () => void;
+  /** 'upi': UPI QR claim sent (LCO Desk checks it). 'online': installed-app gateway popup closed and checked. */
+  onClaimed: (how?: 'upi' | 'online') => void;
   /** An online gateway is set up on the server. */
   online?: boolean;
   onlineMode?: 'sandbox' | 'production';
@@ -34,6 +35,9 @@ interface Props {
 }
 
 const GATEWAY_LABEL: Record<OnlineGateway, string> = { cashfree: 'Cashfree', payu: 'PayU' };
+
+/** 4990 -> "4,990"; 12.5 -> "12.50" (Indian grouping). */
+const inr = (n: number) => n.toLocaleString('en-IN', Number.isInteger(n) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export default function UpiPayPanel({
   kind, quantity, amount, note, payeeName, upiIds, onClaimed, online = false, onlineMode = 'sandbox', gateways,
@@ -74,7 +78,7 @@ export default function UpiPayPanel({
       if (inApp) {
         await checkOnlinePayment(orderId, finished);
         setBusy(false);
-        onClaimed();
+        onClaimed('online');
       }
     } catch (e) {
       showError(e instanceof Error ? e.message : tr('Could not open the payment page.'));
@@ -96,7 +100,7 @@ export default function UpiPayPanel({
       await platformBillingApi.claim({ kind, quantity, upiApp: app, utr: ref, planCustomers });
       setSent(true);
       setOpen(false);
-      onClaimed();
+      onClaimed('upi');
     } catch (e) {
       setError(e instanceof Error ? e.message : tr('Could not send'));
     } finally {
@@ -121,7 +125,7 @@ export default function UpiPayPanel({
       return (
         <Button onClick={() => setOpen(true)} disabled={!valid} className="w-full sm:w-auto">
           <QrCode className="w-4 h-4 mr-2" />
-          {tr('Pay ₹{{amount}} by UPI', { amount: amount.toFixed(2) })}
+          {tr('Pay ₹{{amount}} by UPI', { amount: inr(amount) })}
         </Button>
       );
     }
@@ -133,8 +137,8 @@ export default function UpiPayPanel({
               variant={i === 0 ? 'primary' : 'outline'} className="w-full sm:w-auto">
               <CreditCard className="w-4 h-4 mr-2" />
               {busy ? tr('Opening...') : ready.length === 1
-                ? tr('Pay ₹{{amount}} online', { amount: amount.toFixed(2) })
-                : tr('Pay ₹{{amount}} with {{gateway}}', { amount: amount.toFixed(2), gateway: GATEWAY_LABEL[gateway] })}
+                ? tr('Pay ₹{{amount}} online', { amount: inr(amount) })
+                : tr('Pay ₹{{amount}} with {{gateway}}', { amount: inr(amount), gateway: GATEWAY_LABEL[gateway] })}
             </Button>
           ))}
           <Button variant="outline" onClick={() => setOpen(true)} disabled={!valid || busy} className="w-full sm:w-auto">
@@ -181,7 +185,7 @@ export default function UpiPayPanel({
               <Copy className="w-4 h-4" />
             </button>
             <dt className="text-muted-foreground">{tr('Amount')}</dt>
-            <dd className="font-semibold">₹{amount.toFixed(2)}</dd>
+            <dd className="font-semibold">₹{inr(amount)}</dd>
             <span />
             <dt className="text-muted-foreground">{tr('Note')}</dt>
             <dd className="font-mono truncate">{note}</dd>

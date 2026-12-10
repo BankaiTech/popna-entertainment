@@ -96,6 +96,8 @@ function App() {
         <Route path="/r/:code" element={<VerifyReceipt />} />
         {/* Public: plans and prices */}
         <Route path="/pricing" element={<Pricing />} />
+        {/* Renew: plans with the operator's own customers and the pay sheet (opened from Plan & SMS) */}
+        <Route path="/renew" element={<Pricing />} />
         <Route
           path="/customer"
           element={

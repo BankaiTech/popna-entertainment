@@ -252,7 +252,7 @@ PAYU_SANDBOX_ORG_IDS = {int(x) for x in env_list("PAYU_SANDBOX_ORG_IDS", "") if 
 
 # Where operators pay LCO Desk (SMS packs, renewals). The app opens the chosen UPI app with this ID.
 # Price by active customers (Rs). Each plan includes that many SMS a month (1 per customer).
-# .env (optional) PRICE_TIERS_JSON='[{"max":500,"sms":500,"prices":{"1":499,"3":1449,"6":2699,"12":4999}}, ...]'
+# .env (optional) PRICE_TIERS_JSON='[{"max":500,"sms":500,"prices":{"1":499,"3":1449,"6":2699,"12":4990}}, ...]'
 PRICE_TIERS = [
     {"max": int(t["max"]), "sms": int(t["sms"]), "prices": {int(m): Decimal(str(p)) for m, p in t["prices"].items()}}
     for t in json.loads(env("PRICE_TIERS_JSON", json.dumps([

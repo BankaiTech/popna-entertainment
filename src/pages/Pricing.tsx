@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  Banknote, Bluetooth, Check, Languages, MapPin, MessageSquare, QrCode, Smartphone, Users, WifiOff,
+  Banknote, Bluetooth, Check, Languages, MapPin, MessageSquare, QrCode, Smartphone, Users, WifiOff, X,
 } from 'lucide-react';
 import { useLt } from '@/lib/lt';
 import { cn } from '@/lib/utils';
@@ -13,6 +13,8 @@ import { DEFAULT_PRICES, MONTH_CHOICES, fetchPrices, quote, signupSize, type Mon
 import { platformBillingApi, type MyPlan } from '@/api/platformBilling';
 import { useAuthStore } from '@/store/useAuthStore';
 import { formatDateIN } from '@/lib/subscription';
+import { savePayResult } from '@/lib/paymentResult';
+import UpiPayPanel from '@/components/billing/UpiPayPanel';
 
 const inr = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`;
 const num = (n: number) => n.toLocaleString('en-IN');
@@ -47,7 +49,20 @@ export default function Pricing() {
 
   const pp = mine?.subscription.plan;
   const choiceFor = (customers: number) => pp?.choices?.find((c) => c.planCustomers === customers);
-  const payFor = (customers: number) => navigate(`/admin/settings?tab=plan&plan=${customers}&months=${months}`);
+  // Pay sheet (on this page). The amount shown is the server's own price; the server works it out again on payment.
+  const [pay, setPay] = useState<null | { planCustomers: number | null; months: Months; amount: number; sms: number | null }>(null);
+  const payFor = (customers: number) => {
+    const opt = choiceFor(customers)?.options.find((o) => o.months === months);
+    if (!opt) return;
+    setPay({ planCustomers: customers, months, amount: Number(opt.amount), sms: choiceFor(customers)!.sms });
+  };
+  const special = pp?.basis === 'special' ? mine?.subscription.renewalOptions ?? [] : [];
+  const specialOpt = special.find((o) => o.months === months);
+  const payDone = (how?: 'upi' | 'online') => {
+    if (how === 'upi') savePayResult({ status: 'pending', kind: 'renewal', quantity: pay?.months, planCustomers: pay?.planCustomers });
+    setPay(null);
+    navigate('/admin/settings?tab=plan');
+  };
 
   const periodLabel = (m: Months) => (m === 1 ? tr('Monthly') : tr('{{n}} months', { n: m }));
   const calc = useMemo(() => quote(list, Number(count) || 0, months), [list, count, months]);
@@ -100,7 +115,7 @@ export default function Pricing() {
     <div className="min-h-[100dvh] bg-slate-50 dark:bg-slate-950 text-foreground">
       <header className="sticky top-0 z-10 bg-slate-50/90 dark:bg-slate-950/90 backdrop-blur border-b border-border">
         <div className="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
-          <Link to="/login" aria-label="LCO Desk"><Logo size="sm" /></Link>
+          <a href="/" aria-label="LCO Desk"><Logo size="sm" /></a>
           <div className="flex items-center gap-2">
             <LanguageSwitcher />
             {isStaff ? (
@@ -109,7 +124,7 @@ export default function Pricing() {
                 {tr('Back to app')}
               </Link>
             ) : (
-              <Link to="/login?next=/pricing" className="text-sm font-medium px-3 py-1.5 rounded-md border border-border bg-card hover:bg-muted">
+              <Link to="/login?next=/renew" className="text-sm font-medium px-3 py-1.5 rounded-md border border-border bg-card hover:bg-muted">
                 {tr('Log in')}
               </Link>
             )}
@@ -146,10 +161,64 @@ export default function Pricing() {
             <span>{tr('You have {{n}} customers', { n: num(pp.activeCustomers) })}</span>
             {pp.planCustomers != null && <span>· {tr('Your plan')}: {tr('Up to {{n}} customers', { n: num(pp.planCustomers) })}</span>}
             {mine.subscription.end && <span>· {tr('Valid till')} {formatDateIN(mine.subscription.end)}</span>}
-            {pp.basis === 'special' && (
-              <span className="basis-full">{tr('You have a special price. Renew from Plan & SMS.')}{' '}
-                <Link to="/admin/settings?tab=plan" className="underline font-medium">{tr('Plan & SMS')}</Link></span>
+          </div>
+        )}
+        {canRenew && pp?.basis === 'special' && (
+          <section className="mb-6 rounded-2xl border-2 border-primary bg-card p-6 flex flex-wrap items-center justify-between gap-4" aria-label={tr('Your special price')}>
+            <div>
+              <span className="rounded-full bg-primary px-3 py-0.5 text-xs font-semibold text-primary-foreground">{tr('Your special price')}</span>
+              <p className="mt-3 text-3xl font-bold tracking-tight">
+                {specialOpt ? inr(Number(specialOpt.amount) / months) : '-'}<span className="text-base font-normal text-muted-foreground"> {tr('/ month')}</span>
+              </p>
+              {specialOpt && months > 1 && (
+                <p className="text-sm text-muted-foreground">{tr('{{total}} billed every {{n}} months', { total: inr(Number(specialOpt.amount)), n: months })}</p>
+              )}
+              <p className="mt-1 text-sm text-muted-foreground">{tr('Agreed with LCO Desk. Plans below are for information.')}</p>
+            </div>
+            {specialOpt ? (
+              <button type="button" onClick={() => setPay({ planCustomers: null, months, amount: Number(specialOpt.amount), sms: null })}
+                className="rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
+                {tr('Pay {{amount}}', { amount: inr(Number(specialOpt.amount)) })}
+              </button>
+            ) : (
+              <p className="text-sm text-muted-foreground">{tr('Your monthly fee is not set yet. Contact LCO Desk to renew.')}</p>
             )}
+          </section>
+        )}
+        {pay && mine && (
+          <div className="fixed inset-0 z-[60] bg-black/50 flex items-end sm:items-center justify-center" onClick={() => setPay(null)}>
+            <div role="dialog" aria-modal="true" aria-label={tr('Renew')} onClick={(e) => e.stopPropagation()}
+              className="w-full sm:max-w-md max-h-[90dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-background p-5 space-y-4">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-lg font-semibold">
+                    {pay.planCustomers
+                      ? `${tr(PLAN_NAMES[list.tiers.findIndex((t) => t.customers === pay.planCustomers)] ?? 'Enterprise')} · ${tr('Up to {{n}} customers', { n: num(pay.planCustomers) })}`
+                      : tr('Your special price')}
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    {pay.months === 1 ? tr('1 month') : tr('{{n}} months', { n: pay.months })}
+                    {pay.months === 12 && pay.planCustomers ? ` · ${tr('Pay for 10, get 2 free')}` : ''}
+                    {pay.sms ? ` · ${tr('{{n}} SMS included every month', { n: num(pay.sms) })}` : ''}
+                  </p>
+                </div>
+                <button type="button" onClick={() => setPay(null)} aria-label={tr('Close')} className="p-1 rounded hover:bg-muted"><X className="w-5 h-5" /></button>
+              </div>
+              <div className="flex items-baseline justify-between border-y border-border py-3">
+                <span className="text-sm text-muted-foreground">{tr('Amount to pay')}</span>
+                <span className="text-2xl font-bold">{inr(pay.amount)}</span>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {mine.subscription.state === 'expired'
+                  ? tr('Starts today. The new SMS start as soon as the payment is received.')
+                  : tr('Added after your current end date. The new SMS start as soon as the payment is received.')}
+              </p>
+              <UpiPayPanel key={`${pay.planCustomers ?? 'fee'}-${pay.months}`}
+                kind="renewal" quantity={pay.months} amount={pay.amount} planCustomers={pay.planCustomers}
+                note={mine.pay.renewalNote} payeeName={mine.pay.payeeName} upiIds={mine.pay.upiIds}
+                online={mine.pay.online} onlineMode={mine.pay.onlineMode} gateways={mine.pay.gateways}
+                onClaimed={payDone} />
+            </div>
           </div>
         )}
         {isAuthenticated && role === 'employee' && (
@@ -217,7 +286,7 @@ export default function Pricing() {
                           : 'border border-border bg-background hover:bg-muted')}>
                       {tr('Get started')}
                     </Link>
-                    <Link to="/login?next=/pricing" className="mt-2 text-center text-xs text-primary hover:underline">
+                    <Link to="/login?next=/renew" className="mt-2 text-center text-xs text-primary hover:underline">
                       {tr('Already using LCO Desk? Log in to renew')}
                     </Link>
                   </>

@@ -4,7 +4,16 @@
 	header {
 		X-Content-Type-Options nosniff
 		Referrer-Policy strict-origin-when-cross-origin
+		# The API is never shown inside another site's frame (clickjacking).
+		X-Frame-Options DENY
+		Content-Security-Policy "frame-ancestors 'none'"
+		# Browsers always use HTTPS for the API from now on.
+		Strict-Transport-Security "max-age=31536000"
 		-Server
 	}
-	reverse_proxy web:8000
+	reverse_proxy web:8000 {
+		# Only the address that really connected to Caddy (Cloudflare or the visitor), never an
+		# X-Forwarded-For sent by the visitor: rate limits must not be fooled by a fake header.
+		header_up X-Forwarded-For {remote_host}
+	}
 }
