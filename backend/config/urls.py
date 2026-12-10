@@ -17,6 +17,7 @@ from notifications.views import SmsLogViewSet
 from orgs.views import (
     DistributorViewSet, OrganizationViewSet, PlatformPaymentViewSet, SignupRequestViewSet, distributor_summary, my_plan,
     cashfree_webhook,
+    public_pricing,
     payu_return,
     payu_webhook,
 )
@@ -55,6 +56,7 @@ api = [
     path("distributor/summary", distributor_summary),
     path("my-plan", my_plan),
     path("payments/cashfree/webhook", cashfree_webhook),
+    path("pricing", public_pricing),
     path("payments/payu/return", payu_return),
     path("payments/payu/webhook", payu_webhook),
     # Customer app (separate customer token; staff tokens are refused there and vice versa)
