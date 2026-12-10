@@ -60,6 +60,14 @@ class Payment(OrgOwnedModel):
         VALID = "valid", "Valid"
         CANCELLED = "cancelled", "Cancelled"
 
+    class OfficeCheck(models.TextChoices):
+        # UPI / card / other entered by field staff: the office confirms the money reached the account.
+        # "Not received" counts as cash the staff member still holds (see billing/cash.py).
+        NONE = "none", "Not needed"
+        PENDING = "pending", "To check"
+        RECEIVED = "received", "Received"
+        NOT_RECEIVED = "not_received", "Not received"
+
     bill = models.ForeignKey(Bill, on_delete=models.PROTECT, related_name="payments")
     customer = models.ForeignKey("customers.Customer", on_delete=models.PROTECT, related_name="payments")
     amount = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
@@ -90,6 +98,11 @@ class Payment(OrgOwnedModel):
     balance_after = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     # Short random code for the "scan to verify" QR on receipts. Not guessable; shows no mobile number.
     verify_code = models.CharField(max_length=12, null=True, blank=True, unique=True)
+    office_check = models.CharField(max_length=14, choices=OfficeCheck.choices, default=OfficeCheck.NONE)
+    office_checked_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    office_checked_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["-collected_at"]
@@ -100,6 +113,7 @@ class Payment(OrgOwnedModel):
         indexes = [
             models.Index(fields=["organization", "-collected_at"]),
             models.Index(fields=["organization", "collected_by", "-collected_at"]),
+            models.Index(fields=["organization", "office_check"]),
         ]
 
     def __str__(self):

@@ -324,6 +324,9 @@ def record_payment(*, user, customer, amount, method, bill=None, latitude=None, 
         client_ref=client_ref or None,
         offline_collected_at=offline_collected_at,
         verify_code=_unique_verify_code(),
+        # Field staff saying "UPI" / "card" / "other": the owner checks it reached the account.
+        office_check=(Payment.OfficeCheck.PENDING if is_field_staff and method != Payment.Method.CASH and amount > 0
+                      else Payment.OfficeCheck.NONE),
     )
     bill.amount_paid += amount
     bill.discount += discount

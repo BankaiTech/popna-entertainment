@@ -1,5 +1,6 @@
 // A customer's payment history (live app). The owner can cancel a wrong payment, with a reason.
 // Payments are never edited or deleted: cancelling reopens the bill and is kept in the audit log.
+import OfficeCheckBadge from '@/components/billing/OfficeCheckBadge';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ReceiptText } from 'lucide-react';
 import ReceiptPanel from './receipt/ReceiptPanel';
@@ -110,6 +111,7 @@ const CustomerPaymentsDialog = ({ customer, onClose, onChanged }: Props) => {
                       {cancelled && (
                         <p className="text-xs text-red-600 mt-1">{tr('Cancelled')}: {p.cancelReason}</p>
                       )}
+                      <OfficeCheckBadge value={p.officeCheck} cancelled={cancelled} />
                     </div>
                     <div className="shrink-0 flex flex-col items-end gap-2">
                       <button type="button" onClick={() => setReceiptId(receiptId === p.id ? null : p.id)}

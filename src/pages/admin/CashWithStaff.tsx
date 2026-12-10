@@ -1,10 +1,12 @@
 // Owner / manager: cash each staff member is holding, and "Received" when they hand it over.
-// Cash with a person = cash they collected + cash handed to them - cash they handed over. UPI is not counted.
+// Cash with a person = cash they collected + cash handed to them - cash they handed over. UPI is not counted,
+// unless the office marks a staff member's UPI / card receipt "Not received": then they still owe it as cash.
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Banknote, History, Loader2, RefreshCw, Undo2 } from 'lucide-react';
+import { Banknote, CheckCircle2, History, Loader2, RefreshCw, Smartphone, Undo2, XCircle } from 'lucide-react';
 import { useLt } from '@/lib/lt';
 import { useAuthStore } from '@/store/useAuthStore';
 import { cashApi, type CashHandover, type CashRow } from '@/api/cash';
+import { paymentsApi, type PaymentReceipt, type ToCheck } from '@/api/collections';
 import { showError, showSuccess } from '@/utils/toast';
 import { Sheet, SheetButton } from '@/components/complaints/Sheet';
 import i18n from '@/i18n';
@@ -21,12 +23,14 @@ export default function CashWithStaff() {
   const [history, setHistory] = useState<CashHandover[]>([]);
   const [receiving, setReceiving] = useState<CashRow | null>(null);
   const [cancelling, setCancelling] = useState<CashHandover | null>(null);
+  const [toCheck, setToCheck] = useState<ToCheck | null>(null);
   // Only the owner can cancel (the server checks); managers get a clear message if they try.
   const isOffice = useAuthStore((s) => s.role === 'admin');
 
   const load = useCallback(async () => {
     try {
-      const [s, h] = await Promise.all([cashApi.summary(), cashApi.history()]);
+      const [s, h, c] = await Promise.all([cashApi.summary(), cashApi.history(), paymentsApi.toCheck().catch(() => null)]);
+      setToCheck(c);
       setRows(s.rows);
       setTotal(s.totalInHand ?? '0');
       setHistory(h);
@@ -44,13 +48,15 @@ export default function CashWithStaff() {
       <div className="flex items-start justify-between gap-3">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">{tr('Cash with staff')}</h1>
-          <p className="text-sm text-gray-500">{tr('Cash your staff collected and have not handed over yet. UPI goes straight to your account, so it is not counted.')}</p>
+          <p className="text-sm text-gray-500">{tr('Cash your staff collected and have not handed over yet. UPI is not counted, unless you mark it Not received.')}</p>
         </div>
         <button type="button" onClick={() => void load()} aria-label={tr('Refresh')}
           className="p-2.5 rounded-xl border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300">
           <RefreshCw className="w-4 h-4" />
         </button>
       </div>
+
+      {toCheck && toCheck.count > 0 && <UpiToCheck data={toCheck} onChanged={() => void load()} />}
 
       <div className="rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-5">
         <p className="text-sm text-white/85">{tr('Total cash with staff')}</p>
@@ -82,7 +88,7 @@ export default function CashWithStaff() {
                   <div><dt className="text-gray-500">{tr('Last handed over')}</dt><dd className="font-medium">{r.lastHandoverAt ? when(r.lastHandoverAt) : '—'}</dd></div>
                 </dl>
                 {hold < 0 && (
-                  <p className="text-xs text-red-700 dark:text-red-300">{tr('More was handed over than collected (a payment was cancelled later). Settle this with them.')}</p>
+                  <p className="text-xs text-red-700 dark:text-red-300">{tr('More was handed over than collected (a payment was cancelled, or a UPI was confirmed, later). Settle this with them.')}</p>
                 )}
                 <button type="button" disabled={hold <= 0} onClick={() => setReceiving(r)}
                   className="inline-flex items-center justify-center gap-2 min-h-[42px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed">
@@ -206,5 +212,119 @@ function CancelSheet({ h, onClose, onDone }: { h: CashHandover; onClose: () => v
         <input id="cash-cancel" value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} className={fieldCls} />
       </div>
     </Sheet>
+  );
+}
+
+// UPI / card receipts field staff entered. The owner checks the bank or UPI app and marks each one.
+function UpiToCheck({ data, onChanged }: { data: ToCheck; onChanged: () => void }) {
+  const tr = useLt();
+  const list = useMemo(() => data.results ?? [], [data.results]);
+  const [picked, setPicked] = useState<Set<number>>(new Set());
+  const [busy, setBusy] = useState(false);
+  const [askNot, setAskNot] = useState(false);
+  useEffect(() => { setPicked((p) => new Set([...p].filter((id) => list.some((x) => x.id === id)))); }, [list]);
+
+  const chosen = list.filter((p) => picked.has(p.id));
+  const chosenTotal = chosen.reduce((a, p) => a + Number(p.amount), 0);
+  const allPicked = list.length > 0 && chosen.length === list.length;
+  const toggle = (id: number) => setPicked((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+
+  const mark = async (result: 'received' | 'not_received') => {
+    setBusy(true);
+    try {
+      const r = await paymentsApi.officeCheck(chosen.map((p) => p.id), result);
+      if (r.updated > 0) {
+        showSuccess(result === 'received'
+          ? tr('Marked received: {{n}}', { n: r.updated })
+          : tr('Marked not received: {{n}}. Added to cash with staff.', { n: r.updated }));
+      }
+      if (r.skipped > 0) showError(tr('Already checked or cancelled: {{n}}', { n: r.skipped }));
+      setPicked(new Set());
+      setAskNot(false);
+      onChanged();
+    } catch (e) {
+      showError(tr((e as Error).message));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // Per staff member, for the "Not received" question.
+  const byPerson = chosen.reduce<Record<string, number>>((a, p) => { a[p.collectedByName] = (a[p.collectedByName] ?? 0) + Number(p.amount); return a; }, {});
+
+  return (
+    <section id="upi-to-check" className="rounded-2xl border-2 border-amber-300 dark:border-amber-700 bg-amber-50/70 dark:bg-amber-950/30 p-4 space-y-3">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="font-semibold text-gray-900 dark:text-white inline-flex items-center gap-1.5"><Smartphone className="w-4 h-4 text-amber-700 dark:text-amber-300" />{tr('UPI to check')}</h2>
+          <p className="text-sm text-gray-700 dark:text-gray-300">{tr('Your staff said these were paid by UPI or card. Check your bank or UPI app, then mark them.')}</p>
+        </div>
+        <div className="text-right shrink-0">
+          <p className="text-xl font-bold text-gray-900 dark:text-white">{rs(data.total)}</p>
+          <p className="text-[11px] text-gray-600 dark:text-gray-400">{tr('Receipts: {{n}}', { n: data.count })}</p>
+        </div>
+      </div>
+
+      <label className="flex items-center gap-2 text-sm font-medium text-gray-800 dark:text-gray-200 min-h-[36px]">
+        <input type="checkbox" className="w-5 h-5 accent-amber-600" checked={allPicked}
+          onChange={() => setPicked(allPicked ? new Set() : new Set(list.map((p) => p.id)))} />
+        {tr('Select all')}
+      </label>
+
+      <ul className="divide-y divide-amber-200/70 dark:divide-amber-900/60 rounded-xl border border-amber-200 dark:border-amber-900 bg-white dark:bg-gray-900">
+        {list.map((p: PaymentReceipt) => (
+          <li key={p.id}>
+            <label className="flex items-start gap-3 px-3 py-2.5 text-sm cursor-pointer">
+              <input type="checkbox" className="mt-0.5 w-5 h-5 shrink-0 accent-amber-600" checked={picked.has(p.id)} onChange={() => toggle(p.id)}
+                aria-label={`${p.customerName} ${rs(p.amount)}`} />
+              <span className="min-w-0 flex-1">
+                <span className="block font-medium text-gray-900 dark:text-white break-words">{p.customerName}</span>
+                <span className="block text-xs text-gray-600 dark:text-gray-400">
+                  {p.receiptNo} · {when(p.collectedAt)} · {p.method.toUpperCase()} · {tr('by {{name}}', { name: p.collectedByName })}
+                </span>
+                {p.note && <span className="block text-xs text-gray-600 dark:text-gray-400 break-words">{p.note}</span>}
+              </span>
+              <span className="font-bold shrink-0 text-gray-900 dark:text-white">{rs(p.amount)}</span>
+            </label>
+          </li>
+        ))}
+      </ul>
+      {data.count > list.length && (
+        <p className="text-xs text-gray-600 dark:text-gray-400">{tr('Showing the oldest {{n}}. Mark these to see the rest.', { n: list.length })}</p>
+      )}
+
+      <div className="grid grid-cols-2 gap-2">
+        <button type="button" disabled={busy || chosen.length === 0} onClick={() => void mark('received')}
+          className="inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed">
+          {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
+          {chosen.length ? tr('Received ({{n}})', { n: chosen.length }) : tr('Received')}
+        </button>
+        <button type="button" disabled={busy || chosen.length === 0} onClick={() => setAskNot(true)}
+          className="inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-xl border-2 border-red-600 text-red-700 dark:text-red-300 bg-white dark:bg-gray-900 text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed">
+          <XCircle className="w-4 h-4" />{tr('Not received')}
+        </button>
+      </div>
+
+      {askNot && (
+        <Sheet title={tr('Not received?')} subtitle={tr('Receipts: {{n}} · {{amount}}', { n: chosen.length, amount: rs(chosenTotal) })}
+          onClose={() => setAskNot(false)} dismissable={!busy}
+          footer={<>
+            <SheetButton kind="secondary" onClick={() => setAskNot(false)} disabled={busy}>{tr('Cancel')}</SheetButton>
+            <SheetButton kind="danger" onClick={() => void mark('not_received')} disabled={busy}>
+              {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <XCircle className="w-4 h-4" />}{tr('Yes, not received')}
+            </SheetButton>
+          </>}>
+          <div className="space-y-3 text-sm">
+            <p>{tr('The money did not reach your account. It will be added to the cash this staff member holds, so they still owe it. The customer stays paid.')}</p>
+            <ul className="rounded-xl border border-gray-200 dark:border-gray-700 divide-y divide-gray-100 dark:divide-gray-800">
+              {Object.entries(byPerson).map(([name, amt]) => (
+                <li key={name} className="flex justify-between gap-2 px-3 py-2"><span className="break-words">{name}</span><span className="font-semibold">+{rs(amt)}</span></li>
+              ))}
+            </ul>
+            <p className="text-xs text-gray-500">{tr('Collect it from them with Received cash. Only the owner can change this later.')}</p>
+          </div>
+        </Sheet>
+      )}
+    </section>
   );
 }

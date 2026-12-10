@@ -56,11 +56,11 @@ class PaymentSerializer(serializers.ModelSerializer):
             "collected_by", "collected_by_name", "collected_by_username", "collected_at", "latitude",
             "longitude", "accuracy", "note", "status", "cancel_reason", "cancelled_at",
             "client_ref", "offline_collected_at", "balance_after", "verify_code", "customer_stb", "plan_name",
-            "operator_name", "operator_phone",
+            "operator_name", "operator_phone", "office_check", "office_checked_at",
         ]
         read_only_fields = [
             "receipt_no", "collected_by", "collected_at", "status", "cancel_reason", "cancelled_at",
-            "balance_after", "verify_code",
+            "balance_after", "verify_code", "office_check", "office_checked_at",
         ]
 
     def to_internal_value(self, data):

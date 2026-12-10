@@ -2,12 +2,13 @@
 
 Cash moves agent -> manager -> owner. For anyone but the owner:
     cash in hand = valid cash payments they collected + cash handed to them - cash they handed over.
+A UPI / card payment the office marked "Not received" counts as cash: the staff member still owes it.
 The owner is the end of the chain, so the owner is not listed.
 """
 from decimal import Decimal
 
 from django.db import transaction
-from django.db.models import Max, Sum
+from django.db.models import Max, Q, Sum
 from django.utils import timezone
 from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.decorators import action, api_view
@@ -29,7 +30,9 @@ def _sums(qs, key):
 
 
 def cash_rows(org, only_user=None):
-    payments = Payment.objects.filter(organization=org, method=Payment.Method.CASH, status=Payment.Status.VALID)
+    payments = Payment.objects.filter(
+        Q(method=Payment.Method.CASH) | Q(office_check=Payment.OfficeCheck.NOT_RECEIVED),
+        organization=org, status=Payment.Status.VALID)
     handovers = CashHandover.objects.filter(organization=org, status=CashHandover.Status.VALID)
     if only_user is not None:
         payments = payments.filter(collected_by=only_user)

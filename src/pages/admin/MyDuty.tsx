@@ -1,4 +1,5 @@
 // Field staff home: start/end duty, location status, today's collections.
+import OfficeCheckBadge from '@/components/billing/OfficeCheckBadge';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, Play, Square, Wallet, AlertTriangle } from 'lucide-react';
@@ -105,6 +106,7 @@ const MyDuty = () => {
               <span className="truncate">
                 {p.customerName}
                 <span className="block text-xs text-muted-foreground">{p.receiptNo} · {time(p.collectedAt)} · {p.method === 'cash' ? tr('Cash') : p.method.toUpperCase()}</span>
+                <OfficeCheckBadge value={p.officeCheck} cancelled={p.status === 'cancelled'} />
               </span>
               <span className={p.status === 'cancelled' ? 'line-through text-muted-foreground' : 'font-medium'}>₹{Number(p.amount)}</span>
             </li>

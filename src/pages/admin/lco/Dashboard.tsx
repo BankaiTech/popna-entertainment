@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Users, Wallet, IndianRupee, AlertTriangle, ScissorsLineDashed, MapPin, UserPlus, FileText, Map as MapIcon,
-  Banknote,
+  Banknote, Smartphone,
 } from 'lucide-react';
 import apiClient from '@/lib/apiClient';
 import { unwrapApiData } from '@/lib/apiHelpers';
@@ -99,6 +99,7 @@ const LcoDashboard = () => {
   const role = useAuthStore((s) => s.role);
   const [stats, setStats] = useState<Stats | null>(null);
   const [cutoff, setCutoff] = useState<number | null>(null);
+  const [toCheck, setToCheck] = useState<{ count: number; total: string } | null>(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -107,6 +108,7 @@ const LcoDashboard = () => {
       .then((r) => setStats(unwrapApiData<Stats>(r)))
       .catch((e) => setError(e instanceof Error ? e.message : tr('Could not load the dashboard')));
     connectionsApi.cutoff().then((r) => setCutoff(r.count)).catch(() => undefined);
+    paymentsApi.toCheck(true).then(setToCheck).catch(() => undefined);
   }, [role]);
 
   if (role !== 'admin') return <StaffHome />;
@@ -126,6 +128,18 @@ const LcoDashboard = () => {
           <p className="text-sm text-muted-foreground">{monthName}</p>
         </div>
       </div>
+
+      {toCheck && toCheck.count > 0 && (
+        <Link to="/admin/cash#upi-to-check"
+          className="flex items-center gap-3 rounded-xl border-2 border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/30 p-3 hover:bg-amber-100 dark:hover:bg-amber-950/50">
+          <Smartphone className="w-5 h-5 shrink-0 text-amber-700 dark:text-amber-300" />
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold text-gray-900 dark:text-white">{tr('{{amount}} UPI to check', { amount: rs(toCheck.total) })}</span>
+            <span className="block text-xs text-gray-700 dark:text-gray-300">{tr('Receipts from staff: {{n}}. Check your bank, then mark them.', { n: toCheck.count })}</span>
+          </span>
+          <span className="shrink-0 text-sm font-semibold text-amber-800 dark:text-amber-200">{tr('Check now')}</span>
+        </Link>
+      )}
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <Card title={tr('Active customers')} value={String(stats.customers.active)}

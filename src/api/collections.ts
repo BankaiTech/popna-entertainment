@@ -27,7 +27,15 @@ export interface PaymentReceipt {
   clientRef?: string | null;
   /** Collected with no internet: when the money was actually taken */
   offlineCollectedAt?: string | null;
+  /** UPI / card from field staff: the office confirms it reached the account. "not_received" counts as cash they owe. */
+  officeCheck?: OfficeCheck;
+  officeCheckedAt?: string | null;
+  note?: string;
 }
+
+export type OfficeCheck = 'none' | 'pending' | 'received' | 'not_received';
+
+export interface ToCheck { count: number; total: string; results?: PaymentReceipt[] }
 
 export interface CollectInput {
   customerId: number;
@@ -86,6 +94,14 @@ export const paymentsApi = {
     const res = await apiClient.post(`${endpoints.payments}/${id}/cancel`, { reason });
     return toCamelCase<PaymentReceipt>(unwrapApiData(res));
   },
+  /** Owner / manager: UPI / card receipts from field staff not confirmed yet. summary=true: count and total only. */
+  toCheck: async (summary = false): Promise<ToCheck> => {
+    const res = await apiClient.get(`${endpoints.payments}/to-check`, { params: summary ? { summary: 1 } : {} });
+    const d = toCamelCase<ToCheck>(unwrapApiData(res));
+    return { count: d.count ?? 0, total: String(d.total ?? '0'), results: d.results };
+  },
+  officeCheck: async (ids: number[], result: 'received' | 'not_received'): Promise<{ updated: number; skipped: number }> =>
+    toCamelCase(unwrapApiData(await apiClient.post(`${endpoints.payments}/office-check`, { ids, result }))),
 };
 
 export const dutyApi = {

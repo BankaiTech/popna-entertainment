@@ -1,10 +1,12 @@
-from django.db import IntegrityError
+from django.db import IntegrityError, transaction
+from django.db.models import Sum
 from django.utils import timezone
 from rest_framework import mixins, status, viewsets
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
+from core.audit import audit
 from core.mixins import require_org
 from customers.models import visible_customer_ids
 from core.modules import has_module
@@ -46,6 +48,9 @@ class BillViewSet(viewsets.ReadOnlyModelViewSet):
         return Response({"period": period.strftime("%Y-%m"), "created": created})
 
 
+MAX_CHECK_LIST = 200
+
+
 class PaymentViewSet(mixins.CreateModelMixin, mixins.ListModelMixin, mixins.RetrieveModelMixin,
                      viewsets.GenericViewSet):
     """Payments are never edited or deleted — only cancelled by the owner, with a reason."""
@@ -54,7 +59,7 @@ class PaymentViewSet(mixins.CreateModelMixin, mixins.ListModelMixin, mixins.Retr
     permission_classes = [ReadWriteRoles]
     read_roles = (Roles.OWNER, Roles.MANAGER, Roles.AGENT, Roles.TECHNICIAN)
     write_roles = (Roles.OWNER, Roles.MANAGER, Roles.AGENT)
-    filterset_fields = {"method": ["exact"], "status": ["exact"], "collected_by": ["exact"],
+    filterset_fields = {"method": ["exact"], "status": ["exact"], "collected_by": ["exact"], "office_check": ["exact"],
                         "customer": ["exact"], "collected_at": ["date", "date__gte", "date__lte"]}
     search_fields = ["receipt_no", "customer__name", "customer__mobile"]
 
@@ -117,3 +122,51 @@ class PaymentViewSet(mixins.CreateModelMixin, mixins.ListModelMixin, mixins.Retr
         body.is_valid(raise_exception=True)
         payment = cancel_payment(user=request.user, payment=payment, reason=body.validated_data["reason"])
         return Response(self.get_serializer(payment).data)
+
+    @action(detail=False, methods=["get"], url_path="to-check", permission_classes=[role_in(Roles.OWNER, Roles.MANAGER)])
+    def to_check(self, request):
+        """UPI / card / other receipts from field staff that the office has not confirmed yet. ?summary=1: totals only."""
+        qs = (self.get_queryset().filter(status=Payment.Status.VALID, office_check=Payment.OfficeCheck.PENDING)
+              .order_by("collected_at", "id"))
+        totals = qs.aggregate(total=Sum("amount"))
+        data = {"count": qs.count(), "total": totals["total"] or 0}
+        if request.query_params.get("summary") != "1":
+            data["results"] = self.get_serializer(qs[:MAX_CHECK_LIST], many=True).data
+        return Response(data)
+
+    @action(detail=False, methods=["post"], url_path="office-check", permission_classes=[role_in(Roles.OWNER, Roles.MANAGER)])
+    def office_check(self, request):
+        """
+        POST {"ids": [..], "result": "received" | "not_received"} — the office confirms (or not) that UPI / card
+        money from field staff reached the account. "Not received" moves the amount into that person's cash in hand.
+        Only the owner can change a receipt that was already checked.
+        """
+        result = request.data.get("result")
+        if result not in (Payment.OfficeCheck.RECEIVED, Payment.OfficeCheck.NOT_RECEIVED):
+            raise ValidationError({"result": "Choose Received or Not received."})
+        ids = request.data.get("ids")
+        if (not isinstance(ids, list) or not ids or len(ids) > MAX_CHECK_LIST
+                or not all(isinstance(i, int) and not isinstance(i, bool) for i in ids)):
+            raise ValidationError({"ids": f"Pick 1 to {MAX_CHECK_LIST} receipts."})
+        user = request.user
+        org = require_org(user)
+        now = timezone.now()
+        updated, skipped = 0, 0
+        with transaction.atomic():
+            rows = (Payment.objects.select_for_update()
+                    .filter(organization=org, id__in=set(ids), status=Payment.Status.VALID)
+                    .exclude(office_check=Payment.OfficeCheck.NONE))
+            for p in rows:
+                if p.office_check == result:
+                    continue
+                if p.office_check != Payment.OfficeCheck.PENDING and user.role != Roles.OWNER:
+                    skipped += 1  # a manager cannot overturn a decision already made
+                    continue
+                before = p.office_check
+                p.office_check, p.office_checked_by, p.office_checked_at = result, user, now
+                p.save(update_fields=["office_check", "office_checked_by", "office_checked_at", "updated_at"])
+                audit(user, "payment_office_check", p, receipt=p.receipt_no, amount=str(p.amount),
+                      result=result, before=before)
+                updated += 1
+            skipped += len(set(ids)) - len(rows)
+        return Response({"updated": updated, "skipped": skipped})
