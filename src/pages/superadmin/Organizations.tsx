@@ -34,7 +34,7 @@ const emptyForm = () => {
     return {
         name: '', code: '', ownerName: '', ownerUsername: '', ownerPassword: '', ownerMobile: '',
         subscriptionStart: today, subscriptionEnd: addDays(today, 364), maxProviders: '', maxPlans: '',
-        monthlyFee: '', planCustomers: '', smsFreePerMonth: '70', smsRate: '0.35', smsCredits: '0',
+        monthlyFee: '', smsFreePerMonth: '70', smsRate: '0.30', smsCredits: '0',
         appLanguage: 'ta',
     };
 };
@@ -187,9 +187,8 @@ const Organizations = () => {
             maxProviders: org.maxProviders == null ? '' : String(org.maxProviders),
             maxPlans: org.maxPlans == null ? '' : String(org.maxPlans),
             monthlyFee: org.monthlyFee == null ? '' : String(org.monthlyFee),
-            planCustomers: org.planCustomers == null ? '' : String(org.planCustomers),
             smsFreePerMonth: String(org.smsFreePerMonth ?? 70),
-            smsRate: String(org.smsRate ?? 0.35),
+            smsRate: String(org.smsRate ?? 0.3),
             smsCredits: String(org.smsCredits ?? 0),
             appLanguage: org.appLanguage ?? '',
             ownerMobile: org.ownerMobile ?? '',
@@ -209,7 +208,6 @@ const Organizations = () => {
             maxProviders: limitValue(form.maxProviders),
             maxPlans: limitValue(form.maxPlans),
             monthlyFee: form.monthlyFee.trim() === '' ? null : Math.max(0, Number(form.monthlyFee)),
-            planCustomers: form.planCustomers.trim() === '' ? null : Math.max(1, Math.round(Number(form.planCustomers))),
             smsFreePerMonth: Math.max(0, Math.floor(Number(form.smsFreePerMonth) || 0)),
             smsRate: Math.max(0, Number(form.smsRate) || 0),
             smsCredits: Math.max(0, Math.floor(Number(form.smsCredits) || 0)),
@@ -305,13 +303,11 @@ const Organizations = () => {
                                     <dt className="text-muted-foreground">{tr('Connection products')}</dt>
                                     <dd>{usage(org.plansUsed, org.maxPlans)}</dd>
                                     <dt className="text-muted-foreground">{tr('Monthly fee')}</dt>
-                                    <dd>{org.monthlyFee != null ? `₹${org.monthlyFee}` : tr('By customer count')}</dd>
-                                    <dt className="text-muted-foreground">{tr('Paid plan')}</dt>
-                                    <dd>{org.planCustomers ? tr('Up to {{n}} customers', { n: org.planCustomers.toLocaleString('en-IN') }) : tr('Not yet')}</dd>
+                                    <dd>{org.monthlyFee == null ? tr('Offer prices') : `₹${org.monthlyFee}`}</dd>
                                     <dt className="text-muted-foreground">{tr('Free SMS this month')}</dt>
-                                    <dd>{org.smsFreeUsed ?? 0} / {org.smsFreeLimit ?? org.smsFreePerMonth ?? 70}</dd>
+                                    <dd>{org.smsFreeUsed ?? 0} / {org.smsFreePerMonth ?? 70}</dd>
                                     <dt className="text-muted-foreground">{tr('Paid SMS balance')}</dt>
-                                    <dd>{org.smsCredits ?? 0} <span className="text-muted-foreground">(₹{(org.smsRate ?? 0.35).toFixed(2)}/SMS)</span></dd>
+                                    <dd>{org.smsCredits ?? 0} <span className="text-muted-foreground">(₹{(org.smsRate ?? 0.3).toFixed(2)}/SMS)</span></dd>
                                     <dt className="text-muted-foreground">{tr('ID for payments')}</dt>
                                     <dd className="font-mono">{org.id}</dd>
                                     <dt className="text-muted-foreground">{tr('Status')}</dt>
@@ -474,17 +470,9 @@ const Organizations = () => {
                                     <label className="block text-sm">
                                         <span className="block font-medium mb-1">{tr('Monthly fee (₹)')}</span>
                                         <Input type="number" min={0} step="1" inputMode="decimal" value={form.monthlyFee}
-                                            onChange={(e) => setForm({ ...form, monthlyFee: e.target.value })} placeholder={tr('By customer count')} />
+                                            onChange={(e) => setForm({ ...form, monthlyFee: e.target.value })} placeholder={tr('Offer prices')} />
                                         <span className="block text-xs text-muted-foreground mt-1">
-                                            {tr('Empty = price by active customers (₹499 up to 500, ₹799 up to 1,500, ₹1,299 up to 3,000, then +₹40 per 100). Fill only for a special price.')}
-                                        </span>
-                                    </label>
-                                    <label className="block text-sm">
-                                        <span className="block font-medium mb-1">{tr('Paid plan (customers)')}</span>
-                                        <Input type="number" min={1} step="1" inputMode="numeric" value={form.planCustomers}
-                                            onChange={(e) => setForm({ ...form, planCustomers: e.target.value })} placeholder={tr('Not yet')} />
-                                        <span className="block text-xs text-muted-foreground mt-1">
-                                            {tr('Set by each renewal: 500 / 1500 / 3000 or more. Decides the SMS included each month. Empty = own free SMS only.')}
+                                            {tr('Empty = offer prices (₹375 / 1,085 / 2,075 / 4,050). Fill only for a special price.')}
                                         </span>
                                     </label>
                                     <label className="block text-sm">

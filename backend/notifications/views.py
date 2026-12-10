@@ -42,28 +42,6 @@ def _parse_day(value, name):
         raise ValidationError({name: "Use YYYY-MM-DD."})
 
 
-def _filtered(qs, p):
-    """The SMS Log filters (query string, or the body of a bulk retry)."""
-    for field in ("status", "kind", "language"):
-        if p.get(field):
-            qs = qs.filter(**{field: p[field]})
-    tz = timezone.get_current_timezone()
-    if p.get("from"):
-        qs = qs.filter(created_at__gte=datetime.combine(_parse_day(p["from"], "from"), time.min, tz))
-    if p.get("to"):
-        qs = qs.filter(created_at__lt=datetime.combine(_parse_day(p["to"], "to") + timedelta(days=1), time.min, tz))
-    if p.get("search"):
-        term = str(p["search"]).strip()
-        qs = qs.filter(Q(to_mobile__icontains=term) | Q(recipient_name__icontains=term)
-                       | Q(customer__name__icontains=term))
-    if p.get("customer"):
-        try:
-            qs = qs.filter(customer_id=int(p["customer"]))
-        except (TypeError, ValueError):
-            raise ValidationError({"customer": "Invalid customer."})
-    return qs
-
-
 class SmsLogViewSet(viewsets.ReadOnlyModelViewSet):
     """
     GET /api/sms-logs?status=failed&kind=due_reminder&language=ta&from=2026-11-01&to=2026-11-30&search=ravi
@@ -77,8 +55,23 @@ class SmsLogViewSet(viewsets.ReadOnlyModelViewSet):
     write_roles = (Roles.OWNER, Roles.MANAGER)
 
     def get_queryset(self):
+        p = self.request.query_params
         qs = SmsMessage.objects.filter(organization=require_org(self.request.user)).select_related("customer")
-        return _filtered(qs, self.request.query_params).order_by("-created_at", "-id")
+        for field in ("status", "kind", "language"):
+            if p.get(field):
+                qs = qs.filter(**{field: p[field]})
+        tz = timezone.get_current_timezone()
+        if p.get("from"):
+            qs = qs.filter(created_at__gte=datetime.combine(_parse_day(p["from"], "from"), time.min, tz))
+        if p.get("to"):
+            qs = qs.filter(created_at__lt=datetime.combine(_parse_day(p["to"], "to") + timedelta(days=1), time.min, tz))
+        if p.get("search"):
+            term = p["search"].strip()
+            qs = qs.filter(Q(to_mobile__icontains=term) | Q(recipient_name__icontains=term)
+                           | Q(customer__name__icontains=term))
+        if p.get("customer"):
+            qs = qs.filter(customer_id=p["customer"])
+        return qs.order_by("-created_at", "-id")
 
     @action(detail=False, methods=["get"])
     def summary(self, request):
@@ -103,77 +96,12 @@ class SmsLogViewSet(viewsets.ReadOnlyModelViewSet):
         msg = self.get_object()
         if msg.status != SmsMessage.Status.FAILED:
             raise ValidationError({"detail": "Only failed SMS can be sent again."})
-        result = requeue_failed(SmsMessage.objects.filter(pk=msg.pk))
-        if result["skipped_cancelled"]:
+        if msg.payment_id and msg.payment.status == "cancelled":
             raise ValidationError({"detail": "This payment was cancelled. Its receipt cannot be sent."})
-        if result["skipped_paid"]:
-            raise ValidationError({"detail": "This bill is already paid. The reminder is not needed."})
-        msg.refresh_from_db()
+        msg.status = SmsMessage.Status.PENDING
+        msg.attempts = 0
+        msg.next_attempt_at = timezone.now()
+        msg.last_error = ""
+        msg.save(update_fields=["status", "attempts", "next_attempt_at", "last_error", "updated_at"])
         audit(request.user, "sms_retry", msg)
         return Response(SmsLogSerializer(msg).data, status=status.HTTP_200_OK)
-
-    @action(detail=False, methods=["post"], url_path="retry-failed")
-    def retry_failed(self, request):
-        """
-        POST {"ids": [1, 2, 3]}   send these failed SMS again
-        POST {"all": true, "kind": "...", "from": "...", "to": "...", "search": "..."}
-                                  every failed SMS matching the filters (at most RETRY_LIMIT at a time)
-        Receipts of cancelled payments and reminders for bills already paid are skipped.
-        """
-        data = request.data if isinstance(request.data, dict) else {}
-        org = require_org(request.user)
-        qs = SmsMessage.objects.filter(organization=org, status=SmsMessage.Status.FAILED)
-        if data.get("all") is True:
-            filters = {k: str(v) for k, v in data.items() if k in ("kind", "language", "from", "to", "search", "customer")}
-            qs = _filtered(qs, filters)
-        else:
-            ids = data.get("ids")
-            if not isinstance(ids, list) or not ids:
-                raise ValidationError({"ids": "Pick the SMS to send again."})
-            if len(ids) > RETRY_LIMIT:
-                raise ValidationError({"ids": f"At most {RETRY_LIMIT} at a time."})
-            try:
-                ids = {int(i) for i in ids}
-            except (TypeError, ValueError):
-                raise ValidationError({"ids": "Invalid SMS id."})
-            qs = qs.filter(id__in=ids)
-        ids = list(qs.order_by("created_at").values_list("id", flat=True)[:RETRY_LIMIT])
-        result = requeue_failed(SmsMessage.objects.filter(id__in=ids))
-        result["balance"] = _balance(org)
-        audit(request.user, "sms_retry_bulk", org, queued=result["queued"],
-              skipped=result["skipped_cancelled"] + result["skipped_paid"])
-        return Response(result)
-
-
-RETRY_LIMIT = 1000
-
-
-def _balance(org):
-    """SMS that can go out now: free left this month + paid credits."""
-    from orgs.billing import sms_usage
-
-    u = sms_usage(org)
-    return max(0, u["free_limit"] - u["free_used"]) + int(u["credits_left"])
-
-
-def requeue_failed(qs):
-    """Put failed SMS back in the outbox. Never: receipts of cancelled payments, reminders for bills paid since,
-    or reminders to customers switched off since. One UPDATE ... WHERE status=failed, so a double tap or two
-    managers at once cannot queue the same SMS twice."""
-    from billing.models import Bill
-    from customers.models import Customer
-
-    qs = qs.filter(status=SmsMessage.Status.FAILED)
-    cancelled = qs.filter(payment__status="cancelled")
-    stale_reminder = qs.filter(kind=SmsMessage.Kind.DUE_REMINDER).filter(
-        Q(bill__isnull=False) & ~Q(bill__status__in=[Bill.Status.UNPAID, Bill.Status.PARTIAL])
-        | Q(customer__isnull=False) & ~Q(customer__status=Customer.Status.ACTIVE)
-    )
-    skipped_cancelled = cancelled.count()
-    skip_ids = set(cancelled.values_list("id", flat=True)) | set(stale_reminder.values_list("id", flat=True))
-    queued = qs.exclude(id__in=skip_ids).update(
-        status=SmsMessage.Status.PENDING, attempts=0, next_attempt_at=timezone.now(), last_error="",
-        claimed_at=None, updated_at=timezone.now(),
-    )
-    return {"queued": queued, "skipped_cancelled": skipped_cancelled,
-            "skipped_paid": len(skip_ids) - skipped_cancelled}

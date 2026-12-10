@@ -177,7 +177,7 @@ const CustomerHistoryPanel = ({ customer, onClose }: Props) => {
     <>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 z-[55] bg-black/40 backdrop-blur-sm"
+        className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -187,7 +187,7 @@ const CustomerHistoryPanel = ({ customer, onClose }: Props) => {
         role="dialog"
         aria-modal="true"
         aria-label={t('customerHistory.panelTitle', 'Customer History')}
-        className="fixed inset-y-0 right-0 z-[60] flex flex-col w-full max-w-2xl bg-white dark:bg-gray-950 shadow-2xl border-l border-border"
+        className="fixed inset-y-0 right-0 z-50 flex flex-col w-full max-w-2xl bg-white dark:bg-gray-950 shadow-2xl border-l border-border"
       >
         {/* ── Header ── */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-card shrink-0">

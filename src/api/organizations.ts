@@ -88,12 +88,10 @@ function mapOrganization(raw: Record<string, unknown>): Organization {
         daysLeft: o.daysLeft == null ? null : Number(o.daysLeft),
         ownerLogin: o.ownerLogin == null ? null : String(o.ownerLogin),
         monthlyFee: o.monthlyFee == null ? null : Number(o.monthlyFee),
-        planCustomers: o.planCustomers == null ? null : Number(o.planCustomers),
         smsFreePerMonth: o.smsFreePerMonth == null ? undefined : Number(o.smsFreePerMonth),
         smsRate: o.smsRate == null ? undefined : Number(o.smsRate),
         smsCredits: o.smsCredits == null ? undefined : Number(o.smsCredits),
         smsFreeUsed: o.smsFreeUsed == null ? undefined : Number(o.smsFreeUsed),
-        smsFreeLimit: o.smsFreeLimit == null ? undefined : Number(o.smsFreeLimit),
         appLanguage: o.appLanguage == null ? '' : String(o.appLanguage),
         ownerMobile: o.ownerMobile == null ? '' : String(o.ownerMobile),
     };

@@ -280,7 +280,7 @@ export default function SmsTemplates() {
 
       {/* Test SMS Dialog */}
       {showTestDialog && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
           <div className="bg-background border border-border rounded-xl shadow-xl w-full max-w-sm p-5 space-y-4">
             <h3 className="text-sm font-semibold text-foreground">{t('sms.testSms', 'Test SMS')}</h3>
             <div>

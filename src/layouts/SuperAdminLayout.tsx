@@ -179,7 +179,7 @@ const SuperAdminLayout = () => {
                     </nav>
 
                     <div className="shrink-0 px-3 py-3 border-t border-gray-100 dark:border-gray-800">
-                        <p className="text-[10px] text-gray-500 dark:text-gray-400 text-center">
+                        <p className="text-[9px] text-gray-400 dark:text-gray-500 text-center">
                             {t('layout.version', 'v1.0 • GST Ready')}
                         </p>
                     </div>
@@ -222,7 +222,7 @@ const SuperAdminLayout = () => {
                                         </span>
                                     )}
                                 </div>
-                                <span className={cn('text-[9px] font-medium', isActive ? 'text-violet-600 dark:text-violet-400' : 'text-gray-500 dark:text-gray-400')}>
+                                <span className={cn('text-[9px] font-medium', isActive ? 'text-violet-600 dark:text-violet-400' : 'text-gray-400 dark:text-gray-500')}>
                                     {t(labelKey, label)}
                                 </span>
                             </Link>

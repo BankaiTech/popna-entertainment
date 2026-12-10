@@ -10,9 +10,7 @@ import uuid
 from rest_framework import mixins, status, viewsets
 from rest_framework.permissions import AllowAny
 from rest_framework.throttling import ScopedRateThrottle
-from rest_framework.decorators import (
-    action, api_view, authentication_classes, parser_classes, permission_classes, throttle_classes,
-)
+from rest_framework.decorators import action, api_view, authentication_classes, parser_classes, permission_classes
 from rest_framework.parsers import FormParser, MultiPartParser
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
@@ -20,7 +18,6 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 
 from billing.models import Bill, Payment
-from portal.auth import NoAuth
 from billing.services import month_start
 from core.parsers import ObjectJSONParser
 from core.audit import audit
@@ -30,7 +27,6 @@ from customers.models import Customer
 
 from .models import Distributor, Organization, PlatformPayment, SignupRequest
 from . import billing as platform_billing
-from .pricing import plan_summary
 from . import cashfree, payu
 from .services import delete_organization, generate_password
 
@@ -290,7 +286,6 @@ def my_plan(request):
             "monthly_fee": str(platform_billing.money(org.monthly_fee)) if org.monthly_fee is not None else None,
             "special_fee": org.monthly_fee is not None,
             "renewal_options": platform_billing.renewal_options(org),
-            "plan": plan_summary(org),
         },
         "sms": platform_billing.sms_usage(org),
         "estimate": platform_billing.sms_estimate(org),
@@ -300,20 +295,19 @@ def my_plan(request):
 
 
 def _price(org, kind, quantity):
-    """(rate, amount, plan_customers) from the operator's own rates / plan. Never from the browser."""
+    """(rate, amount) from the operator's own rates / the renewal offer. Never from the browser."""
     if kind == PlatformPayment.Kind.SMS:
         rate = org.sms_rate
         amount = platform_billing.money(rate * quantity)
         if amount <= 0:
             raise ValidationError({"kind": "Nothing to pay for SMS. Contact LCO Desk."})
-        return rate, amount, None
-    amount, plan_customers = platform_billing.renewal_quote(org, quantity)
+        return rate, amount
+    amount = platform_billing.renewal_price(org, quantity)
     if amount is None:
         raise ValidationError({"quantity": "Choose 1, 3, 6 or 12 months."})
     if amount <= 0:
         raise ValidationError({"kind": "Nothing to pay for your plan. Contact LCO Desk."})
-    # rate = average per month, for the record
-    return platform_billing.money(amount / quantity), amount, plan_customers
+    return platform_billing.money(amount / quantity), amount  # rate = average per month, for the record
 
 
 class PlatformPaymentViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
@@ -347,7 +341,7 @@ class PlatformPaymentViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
         form = PlatformPaymentClaimSerializer(data=request.data)
         form.is_valid(raise_exception=True)
         data = form.validated_data
-        rate, amount, plan_customers = _price(org, data["kind"], data["quantity"])
+        rate, amount = _price(org, data["kind"], data["quantity"])
         # "Paid" tapped twice by mistake: keep the first one.
         recent = PlatformPayment.objects.filter(
             organization=org, kind=data["kind"], amount=amount, status=PlatformPayment.Status.PENDING,
@@ -357,7 +351,7 @@ class PlatformPaymentViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
             return Response(PlatformPaymentSerializer(recent).data, status=status.HTTP_200_OK)
         payment = PlatformPayment.objects.create(
             organization=org, kind=data["kind"], quantity=data["quantity"], rate=rate,
-            amount=amount, plan_customers=plan_customers, upi_app=data.get("upi_app", ""),
+            amount=amount, upi_app=data.get("upi_app", ""),
             utr=data["utr"], created_by=request.user,
         )
         audit(request.user, "platform_payment_claimed", payment, kind=payment.kind, amount=str(payment.amount))
@@ -398,11 +392,11 @@ class PlatformPaymentViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
                                                     "quantity": request.data.get("quantity")})
         form.is_valid(raise_exception=True)
         kind, quantity = form.validated_data["kind"], form.validated_data["quantity"]
-        rate, amount, plan_customers = _price(org, kind, quantity)
+        rate, amount = _price(org, kind, quantity)
         order_id = f"lcod_{org.id}_{uuid.uuid4().hex[:12]}"
         payment = PlatformPayment.objects.create(
             organization=org, kind=kind, quantity=quantity, rate=rate, amount=amount,
-            plan_customers=plan_customers, status=PlatformPayment.Status.CREATED, gateway=gateway,
+            status=PlatformPayment.Status.CREATED, gateway=gateway,
             gateway_order_id=order_id, created_by=request.user,
         )
         note = (f"Sms payment org_{org.id}" if kind == PlatformPayment.Kind.SMS else f"Renewal Payment org_{org.id}")
@@ -524,17 +518,3 @@ def payu_webhook(request):
     except payu.PayUError:
         return Response({"detail": "retry"}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
     return Response({"ok": True})
-
-
-@api_view(["GET"])
-@authentication_classes([NoAuth])
-@permission_classes([AllowAny])
-@throttle_classes([ScopedRateThrottle])
-def public_pricing(request):
-    """GET /api/pricing - public price list for the pricing page. Read-only, no customer or operator data."""
-    from .pricing import public_price_list
-
-    return Response(public_price_list(), headers={"Cache-Control": "public, max-age=300"})
-
-
-public_pricing.cls.throttle_scope = "public_pricing"

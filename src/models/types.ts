@@ -99,15 +99,11 @@ export interface Organization {
   ownerLogin?: string | null;
   /** LCO Desk billing, set per operator by the app owner */
   monthlyFee?: number | null;
-  /** Customers covered by the plan last paid (sets SMS included); null = not on customer-count prices yet */
-  planCustomers?: number | null;
   smsFreePerMonth?: number;
   smsRate?: number;
   smsCredits?: number;
   /** Free SMS sent this month (app owner only) */
   smsFreeUsed?: number;
-  /** Free SMS this month incl. the plan by customer count (app owner only) */
-  smsFreeLimit?: number;
   /** App language for the operator's staff ('' = English) */
   appLanguage?: string;
   /** Owner's mobile (also the business phone unless the operator changes it) */

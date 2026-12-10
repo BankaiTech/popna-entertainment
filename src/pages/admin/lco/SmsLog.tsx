@@ -1,6 +1,6 @@
 // Every SMS sent to customers: proof when someone says "I never got the SMS".
 import { useCallback, useEffect, useState } from 'react';
-import { MessageSquare, RefreshCw, Search, ChevronLeft, ChevronRight, RotateCcw, X } from 'lucide-react';
+import { MessageSquare, RefreshCw, Search, ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react';
 import { smsLogApi, type SmsLogFilters, type SmsLogPage, type SmsSummary, type SmsLogRow } from '@/api/smsLog';
 import { useLt } from '@/lib/lt';
 import { showError, showSuccess } from '@/utils/toast';
@@ -41,11 +41,6 @@ const SmsLog = () => {
   const [summary, setSummary] = useState<SmsSummary | null>(null);
   const [open, setOpen] = useState<SmsLogRow | null>(null);
   const [loading, setLoading] = useState(false);
-  // Failed SMS picked for "Send again" (ids on this page)
-  const [picked, setPicked] = useState<Set<number>>(new Set());
-  const [confirm, setConfirm] = useState<null | { all: boolean; n: number }>(null);
-  const [busy, setBusy] = useState(false);
-  const canResend = role === 'admin';
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -53,7 +48,6 @@ const SmsLog = () => {
       const [page, sum] = await Promise.all([smsLogApi.list(filters), smsLogApi.summary()]);
       setData(page);
       setSummary(sum);
-      setPicked(new Set());
     } catch (e) {
       showError(e instanceof Error ? e.message : tr('Could not load'));
     } finally {
@@ -83,43 +77,6 @@ const SmsLog = () => {
     }
   };
 
-  const failedOnPage = (data?.results ?? []).filter((r) => r.status === 'failed');
-  const allPicked = failedOnPage.length > 0 && failedOnPage.every((r) => picked.has(r.id));
-  const toggle = (id: number) => setPicked((s) => {
-    const next = new Set(s);
-    if (next.has(id)) next.delete(id); else next.add(id);
-    return next;
-  });
-  const toggleAll = () => setPicked(allPicked ? new Set() : new Set(failedOnPage.map((r) => r.id)));
-  const showingFailed = filters.status === 'failed';
-
-  const sendAgain = async () => {
-    if (!confirm) return;
-    setBusy(true);
-    try {
-      const res = await smsLogApi.retryMany(confirm.all ? { all: true, filters } : { ids: [...picked] });
-      const skipped = res.skippedCancelled + res.skippedPaid;
-      if (res.queued > 0) showSuccess(tr('{{n}} SMS will be sent again in a minute.', { n: res.queued }));
-      if (skipped > 0) showError(tr('{{n}} skipped: the bill is already paid, the customer is switched off, or the payment was cancelled.', { n: skipped }));
-      if (res.queued > res.balance) {
-        showError(tr('Only {{n}} can go out now. Buy SMS in Settings > Plan & SMS; the rest will fail again.', { n: res.balance }));
-      }
-      if (res.queued === 0 && skipped === 0) showError(tr('Nothing to send again.'));
-      setConfirm(null);
-      load();
-    } catch (e) {
-      showError(e instanceof Error ? e.message : tr('Could not retry'));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const pickBox = (r: SmsLogRow) => (canResend && r.status === 'failed' ? (
-    <input type="checkbox" className="w-5 h-5 accent-blue-600 cursor-pointer" checked={picked.has(r.id)}
-      onChange={() => toggle(r.id)} onClick={(e) => e.stopPropagation()}
-      aria-label={tr('Pick {{name}}', { name: r.customerName || r.mobile })} />
-  ) : null);
-
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
@@ -135,9 +92,7 @@ const SmsLog = () => {
       {summary && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <Counter label={tr('Sent today')} value={summary.today.sent} tone="text-green-700 dark:text-green-400" />
-          <button type="button" onClick={() => set('status', 'failed')} className="text-left" aria-label={tr('Show failed SMS')}>
-            <Counter label={tr('Failed today')} value={summary.today.failed} tone={summary.today.failed ? 'text-red-600' : ''} />
-          </button>
+          <Counter label={tr('Failed today')} value={summary.today.failed} tone={summary.today.failed ? 'text-red-600' : ''} />
           <Counter label={tr('Waiting')} value={summary.today.pending + summary.today.sending} />
           <Counter label={tr('Sent this month')} value={summary.thisMonth.sent} />
         </div>
@@ -162,45 +117,12 @@ const SmsLog = () => {
         <input type="date" className={input} value={filters.to ?? ''} onChange={(e) => set('to', e.target.value)} aria-label={tr('To')} />
       </div>
 
-      {canResend && (picked.size > 0 || (showingFailed && (data?.count ?? 0) > 0)) && (
-        <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 rounded-xl border border-blue-200 dark:border-blue-900 bg-blue-50 dark:bg-blue-950/60 p-2.5">
-          {picked.size > 0 ? (
-            <>
-              <span className="text-sm font-medium text-blue-900 dark:text-blue-100">{tr('{{n}} selected', { n: picked.size })}</span>
-              <button type="button" onClick={() => setConfirm({ all: false, n: picked.size })}
-                className="h-9 px-3 rounded-lg bg-blue-600 text-white text-sm inline-flex items-center gap-1.5">
-                <RotateCcw className="w-4 h-4" /> {tr('Send again')}
-              </button>
-              <button type="button" onClick={() => setPicked(new Set())}
-                className="h-9 px-3 rounded-lg border border-border bg-background text-sm inline-flex items-center gap-1">
-                <X className="w-4 h-4" /> {tr('Clear')}
-              </button>
-            </>
-          ) : (
-            <span className="text-sm text-blue-900 dark:text-blue-100">{tr('Tick failed SMS to send them again, or send all at once.')}</span>
-          )}
-          {showingFailed && (data?.count ?? 0) > 0 && (
-            <button type="button" onClick={() => setConfirm({ all: true, n: data!.count })}
-              className="w-full sm:w-auto sm:ml-auto min-h-9 py-1.5 px-3 rounded-lg border border-blue-600 text-blue-700 dark:text-blue-300 bg-background text-sm font-medium whitespace-normal">
-              {tr('Send all {{n}} failed again', { n: data!.count })}
-            </button>
-          )}
-        </div>
-      )}
-
       {/* Phone: cards. Wider screens: table. */}
       <div className="rounded-xl border border-border overflow-hidden">
-        {canResend && failedOnPage.length > 0 && (
-          <label className="md:hidden flex items-center gap-2 px-3 py-2 border-b border-border bg-muted/40 text-sm">
-            <input type="checkbox" className="w-5 h-5 accent-blue-600" checked={allPicked} onChange={toggleAll} />
-            {tr('Pick all failed on this page')}
-          </label>
-        )}
         <ul className="divide-y divide-border md:hidden">
           {data?.results.map((r) => (
-            <li key={r.id} className="flex items-center">
-              {canResend && failedOnPage.length > 0 && <span className="pl-3 w-8 shrink-0">{pickBox(r)}</span>}
-              <button type="button" onClick={() => setOpen(r)} className="flex-1 min-w-0 text-left p-3 hover:bg-muted/30">
+            <li key={r.id}>
+              <button type="button" onClick={() => setOpen(r)} className="w-full text-left p-3 hover:bg-muted/30">
                 <div className="flex justify-between gap-2">
                   <span className="font-medium truncate">{r.customerName || r.mobile}</span>
                   <span className={`shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold ${TONE[r.status]}`}>{tr(STATUS[r.status])}</span>
@@ -216,12 +138,6 @@ const SmsLog = () => {
           <table className="w-full text-sm">
             <thead className="bg-muted/40 text-left text-xs text-muted-foreground">
               <tr>
-                {canResend && failedOnPage.length > 0 && (
-                  <th className="p-3 w-10">
-                    <input type="checkbox" className="w-4 h-4 accent-blue-600 cursor-pointer" checked={allPicked} onChange={toggleAll}
-                      aria-label={tr('Pick all failed on this page')} />
-                  </th>
-                )}
                 <th className="p-3">{tr('Customer')}</th><th className="p-3">{tr('Mobile')}</th><th className="p-3">{tr('Type')}</th>
                 <th className="p-3">{tr('Language')}</th><th className="p-3">{tr('Time')}</th><th className="p-3">{tr('Status')}</th><th className="p-3" />
               </tr>
@@ -229,7 +145,6 @@ const SmsLog = () => {
             <tbody className="divide-y divide-border">
               {data?.results.map((r) => (
                 <tr key={r.id} className="hover:bg-muted/20 cursor-pointer" onClick={() => setOpen(r)}>
-                  {canResend && failedOnPage.length > 0 && <td className="p-3">{pickBox(r)}</td>}
                   <td className="p-3 font-medium">{r.customerName || '—'}</td>
                   <td className="p-3 font-mono text-xs">{r.mobile}</td>
                   <td className="p-3">{tr(KIND[r.kind] ?? r.kind)}</td>
@@ -263,7 +178,7 @@ const SmsLog = () => {
       )}
 
       {open && (
-        <div className="fixed inset-0 z-[60] bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={() => setOpen(null)}>
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={() => setOpen(null)}>
           <div className="w-full sm:max-w-md bg-background rounded-t-2xl sm:rounded-2xl p-4 space-y-3 max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
             <div className="flex justify-between gap-2">
@@ -288,26 +203,6 @@ const SmsLog = () => {
                 </button>
               )}
               <button type="button" onClick={() => setOpen(null)} className="h-10 px-4 rounded-lg border border-border text-sm">{tr('Close')}</button>
-            </div>
-          </div>
-        </div>
-      )}
-      {confirm && (
-        <div className="fixed inset-0 z-[60] bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={() => !busy && setConfirm(null)}>
-          <div className="w-full sm:max-w-sm bg-background rounded-t-2xl sm:rounded-2xl p-4 space-y-3" role="dialog" aria-modal="true"
-            onClick={(e) => e.stopPropagation()}>
-            <p className="font-semibold">{tr('Send {{n}} SMS again?', { n: confirm.n })}</p>
-            <p className="text-sm text-muted-foreground">
-              {tr("This month's free SMS are used first, then paid SMS. Reminders for bills already paid are skipped.")}
-            </p>
-            <div className="flex gap-2 justify-end">
-              <button type="button" disabled={busy} onClick={() => setConfirm(null)} className="h-10 px-4 rounded-lg border border-border text-sm">
-                {tr('Cancel')}
-              </button>
-              <button type="button" disabled={busy} onClick={sendAgain}
-                className="h-10 px-4 rounded-lg bg-blue-600 text-white text-sm inline-flex items-center gap-1.5 disabled:opacity-60">
-                <RotateCcw className={`w-4 h-4 ${busy ? 'animate-spin' : ''}`} /> {tr('Send again')}
-              </button>
             </div>
           </div>
         </div>

@@ -39,24 +39,6 @@ export interface PlatformPayment {
   gatewayOrderId: string;
 }
 
-export interface PricePlan {
-  activeCustomers: number;
-  /** special = admin's fee; customers = plan by customer count (same for every operator) */
-  basis: 'special' | 'customers';
-  /** Customers covered by the plan paid for; null = not on customer-count prices yet */
-  planCustomers: number | null;
-  planCustom: boolean;
-  /** SMS included each month now (from the paid plan) */
-  smsIncluded: number;
-  /** Next renewal, for today's customers */
-  nextPlanCustomers: number;
-  nextPlanCustom: boolean;
-  nextMonthly: string;
-  nextSms: number;
-  overPlan: boolean;
-  countedNoteDays: number;
-}
-
 export interface MyPlan {
   organizationId: number;
   organizationName: string;
@@ -70,8 +52,6 @@ export interface MyPlan {
     specialFee: boolean;
     /** Renewal choices worked out by the server (offer prices, or special fee x months). */
     renewalOptions: { months: number; amount: string; perMonth: string; save: string }[];
-    /** Plan by active customers (SMS included). Optional so an older server still works. */
-    plan?: PricePlan;
   };
   sms: {
     freeLimit: number;

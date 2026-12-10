@@ -19,8 +19,6 @@ class SmsQuotaTests(TestCase):
     def setUp(self):
         self.org = make_org("QTA")
         self.org.sms_free_per_month = 2
-        # special fee: the org's own free SMS setting applies (plans by customer count include more)
-        self.org.monthly_fee = Decimal("499")
         self.org.save()
 
     def _msgs(self, n, prefix="m"):
@@ -65,20 +63,11 @@ class EstimateTests(TestCase):
         make_customer(org, cable, mobile="")  # no mobile = no SMS
         make_customer(org, net, mobile="9876500001", sms_opt_in=True)
         org.sms_free_per_month = 5
-        org.sms_rate = Decimal("0.30")
         org.second_reminder_days_before = 1
         org.save()
         e = sms_estimate(org)
         self.assertEqual((e["cable_customers"], e["receipts"], e["reminders"], e["total"]), (3, 3, 6, 9))
-        self.assertEqual((e["free"], e["extra"]), (5, 4))  # not on a paid plan yet: own 5 free
-        org.plan_customers = 500
-        org.save()
-        e = sms_estimate(org)
-        self.assertEqual((e["free"], e["extra"]), (500, 0))  # paid plan: 500 SMS included
-        org.monthly_fee = Decimal("300")
-        org.save()
-        e = sms_estimate(org)
-        self.assertEqual((e["extra"], e["extra_cost"]), (4, "1.20"))  # special fee: own 5 free
+        self.assertEqual((e["extra"], e["extra_cost"]), (4, "1.20"))
         org.internet_payment_sms_enabled = True
         org.internet_reminders_enabled = True
         org.save()
@@ -156,17 +145,16 @@ class PlatformPaymentTests(TestCase):
         self.assertEqual(c.post("/api/platform-payments", {"kind": "sms", "quantity": 100, "utr": "DUP123456"},
                                 format="json").status_code, 201)
 
-    def test_no_special_fee_means_customer_count_prices(self):
-        # every operator without a special fee: price by active customers (none here -> up to 500)
+    def test_no_special_fee_means_offer_prices(self):
         self.org.monthly_fee = None
         self.org.save()
         c = client_for(self.owner)
         options = c.get("/api/my-plan").json()["subscription"]["renewal_options"]
         self.assertEqual(
             [(o["months"], o["amount"], o["save"]) for o in options],
-            [(1, "499.00", "0.00"), (3, "1449.00", "48.00"), (6, "2699.00", "295.00"), (12, "4999.00", "989.00")],
+            [(1, "375.00", "0.00"), (3, "1085.00", "40.00"), (6, "2075.00", "175.00"), (12, "4050.00", "450.00")],
         )
-        for months, amount in ((1, "499.00"), (3, "1449.00"), (6, "2699.00"), (12, "4999.00")):
+        for months, amount in ((1, "375.00"), (3, "1085.00"), (6, "2075.00"), (12, "4050.00")):
             r = c.post("/api/platform-payments", {"kind": "renewal", "quantity": months, "upi_app": "gpay"},
                        format="json")
             self.assertEqual((r.status_code, r.json()["amount"]), (201, amount), r.content)

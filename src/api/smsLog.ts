@@ -37,11 +37,4 @@ export const smsLogApi = {
   summary: async (): Promise<SmsSummary> => toCamelCase<SmsSummary>(unwrapApiData(await apiClient.get('/sms-logs/summary'))),
   retry: async (id: number): Promise<SmsLogRow> =>
     toCamelCase<SmsLogRow>(unwrapApiData(await apiClient.post(`/sms-logs/${id}/retry`))),
-  /** Send failed SMS again: the picked ones, or every failed one matching the filters. */
-  retryMany: async (pick: { ids: number[] } | { all: true; filters: SmsLogFilters }): Promise<RetryResult> => {
-    const body = 'ids' in pick ? { ids: pick.ids } : { all: true, ...clean({ ...pick.filters, status: undefined, page: undefined }) };
-    return toCamelCase<RetryResult>(unwrapApiData(await apiClient.post('/sms-logs/retry-failed', body)));
-  },
 };
-
-export interface RetryResult { queued: number; skippedCancelled: number; skippedPaid: number; balance: number }

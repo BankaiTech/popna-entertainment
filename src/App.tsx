@@ -48,7 +48,6 @@ import CustomerComplaints from './pages/customer/Complaints';
 import CustomerLayout from './layouts/CustomerLayout';
 import CustomerLogin from './pages/CustomerLogin';
 import VerifyReceipt from './pages/VerifyReceipt';
-import Pricing from './pages/Pricing';
 import ProtectedRoute from './components/ProtectedRoute';
 import ScrollToTop from './components/ScrollToTop';
 import { PWAFeatures } from './components/PWAFeatures';
@@ -94,8 +93,6 @@ function App() {
         <Route path="/customer/login" element={<CustomerLogin />} />
         {/* Public: "scan to check" QR on printed / WhatsApp receipts */}
         <Route path="/r/:code" element={<VerifyReceipt />} />
-        {/* Public: plans and prices */}
-        <Route path="/pricing" element={<Pricing />} />
         <Route
           path="/customer"
           element={

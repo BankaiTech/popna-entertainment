@@ -39,9 +39,7 @@ def free_used_this_month(org_id):
 
 def reserve_sms(org_id):
     """Pick how the next SMS is paid: 'free', 'credit', or None (no balance). Credits are taken atomically."""
-    from .pricing import free_sms_limit_cached
-
-    free_limit = free_sms_limit_cached(org_id)
+    free_limit = Organization.objects.filter(pk=org_id).values_list("sms_free_per_month", flat=True).first() or 0
     if free_used_this_month(org_id) < free_limit:
         return "free"
     if Organization.objects.filter(pk=org_id, sms_credits__gt=0).update(sms_credits=F("sms_credits") - 1):
@@ -62,37 +60,25 @@ def money(value):
 RENEWAL_CHOICES = (1, 3, 6, 12)
 
 
-def renewal_quote(org, months, count=None):
-    """
-    (total Rs, plan_customers) for renewing `months` months. Never from the browser.
-    - Operator with a special monthly fee (set by the platform admin): fee x months, no plan.
-    - Everyone else: the plan for their counted customers (orgs/pricing.py).
-    Returns (None, None) when that choice is not on offer.
-    """
-    from .pricing import counted_customers, plan_for
-
-    if months not in RENEWAL_CHOICES:
-        return None, None
-    if org.monthly_fee is not None:
-        return money(org.monthly_fee * months), None
-    plan = plan_for(counted_customers(org) if count is None else count)
-    price = plan["prices"].get(months)
-    return (money(price), plan["covers"]) if price is not None else (None, None)
-
-
 def renewal_price(org, months):
-    return renewal_quote(org, months)[0]
+    """
+    Total Rs for renewing `months` months. Never from the browser.
+    - Operator with a special monthly fee (set by the platform admin): fee x months.
+    - Everyone else: the offer price (settings.RENEWAL_OFFER_PRICES), only for those month choices.
+    Returns None when that choice is not on offer.
+    """
+    if org.monthly_fee is not None:
+        return money(org.monthly_fee * months)
+    price = settings.RENEWAL_OFFER_PRICES.get(months)
+    return money(price) if price is not None else None
 
 
 def renewal_options(org):
     """The 1 / 3 / 6 / 12 month choices with total, per month and saving against paying monthly."""
-    from .pricing import counted_customers
-
-    count = None if org.monthly_fee is not None else counted_customers(org)
-    one = renewal_quote(org, 1, count)[0]
+    one = renewal_price(org, 1)
     options = []
     for months in RENEWAL_CHOICES:
-        total = renewal_quote(org, months, count)[0]
+        total = renewal_price(org, months)
         if total is None or total <= 0:
             continue
         save = money(one * months - total) if one is not None else money(0)
@@ -108,11 +94,9 @@ def renewal_options(org):
 def sms_usage(org):
     from notifications.models import SmsMessage
 
-    from .pricing import effective_free_sms
-
     sent = SmsMessage.objects.filter(organization=org, status=SmsMessage.Status.SENT, sent_at__gte=month_start())
     return {
-        "free_limit": effective_free_sms(org),
+        "free_limit": org.sms_free_per_month,
         "free_used": sent.filter(billed_as="free").count(),
         "credits_used": sent.filter(billed_as="credit").count(),
         "credits_left": org.sms_credits,
@@ -144,10 +128,7 @@ def sms_estimate(org):
     receipts = cable + (internet if org.internet_payment_sms_enabled else 0)
     reminders = (cable + (internet if org.internet_reminders_enabled else 0)) * stages
     total = receipts + reminders
-    from .pricing import effective_free_sms
-
-    free = effective_free_sms(org)
-    extra = max(0, total - free)
+    extra = max(0, total - org.sms_free_per_month)
     return {
         "cable_customers": cable,
         "internet_customers": internet,
@@ -158,7 +139,7 @@ def sms_estimate(org):
         "receipts": receipts,
         "reminders": reminders,
         "total": total,
-        "free": free,
+        "free": org.sms_free_per_month,
         "extra": extra,
         "extra_cost": str(money(extra * org.sms_rate)),
     }
@@ -195,11 +176,7 @@ def approve_payment(payment, by):
         org.subscription_end = add_months(base, payment.quantity)
         if not org.subscription_start:
             org.subscription_start = today
-        fields = ["subscription_end", "subscription_start"]
-        if payment.plan_customers:  # the plan this renewal was priced for sets the SMS included
-            org.plan_customers = payment.plan_customers
-            fields.append("plan_customers")
-        org.save(update_fields=fields)
+        org.save(update_fields=["subscription_end", "subscription_start"])
     payment.status = PlatformPayment.Status.APPROVED
     payment.decided_by = by
     payment.decided_at = timezone.now()
