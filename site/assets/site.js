@@ -6,6 +6,19 @@
   var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
                 set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } } };
 
+  // Installed app (home-screen PWA, Android app, iPhone home screen): only the login is allowed there.
+  // The login page itself sends a logged-in user on to their dashboard.
+  var installed = false;
+  try {
+    installed = ['standalone', 'fullscreen', 'minimal-ui'].some(function (m) { return window.matchMedia('(display-mode: ' + m + ')').matches; })
+      || window.navigator.standalone === true || document.referrer.indexOf('android-app://') === 0
+      || sessionStorage.getItem('lcodesk_installed') === '1';
+  } catch (e) { /* old browser: treat as a normal tab */ }
+  if (installed) {
+    location.replace(store.get('customer_auth') === 'true' ? '/customer/login' : '/login');
+    return;
+  }
+
   // Mobile menu
   var btn = $('.menu-btn'), nav = $('#nav');
   if (btn && nav) btn.addEventListener('click', function () {

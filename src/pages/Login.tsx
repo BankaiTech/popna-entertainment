@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { tr } from '@/lib/lt';
 import { LOGIN_AS_KEY } from '@/pages/customer/portalShared';
 import { Link, useNavigate } from 'react-router-dom';
+import { isInstalledApp } from '@/lib/installedApp';
 import { useTranslation } from 'react-i18next';
 import { lastLoginFailStatus, useAuthStore } from '@/store/useAuthStore';
 import {
@@ -34,6 +35,7 @@ const EMPTY_SIGNUP = {
 const Login = () => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const [installed] = useState(isInstalledApp);
   const { login, isAuthenticated, role, initialize } = useAuthStore();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -370,11 +372,12 @@ const Login = () => {
                       {t('login.signUp', 'Sign Up')}
                     </button>
                   </p>
-                  {/* Full page load: the frontsite pages are static HTML, not part of the app. */}
-                  <span className="mt-2 flex justify-center gap-4 text-sm">
+                  {/* Full page load: the frontsite pages are static HTML, not part of the app.
+                      Not in the installed app: there only the login is shown. */}
+                  {!installed && <span className="mt-2 flex justify-center gap-4 text-sm">
                     <a href="/" className="text-blue-600 font-medium hover:underline">{tr('LCO Desk home')}</a>
                     <a href="/pricing/" className="text-blue-600 font-medium hover:underline">{tr('See plans and prices')}</a>
-                  </span>
+                  </span>}
                 </div>
 
                 {/* Demo credentials — mock mode only, never shown with the real backend */}

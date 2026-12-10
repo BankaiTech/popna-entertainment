@@ -106,3 +106,6 @@ section.wrap{padding:36px 20px}
   .nav.open{display:flex}
   .lang ul{position:static;margin-top:6px}
 }
+
+/* Installed app (PWA / Android app): the public site is never shown there. site.js sends it to the login. */
+@media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui) { html { visibility: hidden } }

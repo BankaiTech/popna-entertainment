@@ -35,7 +35,7 @@ export class ErrorBoundary extends React.Component<
               <button type="button" className="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm"
                 onClick={() => window.location.reload()}>Reload</button>
               <button type="button" className="px-4 py-2 rounded-lg border text-sm"
-                onClick={() => window.location.assign('/')}>Home</button>
+                onClick={() => window.location.assign('/login')}>Home</button>
             </div>
           </div>
         </div>

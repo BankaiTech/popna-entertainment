@@ -2,6 +2,7 @@
 // Prices come from GET /api/pricing (the same numbers the server charges); built-in defaults show until then.
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { isInstalledApp } from '@/lib/installedApp';
 import {
   Banknote, Bluetooth, Check, Languages, MapPin, MessageSquare, QrCode, Smartphone, Users, WifiOff, X,
 } from 'lucide-react';
@@ -115,7 +116,7 @@ export default function Pricing() {
     <div className="min-h-[100dvh] bg-slate-50 dark:bg-slate-950 text-foreground">
       <header className="sticky top-0 z-10 bg-slate-50/90 dark:bg-slate-950/90 backdrop-blur border-b border-border">
         <div className="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
-          <a href="/" aria-label="LCO Desk"><Logo size="sm" /></a>
+          <a href={isInstalledApp() ? '/login' : '/'} aria-label="LCO Desk"><Logo size="sm" /></a>
           <div className="flex items-center gap-2">
             <LanguageSwitcher />
             {isStaff ? (
