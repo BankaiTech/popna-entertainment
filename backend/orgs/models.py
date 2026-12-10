@@ -112,9 +112,15 @@ class Organization(TimeStampedModel):
     # Field staff rules
     # Platform billing, set per operator by the app owner (superadmin).
     monthly_fee = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True,
-                                      help_text="LCO Desk fee per month (Rs). Empty = not set")
-    sms_free_per_month = models.PositiveIntegerField(default=70, help_text="Free SMS every month")
-    sms_rate = models.DecimalField(max_digits=6, decimal_places=2, default=Decimal("0.30"),
+                                      help_text="Special LCO Desk fee per month (Rs). Empty = price by customer count")
+    # Customers covered by the plan last paid on customer-count prices (500 / 1,500 / 3,000, or the exact count
+    # above that). Sets the SMS included each month. Empty = not paid on these prices yet (own free SMS only).
+    plan_customers = models.PositiveIntegerField(null=True, blank=True,
+                                                 help_text="Customers covered by the plan last paid. Empty = not "
+                                                           "on customer-count prices yet")
+    sms_free_per_month = models.PositiveIntegerField(default=70, help_text="Free SMS every month (at least; "
+                                                     "the plan by customer count may include more)")
+    sms_rate = models.DecimalField(max_digits=6, decimal_places=2, default=Decimal("0.35"),
                                    help_text="Rs per SMS after the free ones")
     sms_credits = models.PositiveIntegerField(default=0, help_text="Paid SMS left (bought, not yet used)")
 
@@ -134,6 +140,9 @@ class Organization(TimeStampedModel):
         self.gstin = (self.gstin or "").upper()
         self.code = (self.code or "").upper()
         super().save(*args, **kwargs)
+        if self.pk:  # free SMS limit may change with fee / plan
+            from django.core.cache import cache
+            cache.delete(f"sms_free_limit:{self.pk}")
 
     def subscription_state(self, today=None):
         """'active' | 'expired' | 'not_started'. Uses the Indian date, not the server's UTC date."""
@@ -238,6 +247,8 @@ class PlatformPayment(TimeStampedModel):
     quantity = models.PositiveIntegerField(help_text="SMS count, or months for a renewal")
     rate = models.DecimalField(max_digits=10, decimal_places=2, help_text="Rs per SMS / per month at the time")
     amount = models.DecimalField(max_digits=12, decimal_places=2)
+    plan_customers = models.PositiveIntegerField(null=True, blank=True,
+                                                 help_text="Renewal: customers covered by the plan priced at checkout")
     upi_app = models.CharField(max_length=10, blank=True)
     utr = models.CharField(max_length=30, blank=True, help_text="UPI reference / UTR number (optional)")
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING, db_index=True)

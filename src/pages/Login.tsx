@@ -31,14 +31,18 @@ const Login = () => {
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [shaking, setShaking] = useState(false);
-  const [isSignup, setIsSignup] = useState(false);
+  // /login?signup=1&size=under_500 (from the pricing page) opens the sign-up form with the size picked.
+  const [isSignup, setIsSignup] = useState(() => new URLSearchParams(window.location.search).get('signup') === '1');
   // Set when an operator was logged out because the subscription ended
   const [subscriptionNotice] = useState<string | null>(() => sessionStorage.getItem(SUBSCRIPTION_MSG_KEY));
   useEffect(() => {
     sessionStorage.removeItem(SUBSCRIPTION_MSG_KEY); // show once
   }, []);
   const [signupLoading, setSignupLoading] = useState(false);
-  const [signupForm, setSignupForm] = useState(EMPTY_SIGNUP);
+  const [signupForm, setSignupForm] = useState(() => {
+    const size = new URLSearchParams(window.location.search).get('size') as SignupSize | null;
+    return size && (SIGNUP_SIZES as string[]).includes(size) ? { ...EMPTY_SIGNUP, customerCount: size } : EMPTY_SIGNUP;
+  });
   const [signupDone, setSignupDone] = useState(false);
 
   // Theme: ThemeProvider applies the user's light / dark choice here too (this page has its own dark design).
@@ -346,6 +350,9 @@ const Login = () => {
                       {t('login.signUp', 'Sign Up')}
                     </button>
                   </p>
+                  <Link to="/pricing" className="mt-2 inline-block text-sm text-blue-600 font-medium hover:underline">
+                    {tr('See plans and prices')}
+                  </Link>
                 </div>
 
                 {/* Demo credentials — mock mode only, never shown with the real backend */}

@@ -236,7 +236,7 @@ const SuperAdminDashboard = () => {
                               getStatusColor(org.status)
                             )}
                           >
-                            {({ active: tr('Active'), inactive: tr('Inactive'), suspended: tr('Suspended') } as Record<string, string>)[org.status] ?? org.status}
+                            {({ active: tr('Active'), disabled: tr('Disabled'), suspended: tr('Suspended') } as Record<string, string>)[org.status] ?? org.status}
                           </span>
                         </td>
                         <td className="px-3 py-2 text-sm text-muted-foreground">
@@ -265,7 +265,7 @@ const SuperAdminDashboard = () => {
                             getStatusColor(org.status)
                           )}
                         >
-                          {org.status}
+                          {({ active: tr('Active'), disabled: tr('Disabled'), suspended: tr('Suspended') } as Record<string, string>)[org.status] ?? org.status}
                         </span>
                       </div>
                       <p className="text-xs text-muted-foreground">
