@@ -22,6 +22,7 @@ import ThemeSwitcher from '@/components/ThemeSwitcher';
 import Logo from '@/components/Logo';
 import OfflineSyncBar from '@/components/OfflineSyncBar';
 import DutyTracker from '@/components/duty/DutyTracker';
+import GlobalCustomerSearch from '@/components/GlobalCustomerSearch';
 import type { ModuleKey } from '@/models/types';
 
 interface SidebarGroup {
@@ -179,6 +180,7 @@ const AdminLayout = () => {
         </div>
 
         <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          {role === 'admin' && <GlobalCustomerSearch />}
           <ThemeSwitcher />
           <LanguageSwitcher />
           <button

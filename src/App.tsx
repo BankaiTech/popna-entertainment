@@ -41,6 +41,7 @@ import Organizations from './pages/superadmin/Organizations';
 import SignupRequests from './pages/superadmin/SignupRequests';
 import SuperAdminPayments from './pages/superadmin/Payments';
 import SuperAdminUsers from './pages/superadmin/Users';
+import AppHealth from './pages/superadmin/AppHealth';
 import Login from './pages/Login';
 import CustomerDashboard from './pages/customer/Dashboard';
 import CustomerHistory from './pages/customer/History';
@@ -159,6 +160,14 @@ function App() {
             element={
               <ProtectedRoute allowedRoles={['superadmin']}>
                 <SuperAdminUsers />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="app-health"
+            element={
+              <ProtectedRoute allowedRoles={['superadmin']}>
+                <AppHealth />
               </ProtectedRoute>
             }
           />

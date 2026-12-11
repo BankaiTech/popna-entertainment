@@ -3,7 +3,7 @@ import { useEffect, useState, useMemo } from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
-import { LayoutDashboard, Building2, LogOut, Menu, X, Shield, UserPlus, Users, Wallet } from 'lucide-react';
+import { LayoutDashboard, Building2, LogOut, Menu, X, Shield, UserPlus, Users, Wallet, Activity } from 'lucide-react';
 import { useAuthStore } from '@/store/useAuthStore';
 import type { SAPermissionKey } from '@/models/types';
 import FooterCredit from '@/components/FooterCredit';
@@ -55,6 +55,7 @@ const SuperAdminLayout = () => {
         { path: '/superadmin/signup-requests', labelKey: 'nav.signupRequests', label: 'Signup Requests', icon: UserPlus, color: 'text-purple-400', permission: 'sa_signup_requests' },
         { path: '/superadmin/payments', labelKey: 'nav.payments', label: 'Payments', icon: Wallet, color: 'text-emerald-400', permission: 'sa_payments' },
         { path: '/superadmin/users', labelKey: 'nav.users', label: 'Users', icon: Users, color: 'text-fuchsia-400', permission: 'sa_users' },
+        { path: '/superadmin/app-health', labelKey: 'nav.appHealth', label: 'App health', icon: Activity, color: 'text-sky-400', permission: 'sa_dashboard' },
     ];
 
     const menuItems = useMemo(

@@ -1,5 +1,5 @@
 import { csvCell } from '@/lib/csv';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 // Contacts Module - Unified: Customers + Suppliers + Import
 // Customers tab now has full features from the standalone Customers page
 import { useEffect, useState, useMemo } from 'react';
@@ -185,6 +185,21 @@ const Contacts = () => {
         setEditingCustomer(customer);
         setShowCustomerSheet(true);
     };
+
+    // Opened from the top-bar search: /admin/contacts?edit=<id> opens that customer's edit form.
+    const [searchParams, setSearchParams] = useSearchParams();
+    const editId = searchParams.get('edit');
+    useEffect(() => {
+        if (!editId || isEmployee) return;
+        const found = customers.find((c) => String(c.id) === editId);
+        if (!found && loading) return; // still loading: try again when the list arrives
+        const next = new URLSearchParams(searchParams);
+        next.delete('edit');
+        setSearchParams(next, { replace: true }); // back / refresh does not reopen it
+        if (found) handleEditCustomer(found);
+        else showError(tr('Customer not found.'));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [editId, customers, loading, isEmployee]);
 
     const handleSaveCustomer = async (customerData: Omit<Customer, 'id' | 'createdAt'> | Partial<Customer>) => {
         if (isEmployee) {

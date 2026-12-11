@@ -11,6 +11,7 @@ from complaints.views import ComplaintViewSet
 from portal import views as portal
 from billing.views import BillViewSet, PaymentViewSet
 from core.views import dashboard_stats, health
+from core.client_issues import client_issues
 from customers.views import AreaViewSet, CustomerViewSet, PlanViewSet, ProviderViewSet, cutoff_list
 from inventory.views import PurchaseViewSet, SaleViewSet, StockItemViewSet, StockUnitViewSet, SupplierViewSet
 from notifications.views import SmsLogViewSet
@@ -47,6 +48,7 @@ router.register("complaints", ComplaintViewSet, basename="complaint")
 
 api = [
     path("health", health),
+    path("client-issues", client_issues),
     path("auth/login", LoginView.as_view()),
     path("auth/refresh", RefreshView.as_view()),
     path("auth/logout", logout_view),

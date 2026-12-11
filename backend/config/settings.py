@@ -175,7 +175,8 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": None,
     "DEFAULT_THROTTLE_RATES": {"login": "10/min", "ping": "60/min", "signup": env("SIGNUP_RATE", "5/hour"),
                                "customer_login": "10/min", "customer_login_mobile": "20/hour",
-                               "receipt_verify": "30/min", "public_pricing": "60/min"},
+                               "receipt_verify": "30/min", "public_pricing": "60/min",
+                               "client_issues": "20/min"},
     # Caddy sits in front of Django and adds the real client IP as the last X-Forwarded-For entry.
     # 0: REMOTE_ADDR already holds the real visitor IP (core.clientip.RealClientIPMiddleware).
     "NUM_PROXIES": int(env("DRF_NUM_PROXIES", "0")),

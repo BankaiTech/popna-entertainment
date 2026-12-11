@@ -50,3 +50,39 @@ class JobRun(models.Model):
 
     def __str__(self):
         return f"{self.name} {self.run_date}"
+
+
+class ClientIssue(models.Model):
+    """
+    A slow or failed API call reported by the app itself (phone or browser), so the platform admin can see
+    where requests time out without asking users for screenshots. No personal data: the address has its
+    query string removed and numbers replaced by :id; the error is the app's own short text, never a body.
+    """
+
+    class Kind(models.TextChoices):
+        FAILED = "failed", "Failed"
+        SLOW = "slow", "Slow"
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    occurred_at = models.DateTimeField()
+    organization = models.ForeignKey("orgs.Organization", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    role = models.CharField(max_length=20, blank=True)  # from the verified login, never from the app
+    kind = models.CharField(max_length=10, choices=Kind.choices)
+    method = models.CharField(max_length=8, blank=True)
+    path = models.CharField(max_length=160, blank=True)  # e.g. /contacts/:id
+    page = models.CharField(max_length=160, blank=True)  # screen the user was on, e.g. /admin/collect
+    status = models.PositiveSmallIntegerField(null=True, blank=True)
+    error = models.CharField(max_length=120, blank=True)  # e.g. "timeout of 30000ms exceeded", "Network Error"
+    duration_ms = models.PositiveIntegerField(default=0)
+    network = models.CharField(max_length=20, blank=True)  # 4g / 3g / 2g / slow-2g / wifi / unknown
+    rtt_ms = models.PositiveIntegerField(null=True, blank=True)
+    downlink_mbps = models.DecimalField(max_digits=6, decimal_places=2, null=True, blank=True)
+    online = models.BooleanField(default=True)
+    background = models.BooleanField(default=False)  # app was in the background during the call (phones pause it)
+    app_version = models.CharField(max_length=40, blank=True)
+    device = models.CharField(max_length=20, blank=True)  # android / iphone / windows / mac / linux / other
+
+    class Meta:
+        ordering = ["-occurred_at"]
+        indexes = [models.Index(fields=["-occurred_at"]), models.Index(fields=["organization", "-occurred_at"])]

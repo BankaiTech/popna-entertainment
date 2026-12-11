@@ -11,6 +11,7 @@ import { GPS_HELP } from './geo';
 import { tr } from './lt';
 import i18n from '@/i18n';
 import { reportError } from './errorReporter';
+import { failureLabel, noteApiCall } from './appHealth';
 import { SUBSCRIPTION_EVENT, SUBSCRIPTION_MSG_KEY, isGateMounted, subscriptionMessage } from './subscription';
 
 export const apiClient = axios.create({
@@ -282,6 +283,31 @@ const doneWrite = (config?: InternalAxiosRequestConfig & { _counted?: boolean })
 apiClient.interceptors.response.use(
   (response) => { doneWrite(response.config); return response; },
   (error: AxiosError) => { doneWrite(error.config ?? undefined); return Promise.reject(error); },
+);
+
+/**
+ * App health timing. Registered last, so the timer starts before every other request step and stops
+ * after the login-renewal retry: the time measured is what the user waited.
+ */
+type Timed = InternalAxiosRequestConfig & { _t0?: number };
+apiClient.interceptors.request.use((config) => {
+  const c = config as Timed;
+  if (!c._t0) c._t0 = Date.now();
+  return config;
+});
+apiClient.interceptors.response.use(
+  (response) => {
+    const c = response.config as Timed;
+    noteApiCall({ method: c.method, url: c.url, startedAt: c._t0 ?? 0, status: response.status });
+    return response;
+  },
+  (error: AxiosError) => {
+    const c = error.config as Timed | undefined;
+    const failure = failureLabel(error);
+    if (c && failure) noteApiCall({ method: c.method, url: c.url, startedAt: c._t0 ?? 0, status: error.response?.status, failure });
+    else if (c) noteApiCall({ method: c.method, url: c.url, startedAt: c._t0 ?? 0, status: error.response?.status });
+    return Promise.reject(error);
+  },
 );
 
 export default apiClient;

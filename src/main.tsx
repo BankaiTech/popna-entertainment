@@ -8,6 +8,7 @@ import { Toaster } from 'react-hot-toast';
 import { useAuthStore } from './store/useAuthStore';
 import { useStore } from './store/useStore';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { startAppHealth } from './lib/appHealth';
 import { ThemeProvider, ThemeRouteSync } from './components/ThemeProvider';
 import { sendErrorToPage } from './utils/errorPage';
 import { env } from './lib/env';
@@ -57,6 +58,7 @@ window.addEventListener('unhandledrejection', (event) => {
 // Defer app store init so first paint is not blocked; run after mount
 const rootEl = document.getElementById('root');
 if (rootEl) {
+  startAppHealth();
   ReactDOM.createRoot(rootEl).render(
     <React.StrictMode>
       <ThemeProvider>

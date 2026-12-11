@@ -52,10 +52,13 @@ export default defineConfig(({ mode, command }) => {
     }
   }
   const demo = mockFlag === 'true';
+  // Shown in App health reports: which build a phone was running (old cached versions show up).
+  const appVersion = `${process.env.npm_package_version ?? '1.0.0'}+${new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '')}`;
   // Dev only: '/api' is forwarded to Django, so the browser sees one origin (no CORS setup needed).
   const devApiTarget = fileEnv.VITE_DEV_API_TARGET || 'http://127.0.0.1:8000';
 
   return {
+  define: { __APP_VERSION__: JSON.stringify(appVersion) },
   plugins: [
     ...(demo ? [] : [noDemoData()]),
     react(),
