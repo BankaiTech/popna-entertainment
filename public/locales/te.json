@@ -3272,5 +3272,18 @@
   "Name, mobile or device no.": "పేరు, మొబైల్ లేదా పరికర నంబర్",
   "Showing {{shown}} of {{total}}. Type more to narrow it down.": "{{total}} లో {{shown}} చూపిస్తున్నాం. తగ్గించడానికి ఇంకా టైప్ చేయండి.",
   "Close search": "శోధన మూసివేయండి",
-  "Customer not found.": "కస్టమర్ కనబడలేదు."
+  "Customer not found.": "కస్టమర్ కనబడలేదు.",
+  "All modes": "అన్ని విధానాలు",
+  "Card": "కార్డ్",
+  "Everyone": "అందరూ",
+  "Keep it": "ఉంచండి",
+  "Name, mobile, box or receipt no.": "పేరు, మొబైల్, బాక్స్ లేదా రసీదు నంబర్",
+  "No receipts in this period.": "ఈ కాలంలో రసీదులు లేవు.",
+  "Payment cancelled. The bill is open again.": "చెల్లింపు రద్దయింది. బిల్లు మళ్లీ తెరవబడింది.",
+  "Pick dates": "తేదీలు ఎంచుకోండి",
+  "Receipts": "రసీదులు",
+  "Search receipts": "రసీదులు వెతకండి",
+  "Show cancelled": "రద్దయినవి కూడా చూపించు",
+  "Too many receipts in this period. Showing the newest {{n}}. Pick fewer days.": "ఈ కాలంలో చాలా రసీదులు. కొత్త {{n}} చూపిస్తున్నాం. తక్కువ రోజులు ఎంచుకోండి.",
+  "Yesterday": "నిన్న"
 }

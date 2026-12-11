@@ -3273,5 +3273,18 @@
   "Name, mobile or device no.": "பெயர், மொபைல் அல்லது சாதன எண்",
   "Showing {{shown}} of {{total}}. Type more to narrow it down.": "{{total}} இல் {{shown}} காட்டப்படுகிறது. குறைக்க இன்னும் தட்டச்சு செய்யுங்கள்.",
   "Close search": "தேடலை மூடு",
-  "Customer not found.": "வாடிக்கையாளர் கிடைக்கவில்லை."
+  "Customer not found.": "வாடிக்கையாளர் கிடைக்கவில்லை.",
+  "All modes": "அனைத்து முறைகளும்",
+  "Card": "கார்டு",
+  "Everyone": "அனைவரும்",
+  "Keep it": "வைத்துக்கொள்",
+  "Name, mobile, box or receipt no.": "பெயர், மொபைல், பாக்ஸ் அல்லது ரசீது எண்",
+  "No receipts in this period.": "இந்தக் காலத்தில் ரசீதுகள் இல்லை.",
+  "Payment cancelled. The bill is open again.": "கட்டணம் ரத்து செய்யப்பட்டது. பில் மீண்டும் திறக்கப்பட்டது.",
+  "Pick dates": "தேதிகளைத் தேர்ந்தெடு",
+  "Receipts": "ரசீதுகள்",
+  "Search receipts": "ரசீதுகளைத் தேடு",
+  "Show cancelled": "ரத்தானவற்றையும் காட்டு",
+  "Too many receipts in this period. Showing the newest {{n}}. Pick fewer days.": "இந்தக் காலத்தில் அதிக ரசீதுகள். புதிய {{n}} காட்டப்படுகின்றன. குறைந்த நாட்களைத் தேர்ந்தெடுங்கள்.",
+  "Yesterday": "நேற்று"
 }

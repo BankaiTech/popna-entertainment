@@ -80,7 +80,7 @@ const CollectPaymentDialog = ({ customer, onClose, onCollected, onNeedDuty }: Pr
       if (username) await applyToCache(username, customer.id, paid + disc);
       const head = rememberedHeader(username);
       setPending({
-        operatorName: head?.operatorName || orgName, operatorPhone: head?.operatorPhone, receiptNo: `OFF-${clientRef.replace(/-/g, '').slice(0, 6).toUpperCase()}`, pending: true,
+        operatorName: head?.operatorName || orgName, operatorPhone: head?.operatorPhone, operatorGstin: head?.operatorGstin || '', receiptNo: `OFF-${clientRef.replace(/-/g, '').slice(0, 6).toUpperCase()}`, pending: true,
         amount: paid, discount: disc, method, customerName: customer.name, customerMobile: customer.mobile,
         stb: customer.boxNumber, plan: customer.package, balanceAfter: Math.max(balance - paid - disc, 0),
         collectedBy: head?.collectedBy || username || '', at, lang: receiptLanguage(customer.smsLanguage),

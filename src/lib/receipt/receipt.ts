@@ -9,6 +9,8 @@ import type { PaymentReceipt } from '@/api/collections';
 export interface ReceiptData {
   operatorName: string;
   operatorPhone?: string;
+  /** Only when the operator has a GSTIN; otherwise no GSTIN line at all. */
+  operatorGstin?: string;
   /** Real receipt number, or a provisional one while it waits to sync (offline). */
   receiptNo: string;
   pending: boolean;
@@ -59,13 +61,13 @@ export const rupees = (n: number) =>
 /* Offline receipts need the operator's name and phone and the collector's name: remember them from the
    last receipt this phone saved online (per login). */
 const OP_KEY = 'lcodesk.receiptHeader';
-interface RememberedHeader { operatorName: string; operatorPhone: string; collectedBy: string }
+interface RememberedHeader { operatorName: string; operatorPhone: string; operatorGstin?: string; collectedBy: string }
 
 export function rememberHeader(username: string | null, p: PaymentReceipt) {
   if (!username || !p.operatorName) return;
   try {
     const all = JSON.parse(localStorage.getItem(OP_KEY) || '{}');
-    all[username] = { operatorName: p.operatorName, operatorPhone: p.operatorPhone || '', collectedBy: p.collectedByName };
+    all[username] = { operatorName: p.operatorName, operatorPhone: p.operatorPhone || '', operatorGstin: (p.operatorGstin || '').trim(), collectedBy: p.collectedByName };
     localStorage.setItem(OP_KEY, JSON.stringify(all));
   } catch { /* private mode */ }
 }
@@ -79,6 +81,7 @@ export function fromPayment(p: PaymentReceipt, opts: { mobile?: string; lang?: s
   return {
     operatorName: p.operatorName || '',
     operatorPhone: p.operatorPhone || '',
+    operatorGstin: (p.operatorGstin || '').trim(),
     receiptNo: p.receiptNo,
     pending: false,
     amount: Number(p.amount),
@@ -138,6 +141,7 @@ export function whatsappText(r: ReceiptData): string {
   if (r.pending) lines.push('', t('Saved without internet. The receipt number will be confirmed soon.'));
   lines.push('', t('Thank you!'));
   if (r.operatorPhone) lines.push(`${t('Phone')}: ${r.operatorPhone}`);
+  if (r.operatorGstin) lines.push(`GSTIN: ${r.operatorGstin}`);
   return lines.join('\n');
 }
 
@@ -201,6 +205,7 @@ export async function drawReceipt(r: ReceiptData, widthDots: 384 | 576 = 384): P
   const ops: Op[] = [];
   ops.push({ k: 'text', text: r.operatorName, size: S(30), bold: true, align: 'center' });
   if (r.operatorPhone) ops.push({ k: 'text', text: `${t('Phone')}: ${r.operatorPhone}`, size: S(22), align: 'center' });
+  if (r.operatorGstin) ops.push({ k: 'text', text: `GSTIN: ${r.operatorGstin}`, size: S(22), align: 'center' });
   ops.push({ k: 'line' });
   ops.push({ k: 'text', text: t('Payment receipt'), size: S(26), bold: true, align: 'center' });
   if (r.copy) ops.push({ k: 'text', text: `(${t('Copy (reprint)')})`, size: S(22), align: 'center' });

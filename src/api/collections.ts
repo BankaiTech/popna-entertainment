@@ -21,6 +21,8 @@ export interface PaymentReceipt {
   verifyCode?: string | null;
   balanceAfter?: string | null;
   customerStb?: string;
+  customerMobile?: string;
+  customerLang?: string;
   planName?: string;
   operatorName?: string;
   operatorPhone?: string;
@@ -29,6 +31,8 @@ export interface PaymentReceipt {
   offlineCollectedAt?: string | null;
   /** UPI / card from field staff: the office confirms it reached the account. "not_received" counts as cash they owe. */
   officeCheck?: OfficeCheck;
+  /** Operator GSTIN, empty when they have none (then it is not shown at all). */
+  operatorGstin?: string;
   officeCheckedAt?: string | null;
   note?: string;
 }
@@ -86,6 +90,15 @@ export const paymentsApi = {
     const res = await apiClient.get(endpoints.payments, { params: { customer: customerId } });
     const list = unwrapApiData<unknown[]>(res);
     return (Array.isArray(list) ? list : []).map((p) => toCamelCase<PaymentReceipt>(p));
+  },
+  /** Receipts tab: payments between two dates (YYYY-MM-DD, India time), newest first. */
+  between: async (from: string, to: string): Promise<{ rows: PaymentReceipt[]; capped: boolean }> => {
+    const res = await apiClient.get(endpoints.payments, { params: { collected_at__date__gte: from, collected_at__date__lte: to } });
+    const list = unwrapApiData<unknown[]>(res);
+    return {
+      rows: (Array.isArray(list) ? list : []).map((p) => toCamelCase<PaymentReceipt>(p)),
+      capped: !!res.headers?.['x-result-limit'],
+    };
   },
   today: async (): Promise<PaymentReceipt[]> => {
     const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());

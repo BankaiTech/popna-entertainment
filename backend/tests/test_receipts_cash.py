@@ -169,3 +169,33 @@ class CashTests(Base):
                                         format="json")
         self.assertEqual(r.status_code, 400)
         self.assertFalse(CashHandover.objects.exists())
+
+
+class ReceiptsTabAndGstinTests(Base):
+    """Customers -> Receipts lists by date; receipts carry the operator GSTIN only when there is one."""
+
+    def test_receipts_between_dates_and_scope(self):
+        p1 = self.pay(amount="30").json()
+        p2 = self.pay(client=client_for(self.agent2), customer_id=self.cust2.id, amount="40").json()
+        today = timezone.localdate().isoformat()
+        q = {"collected_at__date__gte": today, "collected_at__date__lte": today}
+        ids = {p["id"] for p in client_for(self.owner).get("/api/payments", q).json()}
+        self.assertEqual(ids, {p1["id"], p2["id"]})
+        # An agent only sees their own receipts.
+        self.assertEqual([p["id"] for p in self.a.get("/api/payments", q).json()], [p1["id"]])
+        row = client_for(self.owner).get("/api/payments", q).json()[0]
+        for key in ("customer_mobile", "customer_lang", "customer_stb", "operator_name", "operator_gstin"):
+            self.assertIn(key, row)
+        old = (timezone.localdate() - timedelta(days=3)).isoformat()
+        self.assertEqual(client_for(self.owner).get("/api/payments", {"collected_at__date__gte": old,
+                                                                       "collected_at__date__lte": old}).json(), [])
+
+    def test_operator_gstin_only_when_set(self):
+        p = self.pay(amount="30").json()
+        self.assertEqual(p["operator_gstin"], "")
+        self.assertEqual(APIClient().get(f"/api/receipts/verify/{p['verify_code']}").json()["operator_gstin"], "")
+        self.org.gstin = "33ABCDE1234F1Z5"
+        self.org.save()
+        p2 = client_for(self.owner).get(f"/api/payments/{p['id']}").json()
+        self.assertEqual(p2["operator_gstin"], "33ABCDE1234F1Z5")
+        self.assertEqual(APIClient().get(f"/api/receipts/verify/{p['verify_code']}").json()["operator_gstin"], "33ABCDE1234F1Z5")

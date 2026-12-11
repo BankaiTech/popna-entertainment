@@ -49,6 +49,7 @@ def verify_receipt(request, code):
         "customer": mask_name(p.customer.name),
         "operator": org.name,  # same name as on the printed receipt
         "operator_phone": org.contact_phone,
+        "operator_gstin": (org.gstin or "").strip(),
         "cancelled_at": p.cancelled_at,
     })
 

@@ -210,6 +210,8 @@ CLOUDFLARE_IP_RANGES = env_list("CLOUDFLARE_IP_RANGES", "")
 CUSTOMER_REFRESH_DAYS = int(env("CUSTOMER_REFRESH_DAYS", "30"))
 
 CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000")
+# Lets the app read "this list was cut to N rows" (core.mixins.CappedListMixin) from another domain.
+CORS_EXPOSE_HEADERS = ["X-Result-Limit"]
 
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

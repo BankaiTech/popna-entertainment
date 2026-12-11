@@ -3272,5 +3272,18 @@
   "Name, mobile or device no.": "नाम, मोबाइल या डिवाइस नंबर",
   "Showing {{shown}} of {{total}}. Type more to narrow it down.": "{{total}} में से {{shown}} दिख रहे हैं। कम करने के लिए और लिखें।",
   "Close search": "खोज बंद करें",
-  "Customer not found.": "ग्राहक नहीं मिला।"
+  "Customer not found.": "ग्राहक नहीं मिला।",
+  "All modes": "सभी तरीके",
+  "Card": "कार्ड",
+  "Everyone": "सभी",
+  "Keep it": "रहने दें",
+  "Name, mobile, box or receipt no.": "नाम, मोबाइल, बॉक्स या रसीद नंबर",
+  "No receipts in this period.": "इस अवधि में कोई रसीद नहीं।",
+  "Payment cancelled. The bill is open again.": "भुगतान रद्द। बिल फिर से खुला है।",
+  "Pick dates": "तारीख चुनें",
+  "Receipts": "रसीदें",
+  "Search receipts": "रसीदें खोजें",
+  "Show cancelled": "रद्द भी दिखाएँ",
+  "Too many receipts in this period. Showing the newest {{n}}. Pick fewer days.": "इस अवधि में बहुत रसीदें हैं। नई {{n}} दिख रही हैं। कम दिन चुनें।",
+  "Yesterday": "कल"
 }

@@ -1,5 +1,6 @@
 import { csvCell } from '@/lib/csv';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import ReceiptsTab from '@/components/receipts/ReceiptsTab';
 // Contacts Module - Unified: Customers + Suppliers + Import
 // Customers tab now has full features from the standalone Customers page
 import { useEffect, useState, useMemo } from 'react';
@@ -24,7 +25,7 @@ import ImportModal from '@/components/ImportModal';
 import CustomerImportDialog, { CUSTOMER_TEMPLATE_URL } from '@/components/CustomerImportDialog';
 import { useLt } from '@/lib/lt';
 import { Dialog, DialogHeader, DialogBody, DialogFooter } from '@/components/ui/Dialog';
-import { Plus, Edit, Trash2, Upload, Search, Users, Truck, Download, MessageSquare, History } from 'lucide-react';
+import { Plus, Edit, Trash2, Upload, Search, Users, Truck, Download, MessageSquare, History, ReceiptText } from 'lucide-react';
 import type { Customer, Supplier, Provider, CustomerStatus, PaymentMethod } from '@/models/types';
 import { cn, formatCurrencyINR } from '@/lib/utils';
 import { MOCK_ORGANIZATION_ID } from '@/models/types';
@@ -36,7 +37,7 @@ import { useOrganizationStore } from '@/store/useOrganizationStore';
 import { getTemplateById, getContactConfig } from '@/config/industryTemplates';
 import { useTerminology } from '@/hooks/useTerminology';
 
-type ContactTab = 'customers' | 'suppliers' | 'import';
+type ContactTab = 'customers' | 'suppliers' | 'receipts' | 'import';
 
 const Contacts = () => {
     const { t } = useTranslation();
@@ -385,8 +386,9 @@ const Contacts = () => {
     const tabs = [
         { id: 'customers' as const, label: customerLabel, icon: Users, count: customers.length },
         { id: 'suppliers' as const, label: t('contacts.suppliers', 'Suppliers'), icon: Truck, count: suppliers.length },
+        { id: 'receipts' as const, label: tr('Receipts'), icon: ReceiptText, count: undefined },
         { id: 'import' as const, label: t('contacts.import', 'Import'), icon: Upload, count: undefined },
-    ].filter((tab) => !isEmployee || tab.id === 'customers');
+    ].filter((tab) => !isEmployee || tab.id === 'customers' || tab.id === 'receipts');
 
     return (
         <div className="space-y-3">
@@ -822,6 +824,8 @@ const Contacts = () => {
             )}
 
             {/* ═══════════ IMPORT TAB ═══════════ */}
+            {activeTab === 'receipts' && <ReceiptsTab />}
+
             {activeTab === 'import' && (
                 <Card>
                     <CardContent className="p-6 sm:p-8 text-center space-y-4">

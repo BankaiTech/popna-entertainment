@@ -20,6 +20,7 @@ interface Verified {
   customer: string;
   operator: string;
   operatorPhone: string;
+  operatorGstin?: string;
 }
 
 export default function VerifyReceipt() {
@@ -35,7 +36,7 @@ export default function VerifyReceipt() {
         const d = r.data;
         setData({
           status: d.status, receiptNo: d.receipt_no, amount: d.amount, method: d.method, collectedAt: d.collected_at,
-          period: d.period, customer: d.customer, operator: d.operator, operatorPhone: d.operator_phone,
+          period: d.period, customer: d.customer, operator: d.operator, operatorPhone: d.operator_phone, operatorGstin: d.operator_gstin || '',
         });
         setState('ok');
       })
@@ -75,6 +76,7 @@ export default function VerifyReceipt() {
                   {valid ? tr('Genuine receipt') : tr('This receipt was cancelled')}
                 </h1>
                 <p className="text-sm text-gray-600 mt-1">{data.operator}</p>
+                {data.operatorGstin && <p className="text-xs text-gray-500">GSTIN: {data.operatorGstin}</p>}
               </div>
               <p className={`text-4xl font-extrabold text-gray-900 ${valid ? '' : 'line-through'}`}>
                 ₹{Number(data.amount).toLocaleString('en-IN')}

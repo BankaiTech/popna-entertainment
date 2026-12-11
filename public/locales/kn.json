@@ -3272,5 +3272,18 @@
   "Name, mobile or device no.": "ಹೆಸರು, ಮೊಬೈಲ್ ಅಥವಾ ಸಾಧನ ಸಂಖ್ಯೆ",
   "Showing {{shown}} of {{total}}. Type more to narrow it down.": "{{total}} ರಲ್ಲಿ {{shown}} ತೋರಿಸಲಾಗುತ್ತಿದೆ. ಕಡಿಮೆ ಮಾಡಲು ಇನ್ನಷ್ಟು ಟೈಪ್ ಮಾಡಿ.",
   "Close search": "ಹುಡುಕಾಟ ಮುಚ್ಚಿ",
-  "Customer not found.": "ಗ್ರಾಹಕರು ಸಿಗಲಿಲ್ಲ."
+  "Customer not found.": "ಗ್ರಾಹಕರು ಸಿಗಲಿಲ್ಲ.",
+  "All modes": "ಎಲ್ಲಾ ವಿಧಾನಗಳು",
+  "Card": "ಕಾರ್ಡ್",
+  "Everyone": "ಎಲ್ಲರೂ",
+  "Keep it": "ಹಾಗೆಯೇ ಇರಲಿ",
+  "Name, mobile, box or receipt no.": "ಹೆಸರು, ಮೊಬೈಲ್, ಬಾಕ್ಸ್ ಅಥವಾ ರಸೀದಿ ಸಂಖ್ಯೆ",
+  "No receipts in this period.": "ಈ ಅವಧಿಯಲ್ಲಿ ರಸೀದಿಗಳಿಲ್ಲ.",
+  "Payment cancelled. The bill is open again.": "ಪಾವತಿ ರದ್ದಾಗಿದೆ. ಬಿಲ್ ಮತ್ತೆ ತೆರೆದಿದೆ.",
+  "Pick dates": "ದಿನಾಂಕ ಆಯ್ಕೆಮಾಡಿ",
+  "Receipts": "ರಸೀದಿಗಳು",
+  "Search receipts": "ರಸೀದಿಗಳನ್ನು ಹುಡುಕಿ",
+  "Show cancelled": "ರದ್ದಾದವನ್ನೂ ತೋರಿಸಿ",
+  "Too many receipts in this period. Showing the newest {{n}}. Pick fewer days.": "ಈ ಅವಧಿಯಲ್ಲಿ ತುಂಬಾ ರಸೀದಿಗಳು. ಹೊಸ {{n}} ತೋರಿಸಲಾಗುತ್ತಿದೆ. ಕಡಿಮೆ ದಿನಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+  "Yesterday": "ನಿನ್ನೆ"
 }

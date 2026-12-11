@@ -2942,5 +2942,18 @@
   "Name, mobile or device no.": "Name, mobile or device no.",
   "Showing {{shown}} of {{total}}. Type more to narrow it down.": "Showing {{shown}} of {{total}}. Type more to narrow it down.",
   "Close search": "Close search",
-  "Customer not found.": "Customer not found."
+  "Customer not found.": "Customer not found.",
+  "All modes": "All modes",
+  "Card": "Card",
+  "Everyone": "Everyone",
+  "Keep it": "Keep it",
+  "Name, mobile, box or receipt no.": "Name, mobile, box or receipt no.",
+  "No receipts in this period.": "No receipts in this period.",
+  "Payment cancelled. The bill is open again.": "Payment cancelled. The bill is open again.",
+  "Pick dates": "Pick dates",
+  "Receipts": "Receipts",
+  "Search receipts": "Search receipts",
+  "Show cancelled": "Show cancelled",
+  "Too many receipts in this period. Showing the newest {{n}}. Pick fewer days.": "Too many receipts in this period. Showing the newest {{n}}. Pick fewer days.",
+  "Yesterday": "Yesterday"
 }

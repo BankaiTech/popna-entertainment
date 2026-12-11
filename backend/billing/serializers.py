@@ -37,7 +37,12 @@ class PaymentSerializer(serializers.ModelSerializer):
     customer_stb = serializers.CharField(source="customer.stb_number", read_only=True)
     operator_name = serializers.CharField(source="organization.name", read_only=True)
     operator_phone = serializers.CharField(source="organization.contact_phone", read_only=True)
+    # Shown on receipts only when the operator has one.
+    operator_gstin = serializers.CharField(source="organization.gstin", read_only=True)
     plan_name = serializers.CharField(source="customer.plan.name", read_only=True, default="")
+    # Receipts tab: WhatsApp to the customer and print in their language.
+    customer_mobile = serializers.CharField(source="customer.mobile", read_only=True)
+    customer_lang = serializers.CharField(source="customer.sms_language", read_only=True, default="")
     client_ref = serializers.RegexField(r"^[A-Za-z0-9-]{8,40}$", required=False, allow_null=True)
     offline_collected_at = serializers.DateTimeField(required=False, allow_null=True)
     latitude = serializers.DecimalField(
@@ -56,7 +61,8 @@ class PaymentSerializer(serializers.ModelSerializer):
             "collected_by", "collected_by_name", "collected_by_username", "collected_at", "latitude",
             "longitude", "accuracy", "note", "status", "cancel_reason", "cancelled_at",
             "client_ref", "offline_collected_at", "balance_after", "verify_code", "customer_stb", "plan_name",
-            "operator_name", "operator_phone", "office_check", "office_checked_at",
+            "customer_mobile", "customer_lang",
+            "operator_name", "operator_phone", "operator_gstin", "office_check", "office_checked_at",
         ]
         read_only_fields = [
             "receipt_no", "collected_by", "collected_at", "status", "cancel_reason", "cancelled_at",

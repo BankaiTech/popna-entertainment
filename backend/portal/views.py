@@ -129,6 +129,7 @@ def _profile(customer):
         "operator": {
             "name": org.name,
             "phone": org.contact_phone or org.owner_mobile,
+            "gstin": (org.gstin or "").strip(),
             "upi_id": org.upi_id,
             "upi_payee_name": org.upi_payee_name or org.name,
             "app_language": org.app_language,

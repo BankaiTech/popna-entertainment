@@ -3272,5 +3272,18 @@
   "Name, mobile or device no.": "പേര്, മൊബൈൽ അല്ലെങ്കിൽ ഉപകരണ നമ്പർ",
   "Showing {{shown}} of {{total}}. Type more to narrow it down.": "{{total}} ൽ {{shown}} കാണിക്കുന്നു. കുറയ്ക്കാൻ കൂടുതൽ ടൈപ്പ് ചെയ്യുക.",
   "Close search": "തിരയൽ അടയ്ക്കുക",
-  "Customer not found.": "ഉപഭോക്താവിനെ കണ്ടെത്തിയില്ല."
+  "Customer not found.": "ഉപഭോക്താവിനെ കണ്ടെത്തിയില്ല.",
+  "All modes": "എല്ലാ രീതികളും",
+  "Card": "കാർഡ്",
+  "Everyone": "എല്ലാവരും",
+  "Keep it": "നിലനിർത്തുക",
+  "Name, mobile, box or receipt no.": "പേര്, മൊബൈൽ, ബോക്സ് അല്ലെങ്കിൽ രസീത് നമ്പർ",
+  "No receipts in this period.": "ഈ കാലയളവിൽ രസീതുകളില്ല.",
+  "Payment cancelled. The bill is open again.": "പേയ്‌മെന്റ് റദ്ദാക്കി. ബിൽ വീണ്ടും തുറന്നു.",
+  "Pick dates": "തീയതികൾ തിരഞ്ഞെടുക്കുക",
+  "Receipts": "രസീതുകൾ",
+  "Search receipts": "രസീതുകൾ തിരയുക",
+  "Show cancelled": "റദ്ദാക്കിയവയും കാണിക്കുക",
+  "Too many receipts in this period. Showing the newest {{n}}. Pick fewer days.": "ഈ കാലയളവിൽ ധാരാളം രസീതുകൾ. പുതിയ {{n}} കാണിക്കുന്നു. കുറച്ച് ദിവസങ്ങൾ തിരഞ്ഞെടുക്കുക.",
+  "Yesterday": "ഇന്നലെ"
 }

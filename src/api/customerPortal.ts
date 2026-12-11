@@ -40,7 +40,7 @@ export interface PortalProfile {
   currentBill: PortalBill | null;
   /** The operator uses the Complaints page (else the customer is asked to call). */
   complaintsEnabled: boolean;
-  operator: { name: string; phone: string; upiId: string; upiPayeeName: string; appLanguage: string };
+  operator: { name: string; phone: string; gstin?: string; upiId: string; upiPayeeName: string; appLanguage: string };
 }
 
 export type ComplaintCategory =

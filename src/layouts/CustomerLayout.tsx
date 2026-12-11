@@ -43,6 +43,7 @@ const CustomerLayout = () => {
           <div className="min-w-0 flex-1 md:flex-none md:max-w-xs">
             <p className="text-[11px] uppercase tracking-wide text-gray-500 leading-none">{tr('Your cable operator')}</p>
             <p className="font-bold truncate leading-tight mt-0.5 md:text-lg">{profile?.operator.name ?? '…'}</p>
+            {profile?.operator.gstin && <p className="text-[11px] text-gray-500 leading-none mt-0.5">GSTIN: {profile.operator.gstin}</p>}
           </div>
           <nav aria-label={tr('Menu')} className="hidden md:flex flex-1 items-center gap-1">
             {tabs.map(({ to, label, icon: Icon }) => (
