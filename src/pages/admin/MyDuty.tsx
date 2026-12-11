@@ -3,8 +3,8 @@ import OfficeCheckBadge from '@/components/billing/OfficeCheckBadge';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, Play, Square, Wallet, AlertTriangle } from 'lucide-react';
-import { dutyApi, paymentsApi, type DutyStatus, type PaymentReceipt } from '@/api/collections';
-import { useDutyTracking } from '@/hooks/useDutyTracking';
+import { paymentsApi, type PaymentReceipt } from '@/api/collections';
+import { useDutyStore } from '@/store/useDutyStore';
 import { getPosition, GPS_HELP } from '@/lib/geo';
 import { showError, showSuccess } from '@/utils/toast';
 import { tr } from '@/lib/lt';
@@ -13,21 +13,25 @@ const time = (iso?: string | Date | null) =>
   iso ? new Date(iso).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : '—';
 
 const MyDuty = () => {
-  const [status, setStatus] = useState<DutyStatus | null>(null);
+  // Duty state and location sending live in the shared duty store (DutyTracker sends location on every screen).
+  const status = useDutyStore((s) => s.status);
+  const lastSentAt = useDutyStore((s) => s.lastSentAt);
+  const gpsOff = useDutyStore((s) => s.gpsOff);
+  const loadDuty = useDutyStore((s) => s.load);
+  const checkIn = useDutyStore((s) => s.checkIn);
+  const checkOut = useDutyStore((s) => s.checkOut);
   const [today, setToday] = useState<PaymentReceipt[]>([]);
   const [busy, setBusy] = useState(false);
   const onDuty = !!status?.onDuty;
-  const { lastSentAt, gpsOff } = useDutyTracking(onDuty, status?.pingEverySeconds ?? 120);
 
   const load = useCallback(async () => {
     try {
-      const [s, t] = await Promise.all([dutyApi.status(), paymentsApi.today()]);
-      setStatus(s);
+      const [, t] = await Promise.all([loadDuty(), paymentsApi.today()]);
       setToday(t);
     } catch (err) {
       showError(err instanceof Error ? err.message : tr('Could not load duty status'));
     }
-  }, []);
+  }, [loadDuty]);
 
   useEffect(() => {
     load();
@@ -42,10 +46,10 @@ const MyDuty = () => {
         return;
       }
       if (onDuty) {
-        await dutyApi.checkOut(gps);
+        await checkOut(gps);
         showSuccess(tr('Duty ended. Location tracking stopped.'));
       } else {
-        await dutyApi.checkIn(gps);
+        await checkIn(gps);
         showSuccess(tr('Duty started.'));
       }
       await load();

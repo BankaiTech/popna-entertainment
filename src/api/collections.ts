@@ -60,6 +60,9 @@ export interface DutyStatus {
   onDuty: boolean;
   session: { id: number; startedAt: string } | null;
   pingEverySeconds: number;
+  trackingEnabled?: boolean;
+  /** The operator requires field staff to start duty before collecting. */
+  required?: boolean;
 }
 
 const gpsBody = (gps?: GeoPoint | null) =>

@@ -7,7 +7,7 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 
 from core.audit import audit
-from core.mixins import require_org
+from core.mixins import CappedListMixin, require_org
 from customers.models import visible_customer_ids
 from core.modules import has_module
 from core.permissions import ReadWriteRoles, Roles, role_in
@@ -17,7 +17,7 @@ from .serializers import BillSerializer, CancelPaymentSerializer, PaymentSeriali
 from .services import cancel_payment, find_client_ref, generate_bills, month_start, parse_period, record_payment
 
 
-class BillViewSet(viewsets.ReadOnlyModelViewSet):
+class BillViewSet(CappedListMixin, viewsets.ReadOnlyModelViewSet):
     serializer_class = BillSerializer
     permission_classes = [ReadWriteRoles]
     read_roles = (Roles.OWNER, Roles.MANAGER, Roles.AGENT)
@@ -51,7 +51,7 @@ class BillViewSet(viewsets.ReadOnlyModelViewSet):
 MAX_CHECK_LIST = 200
 
 
-class PaymentViewSet(mixins.CreateModelMixin, mixins.ListModelMixin, mixins.RetrieveModelMixin,
+class PaymentViewSet(CappedListMixin, mixins.CreateModelMixin, mixins.ListModelMixin, mixins.RetrieveModelMixin,
                      viewsets.GenericViewSet):
     """Payments are never edited or deleted — only cancelled by the owner, with a reason."""
 

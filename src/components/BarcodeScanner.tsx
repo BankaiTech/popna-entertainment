@@ -164,7 +164,6 @@ export default function BarcodeScanner({ onScan, onClose }: BarcodeScannerProps)
                             onChange={(e) => setManualBarcode(e.target.value)}
                             placeholder={t('pos.barcodePlaceholder', 'Enter barcode number...')}
                             className="text-center text-lg bg-white/10 border-white/20 text-white placeholder:text-white/40"
-                            autoFocus
                             onKeyDown={(e) => e.key === 'Enter' && handleManualSubmit()}
                         />
                         <Button

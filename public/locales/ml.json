@@ -3223,5 +3223,12 @@
   "Already checked or cancelled: {{n}}": "ഇതിനകം പരിശോധിച്ചതോ റദ്ദാക്കിയതോ: {{n}}",
   "Receipts: {{n}} · {{amount}}": "രസീതുകൾ: {{n}} · {{amount}}",
   "Receipts from staff: {{n}}. Check your bank, then mark them.": "ജീവനക്കാരിൽ നിന്നുള്ള രസീതുകൾ: {{n}}. നിങ്ങളുടെ ബാങ്ക് നോക്കി, പിന്നെ അടയാളപ്പെടുത്തുക.",
-  "users.validation.passwordShort": "പാസ്‌വേഡിന് കുറഞ്ഞത് 8 അക്ഷരങ്ങൾ വേണം."
+  "users.validation.passwordShort": "പാസ്‌വേഡിന് കുറഞ്ഞത് 8 അക്ഷരങ്ങൾ വേണം.",
+  "Start duty to collect": "പിരിക്കാൻ ഡ്യൂട്ടി ആരംഭിക്കുക",
+  "Next: collect from {{name}}": "അടുത്തത്: {{name}} ൽ നിന്ന് പിരിവ്",
+  "You are off duty. Your owner asks staff to start duty before collecting payments.": "നിങ്ങൾ ഡ്യൂട്ടിയിലല്ല. പണം പിരിക്കുന്നതിന് മുമ്പ് ഡ്യൂട്ടി ആരംഭിക്കാൻ നിങ്ങളുടെ ഉടമ ആവശ്യപ്പെടുന്നു.",
+  "Search customers": "ഉപഭോക്താക്കളെ തിരയുക",
+  "Not assigned (all agents)": "നിയോഗിച്ചിട്ടില്ല (എല്ലാ ഏജന്റുമാരും)",
+  "Taking longer than usual. Your internet or the server may be slow.": "സാധാരണയിലും കൂടുതൽ സമയം എടുക്കുന്നു. നിങ്ങളുടെ ഇന്റർനെറ്റ് അല്ലെങ്കിൽ സെർവർ മന്ദഗതിയിലായിരിക്കാം.",
+  "Customer updated": "ഉപഭോക്താവിന്റെ വിവരങ്ങൾ പുതുക്കി"
 }

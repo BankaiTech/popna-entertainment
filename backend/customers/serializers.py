@@ -199,10 +199,7 @@ class CustomerSerializer(serializers.ModelSerializer):
             has_area = attrs.get("area") or str(attrs.get("area_name", "")).strip()
             if self.instance is None and not has_area:
                 raise serializers.ValidationError({"area": "Area is required."})
-            # Cable customers must have their device (STB) ID: the provider portal needs it.
-            stb = attrs.get("stb_number", getattr(self.instance, "stb_number", ""))
-            if plan is not None and plan.category == "cable" and not str(stb or "").strip():
-                raise serializers.ValidationError({"stb_number": "Device ID is required for cable customers."})
+            # Device (STB) ID is optional: operators add it when they have it (owner's call, Dec 2026).
         # The same STB / box on two customers would mix up bills (and the customer app login).
         new_stb = str(attrs.get("stb_number") or "").strip()
         if new_stb and new_stb.upper() != str(getattr(self.instance, "stb_number", "") or "").strip().upper():

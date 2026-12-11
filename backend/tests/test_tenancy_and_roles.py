@@ -54,22 +54,28 @@ class TenantIsolationTests(TestCase):
         self.assertEqual(body["address"]["city"], "Chengalpattu")
         self.assertEqual((body["stb_number"], body["notes"], body["customer_code"]), ("STB-NEW-1", "Near temple", "C-77"))
 
-    def test_area_and_cable_device_id_required_from_the_form(self):
+    def test_area_required_device_id_optional_from_the_form(self):
         c = client_for(self.owner_a)
         base = {"name": "P", "connection_type": "GTPL", "package": "Basic", "status": "Active"}
         r = c.post("/api/contacts", {**base, "stb_number": "X1"}, format="json")
         self.assertEqual(r.status_code, 400)
         self.assertIn("area", r.json())
-        r = c.post("/api/contacts", {**base, "area": "Bazaar"}, format="json")
-        self.assertEqual(r.status_code, 400)
-        self.assertIn("stb_number", r.json())
+        # Cable customer without a device ID is fine.
+        r0 = c.post("/api/contacts", {**base, "name": "No box", "area": "Bazaar"}, format="json")
+        self.assertEqual(r0.status_code, 201, r0.content)
         r = c.post("/api/contacts", {**base, "area": "Bazaar", "stb_number": "X1"}, format="json")
         self.assertEqual(r.status_code, 201, r.content)
-        # Editing other fields keeps the area and device ID; blanking the device ID is refused.
         cid = r.json()["id"]
         self.assertEqual(c.patch(f"/api/contacts/{cid}", {"name": "P2"}, format="json").status_code, 200)
-        self.assertEqual(c.patch(f"/api/contacts/{cid}", {"stb_number": ""}, format="json").status_code, 400)
-        self.assertEqual(c.get("/api/contacts", {"area": r.json()["area_id"]}).json()[0]["name"], "P2")
+        # Removing the device ID while editing saves.
+        r2 = c.patch(f"/api/contacts/{cid}", {"stb_number": "", "box_number": ""}, format="json")
+        self.assertEqual(r2.status_code, 200, r2.content)
+        self.assertEqual((r2.json()["stb_number"], r2.json()["box_number"]), ("", ""))
+        # A device ID used by another customer is still refused.
+        self.assertEqual(c.patch(f"/api/contacts/{r0.json()['id']}", {"stb_number": "STB-NEW-1"}, format="json").status_code, 200)
+        dup = c.patch(f"/api/contacts/{cid}", {"stb_number": "stb-new-1"}, format="json")
+        self.assertEqual(dup.status_code, 400)
+        self.assertIn("stb_number", dup.json())
 
 
 class RoleTests(TestCase):

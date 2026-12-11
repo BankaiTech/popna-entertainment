@@ -3223,5 +3223,12 @@
   "Already checked or cancelled: {{n}}": "पहले ही जाँची या रद्द: {{n}}",
   "Receipts: {{n}} · {{amount}}": "रसीदें: {{n}} · {{amount}}",
   "Receipts from staff: {{n}}. Check your bank, then mark them.": "स्टाफ़ की रसीदें: {{n}}। अपना बैंक देखें, फिर चिह्नित करें।",
-  "users.validation.passwordShort": "पासवर्ड कम से कम 8 अक्षरों का होना चाहिए।"
+  "users.validation.passwordShort": "पासवर्ड कम से कम 8 अक्षरों का होना चाहिए।",
+  "Start duty to collect": "वसूली के लिए ड्यूटी शुरू करें",
+  "Next: collect from {{name}}": "अगला: {{name}} से वसूली",
+  "You are off duty. Your owner asks staff to start duty before collecting payments.": "आप ड्यूटी पर नहीं हैं। आपके मालिक चाहते हैं कि वसूली से पहले ड्यूटी शुरू करें।",
+  "Search customers": "ग्राहक खोजें",
+  "Not assigned (all agents)": "असाइन नहीं (सभी एजेंट)",
+  "Taking longer than usual. Your internet or the server may be slow.": "सामान्य से ज़्यादा समय लग रहा है। आपका इंटरनेट या सर्वर धीमा हो सकता है।",
+  "Customer updated": "ग्राहक अपडेट हो गया"
 }

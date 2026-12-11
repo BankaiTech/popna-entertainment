@@ -51,3 +51,32 @@ class TrackingTests(TestCase):
         self.org.tracking_enabled = False
         self.org.save()
         self.assertEqual(client_for(self.agent).post("/api/tracking/check-in", GPS, format="json").status_code, 403)
+
+
+class DutyRequiredFlagTests(TestCase):
+    """The Collect screen asks to start duty only when the operator requires it."""
+
+    def setUp(self):
+        self.org = make_org("DRQ")
+        self.agent = make_user("drq_agent", Roles.AGENT, self.org)
+
+    def status(self):
+        return client_for(self.agent).get("/api/tracking/status").json()
+
+    def test_required_follows_operator_settings(self):
+        for tracking, need, expected in ((True, True, True), (True, False, False), (False, True, False)):
+            self.org.tracking_enabled, self.org.require_checkin_for_collection = tracking, need
+            self.org.save()
+            s = self.status()
+            self.assertEqual((s["tracking_enabled"], s["required"]), (tracking, expected), (tracking, need))
+
+    def test_check_in_then_status_is_on_duty_and_collect_is_allowed(self):
+        self.org.tracking_enabled = self.org.require_checkin_for_collection = True
+        self.org.save()
+        self.assertFalse(self.status()["on_duty"])
+        self.assertEqual(client_for(self.agent).post("/api/tracking/check-in", GPS, format="json").status_code, 201)
+        self.assertTrue(self.status()["on_duty"])
+
+    def test_office_roles_cannot_read_field_duty_status(self):
+        owner = make_user("drq_owner", Roles.OWNER, self.org)
+        self.assertEqual(client_for(owner).get("/api/tracking/status").status_code, 403)

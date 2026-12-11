@@ -3,6 +3,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CloudOff, Search, Wallet } from 'lucide-react';
 import { customersApi } from '@/api/api';
 import CollectPaymentDialog from '@/components/CollectPaymentDialog';
+import StartDutySheet from '@/components/duty/StartDutySheet';
+import { useDutyStore } from '@/store/useDutyStore';
 import ServiceStatusBadge from '@/components/ServiceStatusBadge';
 import { formatDateIN } from '@/lib/subscription';
 import { showError } from '@/utils/toast';
@@ -18,7 +20,18 @@ const CollectRoute = () => {
   const [category, setCategory] = useState<'' | 'cable' | 'internet'>('');
   const [q, setQ] = useState('');
   const [collecting, setCollecting] = useState<Customer | null>(null);
+  // Off duty and the operator requires duty: ask to start it here, then open this customer.
+  const [needDutyFor, setNeedDutyFor] = useState<Customer | null>(null);
   const username = useAuthStore((s) => s.username);
+  const isField = useAuthStore((s) => s.role === 'employee');
+  const duty = useDutyStore((s) => s.status);
+  const reloadDuty = useDutyStore((s) => s.load);
+
+  const startCollect = (c: Customer) => {
+    // Unknown duty state (no internet yet): open the payment; the server checks duty when it is sent.
+    if (isField && duty?.required && !duty.onDuty) setNeedDutyFor(c);
+    else setCollecting(c);
+  };
   // Set when the list comes from the phone (no internet): when it was last loaded.
   const [offlineSince, setOfflineSince] = useState<string | null>(null);
 
@@ -57,13 +70,19 @@ const CollectRoute = () => {
   );
   const areas = useMemo(() => [...new Set(due.map((c) => c.area).filter(Boolean))].sort() as string[], [due]);
   const needle = q.trim().toLowerCase();
-  const shown = due.filter(
-    (c) =>
-      (!area || c.area === area) &&
-      (!category || c.category === category) &&
-      (!needle || c.name.toLowerCase().includes(needle) || c.mobile.includes(needle) || (c.boxNumber ?? '').toLowerCase().includes(needle)),
-  );
-  const totalDue = shown.reduce((s, c) => s + (c.balanceAmount ?? 0), 0);
+  const digits = needle.replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '');
+  const matches = (c: Customer) => {
+    if (!needle) return true;
+    const ids = [c.boxNumber, c.stbNumber, c.canCafId].map((v) => (v ?? '').toLowerCase());
+    return c.name.toLowerCase().includes(needle)
+      || ids.some((v) => v && v.includes(needle))
+      || (digits.length >= 3 && (c.mobile ?? '').replace(/\D/g, '').includes(digits));
+  };
+  // Searching looks through every active customer, so one who already paid is found too (marked Paid).
+  const pool = needle ? customers.filter((c) => c.status === 'Active').sort((a, b) =>
+    Number(a.paymentStatus === 'paid') - Number(b.paymentStatus === 'paid') || (a.dueDate ?? '9999').localeCompare(b.dueDate ?? '9999')) : due;
+  const shown = pool.filter((c) => (!area || c.area === area) && (!category || c.category === category) && matches(c));
+  const totalDue = shown.reduce((s, c) => s + (c.paymentStatus === 'paid' ? 0 : (c.balanceAmount ?? 0)), 0);
 
   return (
     <div className="space-y-4 max-w-2xl mx-auto">
@@ -95,7 +114,8 @@ const CollectRoute = () => {
         </select>
         <label className="col-span-2 relative">
           <Search className="w-4 h-4 absolute left-3 top-3 text-muted-foreground" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr('Name, mobile or box number')}
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr('Name, mobile or box number')}
+            aria-label={tr('Search customers')} enterKeyHint="search" autoComplete="off"
             className="w-full h-10 rounded-lg border border-border bg-background pl-9 pr-3 text-sm" />
         </label>
       </div>
@@ -103,7 +123,7 @@ const CollectRoute = () => {
       {loading ? (
         <p className="py-10 text-center text-muted-foreground">{tr('Loading…')}</p>
       ) : shown.length === 0 ? (
-        <p className="py-10 text-center text-muted-foreground">{tr('Nothing due here.')}</p>
+        <p className="py-10 text-center text-muted-foreground">{needle ? tr('No customer found.') : tr('Nothing due here.')}</p>
       ) : (
         <ul className="space-y-2">
           {shown.map((c) => (
@@ -111,7 +131,7 @@ const CollectRoute = () => {
               <div className="min-w-0 text-sm">
                 <p className="font-semibold truncate flex items-center gap-2">{c.name} <ServiceStatusBadge status={c.serviceStatus} /></p>
                 <p className="text-xs text-muted-foreground truncate">
-                  {c.area ?? tr('No area')} · {c.connectionType}{c.boxNumber ? ` · ${tr('Box')} ${c.boxNumber}` : ''}
+                  {c.area ?? tr('No area')} · {c.connectionType}{c.boxNumber ? ` · ${tr('Box')} ${c.boxNumber}` : ''}{needle && c.mobile ? ` · ${c.mobile}` : ''}
                 </p>
                 {c.dueDate && (
                   <p className="text-xs text-muted-foreground">
@@ -119,17 +139,35 @@ const CollectRoute = () => {
                   </p>
                 )}
               </div>
-              <button type="button" onClick={() => setCollecting(c)}
-                className="shrink-0 px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold">
-                {(c.balanceAmount ?? 0) > 0 ? `₹${(c.balanceAmount ?? 0).toLocaleString('en-IN')}` : tr('Mark paid')}
-              </button>
+              {c.paymentStatus === 'paid' ? (
+                <span className="shrink-0 px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-200 text-sm font-semibold">
+                  {tr('Paid')}
+                </span>
+              ) : (
+                <button type="button" onClick={() => startCollect(c)}
+                  className="shrink-0 px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold">
+                  {(c.balanceAmount ?? 0) > 0 ? `₹${(c.balanceAmount ?? 0).toLocaleString('en-IN')}` : tr('Mark paid')}
+                </button>
+              )}
             </li>
           ))}
         </ul>
       )}
 
       {collecting && (
-        <CollectPaymentDialog customer={collecting} onClose={() => setCollecting(null)} onCollected={load} />
+        <CollectPaymentDialog customer={collecting} onClose={() => setCollecting(null)} onCollected={load}
+          onNeedDuty={isField ? () => {
+            // Duty ended elsewhere (other phone, owner): refresh and ask here instead of failing.
+            const c = collecting;
+            setCollecting(null);
+            void reloadDuty().catch(() => undefined);
+            setNeedDutyFor(c);
+          } : undefined} />
+      )}
+
+      {needDutyFor && (
+        <StartDutySheet customerName={needDutyFor.name} onClose={() => setNeedDutyFor(null)}
+          onStarted={() => { setCollecting(needDutyFor); setNeedDutyFor(null); }} />
       )}
     </div>
   );

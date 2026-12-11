@@ -21,6 +21,7 @@ import LanguageSwitcher from '@/components/LanguageSwitcher';
 import ThemeSwitcher from '@/components/ThemeSwitcher';
 import Logo from '@/components/Logo';
 import OfflineSyncBar from '@/components/OfflineSyncBar';
+import DutyTracker from '@/components/duty/DutyTracker';
 import type { ModuleKey } from '@/models/types';
 
 interface SidebarGroup {
@@ -285,6 +286,7 @@ const AdminLayout = () => {
           <div className="flex-1 overflow-auto p-3 sm:p-5 pb-20 sm:pb-5">
             {/* Payments collected with no internet: sent when the signal is back */}
             <OfflineSyncBar />
+            {role === 'employee' && <DutyTracker />}
             <Outlet />
           </div>
           <footer className="shrink-0 mt-auto border-t border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-950 py-1.5 px-4 hidden sm:block">

@@ -196,6 +196,7 @@ const Contacts = () => {
         if (editingCustomer) {
             const updated = await updateCustomer(editingCustomer.id, customerData);
             if (!updated) return false; // error shown; keep the form open
+            showSuccess(tr('Customer updated'));
             setIsAddCustomerOpen(false);
             setShowCustomerSheet(false);
             setEditingCustomer(null);
@@ -267,6 +268,7 @@ const Contacts = () => {
             t('customers.addressLine2', 'Address Line 2'), t('customers.city', 'City'),
             t('customers.state', 'State'), t('customers.country', 'Country'),
             t('customers.gstin', 'GSTIN'), t('customers.description', 'Description'),
+            t('Collection agent'),
         ];
         const rows = filteredCustomers.map((c) => [
             c.id, c.name, c.mobile, c.email || '',
@@ -276,6 +278,8 @@ const Contacts = () => {
             c.paymentStatus === 'paid' ? t('customers.paid', 'Paid') : t('customers.unpaid', 'Unpaid'),
             c.address?.line1 || '', c.address?.line2 || '', c.address?.city || '',
             c.address?.state || '', c.address?.country || '', c.gstin || '', c.description || '',
+            // Assigned collectors; none assigned = every field agent can collect from this customer.
+            c.collectorNames?.length ? c.collectorNames.join(', ') : t('Not assigned (all agents)'),
         ]);
         const csvContent = [
             headers.map(csvCell).join(','),

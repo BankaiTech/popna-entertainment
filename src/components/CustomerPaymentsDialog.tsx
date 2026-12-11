@@ -133,7 +133,7 @@ const CustomerPaymentsDialog = ({ customer, onClose, onChanged }: Props) => {
                   )}
                   {cancelId === p.id && (
                     <div className="mt-3 space-y-2">
-                      <Input value={reason} maxLength={300} autoFocus onChange={(e) => setReason(e.target.value)}
+                      <Input value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)}
                         placeholder={tr('Reason, e.g. wrong amount entered')} />
                       <p className="text-xs text-muted-foreground">
                         {tr('Only the owner can cancel. The bill becomes unpaid again for this amount.')}

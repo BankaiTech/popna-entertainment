@@ -236,7 +236,6 @@ const CustomerSheet = ({ isOpen, onClose, customer, onSave, prefillData }: Custo
     if (showIspFields && showPlanTab) {
       if (!formData.connectionType) return missing('plan', tr('Choose the connection.'));
       if (!formData.package) return missing('plan', tr('Choose the product.'));
-      if (isCable && !formData.stbNumber.trim()) return missing('plan', tr('Enter the device ID. It is required for cable.'));
     }
 
     if (formData.gstin && formData.gstin.trim() !== '') {
@@ -516,9 +515,7 @@ const CustomerSheet = ({ isOpen, onClose, customer, onSave, prefillData }: Custo
                 <div>
                   <label className="block text-sm font-medium mb-2">
                     {t('customerSheet.stbNumber', 'Device ID')}{' '}
-                    {isCable
-                      ? <span className="text-destructive">*</span>
-                      : <span className="text-xs text-muted-foreground font-normal">({t('common.optional', 'Optional')})</span>}
+                    <span className="text-xs text-muted-foreground font-normal">({t('common.optional', 'Optional')})</span>
                   </label>
                   <Input
                     value={formData.stbNumber}

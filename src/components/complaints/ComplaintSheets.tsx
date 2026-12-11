@@ -517,7 +517,7 @@ export function NewComplaintSheet({ staff, onClose, onDone }: {
             <>
               <div className="relative mt-1">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                <input id="nc-customer" value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="off" autoFocus
+                <input id="nc-customer" value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="off"
                   placeholder={tr('Type name, mobile or box number')} className={`${fieldCls} pl-9`} />
               </div>
               {customers === null && <p className="mt-1 text-xs text-gray-500">{tr('Loading...')}</p>}

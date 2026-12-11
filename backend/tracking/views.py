@@ -58,8 +58,12 @@ def _session_json(session):
 @permission_classes([FIELD])
 def duty_status(request):
     session = DutySession.objects.filter(user=request.user, ended_at__isnull=True).first()
+    org = request.user.organization
+    tracking = bool(org and org.tracking_enabled)
     return Response({"on_duty": session is not None, "session": _session_json(session) if session else None,
-                     "ping_every_seconds": 120})
+                     "ping_every_seconds": 120, "tracking_enabled": tracking,
+                     # The Collect screen asks to start duty first only when the operator requires it.
+                     "required": bool(tracking and org.require_checkin_for_collection)})
 
 
 @api_view(["POST"])

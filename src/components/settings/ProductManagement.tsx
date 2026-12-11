@@ -271,7 +271,6 @@ const ProductFormModal = ({ isOpen, onClose, onSubmit, editing, industryType }: 
                 : t('productManagement.genericNamePlaceholder', 'e.g., Hair Colour, Spare Part, Main Course')}
               required
               disabled={saving}
-              autoFocus
             />
           </div>
 

@@ -114,12 +114,21 @@ if env("POSTGRES_DB"):
             "HOST": env("POSTGRES_HOST", "db"),
             "PORT": env("POSTGRES_PORT", "5432"),
             "CONN_MAX_AGE": 60,
+            # Reused connections are checked first, so a connection the database closed is replaced, not an error.
+            "CONN_HEALTH_CHECKS": True,
             # Encrypted connection to the database (e.g. AWS RDS). verify-full also checks the server certificate.
             "OPTIONS": {
                 k: v for k, v in {
                     "sslmode": env("POSTGRES_SSLMODE", "prefer"),
                     "sslrootcert": env("POSTGRES_SSLROOTCERT", ""),
                     "connect_timeout": 10,
+                    # Remote database: notice a silently dropped network link in ~1 minute instead of
+                    # hanging until the 30 s worker timeout (client-side, works with any pooler).
+                    "keepalives": 1, "keepalives_idle": 30, "keepalives_interval": 10, "keepalives_count": 3,
+                    # Optional: stop any single query after N ms (only on a direct / session connection;
+                    # a transaction pooler on port 6543 does not accept this). Example: 20000.
+                    "options": (f"-c statement_timeout={env('POSTGRES_STATEMENT_TIMEOUT_MS')}"
+                                if env("POSTGRES_STATEMENT_TIMEOUT_MS", "") else ""),
                 }.items() if v
             },
         }

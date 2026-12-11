@@ -102,19 +102,41 @@ const LcoDashboard = () => {
   const [cutoff, setCutoff] = useState<number | null>(null);
   const [toCheck, setToCheck] = useState<{ count: number; total: string } | null>(null);
   const [error, setError] = useToastMessage('error');
+  // Slow answer (busy server, weak signal): after 10 s offer "Try again" instead of loading forever.
+  const [slow, setSlow] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (role !== 'admin') return;
-    apiClient.get('/dashboard/stats')
-      .then((r) => setStats(unwrapApiData<Stats>(r)))
-      .catch((e) => setError(e instanceof Error ? e.message : tr('Could not load the dashboard')));
-    connectionsApi.cutoff().then((r) => setCutoff(r.count)).catch(() => undefined);
-    paymentsApi.toCheck(true).then(setToCheck).catch(() => undefined);
-  }, [role]);
+    let alive = true;
+    setSlow(false);
+    const timer = window.setTimeout(() => { if (alive) setSlow(true); }, 10_000);
+    // A retry asks again from scratch (a new request, not the stuck one).
+    apiClient.get('/dashboard/stats', attempt ? { params: { retry: attempt } } : undefined)
+      .then((r) => { if (alive) { setError(''); setStats(unwrapApiData<Stats>(r)); } })
+      .catch((e) => { if (alive) setError(e instanceof Error ? e.message : tr('Could not load the dashboard')); })
+      .finally(() => window.clearTimeout(timer));
+    connectionsApi.cutoff().then((r) => { if (alive) setCutoff(r.count); }).catch(() => undefined);
+    paymentsApi.toCheck(true).then((r) => { if (alive) setToCheck(r); }).catch(() => undefined);
+    return () => { alive = false; window.clearTimeout(timer); };
+  }, [role, attempt, setError]);
 
+  const retry = (
+    <button type="button" onClick={() => { setStats(null); setError(''); setAttempt((n) => n + 1); }}
+      className="mt-3 inline-flex items-center justify-center min-h-[40px] px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold">
+      {tr('Try again')}
+    </button>
+  );
   if (role !== 'admin') return <StaffHome />;
-  if (error) return <p className="py-10 text-center text-red-600">{error}</p>;
-  if (!stats) return <p className="py-10 text-center text-muted-foreground">{tr('Loading…')}</p>;
+  if (error && !stats) return <div className="py-10 text-center"><p className="text-red-600">{error}</p>{retry}</div>;
+  if (!stats) {
+    return (
+      <div className="py-10 text-center text-muted-foreground">
+        <p>{slow ? tr('Taking longer than usual. Your internet or the server may be slow.') : tr('Loading…')}</p>
+        {slow && retry}
+      </div>
+    );
+  }
 
   const m = stats.this_month;
   const pending = Math.max(Number(m.billed) - Number(m.collected), 0);

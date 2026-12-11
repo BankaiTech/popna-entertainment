@@ -2893,5 +2893,12 @@
   "Already checked or cancelled: {{n}}": "Already checked or cancelled: {{n}}",
   "Receipts: {{n}} · {{amount}}": "Receipts: {{n}} · {{amount}}",
   "Receipts from staff: {{n}}. Check your bank, then mark them.": "Receipts from staff: {{n}}. Check your bank, then mark them.",
-  "users.validation.passwordShort": "Password must be at least 8 characters."
+  "users.validation.passwordShort": "Password must be at least 8 characters.",
+  "Start duty to collect": "Start duty to collect",
+  "Next: collect from {{name}}": "Next: collect from {{name}}",
+  "You are off duty. Your owner asks staff to start duty before collecting payments.": "You are off duty. Your owner asks staff to start duty before collecting payments.",
+  "Search customers": "Search customers",
+  "Not assigned (all agents)": "Not assigned (all agents)",
+  "Taking longer than usual. Your internet or the server may be slow.": "Taking longer than usual. Your internet or the server may be slow.",
+  "Customer updated": "Customer updated"
 }

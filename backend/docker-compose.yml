@@ -17,7 +17,7 @@ services:
     build: .
     restart: unless-stopped
     env_file: .env
-    command: sh -c "python manage.py migrate --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 30 --access-logfile -"
+    command: sh -c "python manage.py migrate --noinput && gunicorn config.wsgi:application -c gunicorn.conf.py"
     depends_on:
       db:
         condition: service_healthy

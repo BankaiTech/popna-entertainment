@@ -739,7 +739,6 @@ const InventoryProducts = () => {
                                     value={newStockValue}
                                     onChange={(e) => setNewStockValue(e.target.value)}
                                     placeholder="0"
-                                    autoFocus
                                 />
                             </div>
                         </div>

@@ -21,14 +21,22 @@ interface Props {
   customer: Customer;
   onClose: () => void;
   onCollected?: () => void;
+  /** The server says this person must start duty first: the Collect screen offers to start it right there. */
+  onNeedDuty?: () => void;
 }
+
+/** 400 { duty: [...] } from the server: field staff must start duty before collecting. */
+const needsDuty = (err: unknown) => {
+  const data = (err as { response?: { status?: number; data?: Record<string, unknown> } })?.response;
+  return data?.status === 400 && !!data.data && typeof data.data === 'object' && 'duty' in data.data;
+};
 
 const STATUS_TEXT: Record<string, string> = {
   due: 'Due', cut_off: 'Cut-off passed', expiring: 'Expiring soon', expired: 'Expired',
   not_started: 'Not activated', active: 'Active',
 };
 
-const CollectPaymentDialog = ({ customer, onClose, onCollected }: Props) => {
+const CollectPaymentDialog = ({ customer, onClose, onCollected, onNeedDuty }: Props) => {
   const isOffice = useAuthStore((s) => s.role === 'admin');
   const balance = customer.balanceAmount ?? 0;
   const [amount, setAmount] = useState<string>(balance > 0 ? String(balance) : '');
@@ -101,6 +109,7 @@ const CollectPaymentDialog = ({ customer, onClose, onCollected }: Props) => {
         await keepOffline();
         return;
       }
+      if (onNeedDuty && needsDuty(err)) { onNeedDuty(); return; }
       setError(err instanceof Error ? err.message : tr('Could not save the payment.'));
     } finally {
       setSaving(false);
@@ -185,7 +194,7 @@ const CollectPaymentDialog = ({ customer, onClose, onCollected }: Props) => {
             <label className="block text-sm">
               <span className="block font-medium mb-1">{tr('Amount collected (₹)')}</span>
               <Input type="number" inputMode="decimal" min={0} step="0.01" value={amount}
-                onChange={(e) => setAmount(e.target.value)} autoFocus />
+                onChange={(e) => setAmount(e.target.value)} />
             </label>
 
             <div className="grid grid-cols-2 gap-2">

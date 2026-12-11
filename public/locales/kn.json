@@ -3223,5 +3223,12 @@
   "Already checked or cancelled: {{n}}": "ಈಗಾಗಲೇ ಪರಿಶೀಲಿಸಿದ ಅಥವಾ ರದ್ದಾದವು: {{n}}",
   "Receipts: {{n}} · {{amount}}": "ರಸೀದಿಗಳು: {{n}} · {{amount}}",
   "Receipts from staff: {{n}}. Check your bank, then mark them.": "ಸಿಬ್ಬಂದಿಯಿಂದ ರಸೀದಿಗಳು: {{n}}. ನಿಮ್ಮ ಬ್ಯಾಂಕ್ ನೋಡಿ, ನಂತರ ಗುರುತಿಸಿ.",
-  "users.validation.passwordShort": "ಪಾಸ್‌ವರ್ಡ್ ಕನಿಷ್ಠ 8 ಅಕ್ಷರಗಳಿರಬೇಕು."
+  "users.validation.passwordShort": "ಪಾಸ್‌ವರ್ಡ್ ಕನಿಷ್ಠ 8 ಅಕ್ಷರಗಳಿರಬೇಕು.",
+  "Start duty to collect": "ಸಂಗ್ರಹಿಸಲು ಡ್ಯೂಟಿ ಆರಂಭಿಸಿ",
+  "Next: collect from {{name}}": "ಮುಂದೆ: {{name}} ಅವರಿಂದ ಸಂಗ್ರಹ",
+  "You are off duty. Your owner asks staff to start duty before collecting payments.": "ನೀವು ಡ್ಯೂಟಿಯಲ್ಲಿಲ್ಲ. ಪಾವತಿ ಸಂಗ್ರಹಿಸುವ ಮೊದಲು ಡ್ಯೂಟಿ ಆರಂಭಿಸಲು ನಿಮ್ಮ ಮಾಲೀಕರು ಕೇಳುತ್ತಾರೆ.",
+  "Search customers": "ಗ್ರಾಹಕರನ್ನು ಹುಡುಕಿ",
+  "Not assigned (all agents)": "ನಿಯೋಜಿಸಿಲ್ಲ (ಎಲ್ಲಾ ಏಜೆಂಟ್‌ಗಳು)",
+  "Taking longer than usual. Your internet or the server may be slow.": "ಸಾಮಾನ್ಯಕ್ಕಿಂತ ಹೆಚ್ಚು ಸಮಯ ತೆಗೆದುಕೊಳ್ಳುತ್ತಿದೆ. ನಿಮ್ಮ ಇಂಟರ್ನೆಟ್ ಅಥವಾ ಸರ್ವರ್ ನಿಧಾನವಾಗಿರಬಹುದು.",
+  "Customer updated": "ಗ್ರಾಹಕರ ವಿವರ ನವೀಕರಿಸಲಾಗಿದೆ"
 }

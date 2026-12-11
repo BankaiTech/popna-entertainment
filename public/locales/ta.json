@@ -3224,5 +3224,12 @@
   "Already checked or cancelled: {{n}}": "ஏற்கனவே சரிபார்க்கப்பட்டவை அல்லது ரத்தானவை: {{n}}",
   "Receipts: {{n}} · {{amount}}": "ரசீதுகள்: {{n}} · {{amount}}",
   "Receipts from staff: {{n}}. Check your bank, then mark them.": "ஊழியர்களிடமிருந்து ரசீதுகள்: {{n}}. உங்கள் வங்கியில் பார்த்து, பிறகு குறியுங்கள்.",
-  "users.validation.passwordShort": "கடவுச்சொல் குறைந்தது 8 எழுத்துகள் இருக்க வேண்டும்."
+  "users.validation.passwordShort": "கடவுச்சொல் குறைந்தது 8 எழுத்துகள் இருக்க வேண்டும்.",
+  "Start duty to collect": "வசூலிக்க பணியைத் தொடங்குங்கள்",
+  "Next: collect from {{name}}": "அடுத்து: {{name}} இடம் வசூல்",
+  "You are off duty. Your owner asks staff to start duty before collecting payments.": "நீங்கள் பணியில் இல்லை. பணம் வசூலிக்கும் முன் பணியைத் தொடங்க உங்கள் உரிமையாளர் கேட்கிறார்.",
+  "Search customers": "வாடிக்கையாளர்களைத் தேடு",
+  "Not assigned (all agents)": "ஒதுக்கப்படவில்லை (அனைத்து முகவர்களும்)",
+  "Taking longer than usual. Your internet or the server may be slow.": "வழக்கத்தை விட அதிக நேரம் ஆகிறது. உங்கள் இணையம் அல்லது சர்வர் மெதுவாக இருக்கலாம்.",
+  "Customer updated": "வாடிக்கையாளர் விவரம் புதுப்பிக்கப்பட்டது"
 }

@@ -101,7 +101,7 @@ class PlanViewSet(OrgScopedViewSet):
 class CustomerViewSet(OrgScopedViewSet):
     """Mounted at /api/contacts (what the React app calls) and /api/customers."""
 
-    queryset = Customer.objects.select_related("plan", "area")
+    queryset = Customer.objects.select_related("plan", "area", "organization")
     serializer_class = CustomerSerializer
     filterset_fields = {"status": ["exact"], "area": ["exact"], "plan": ["exact"], "plan__category": ["exact"]}
     search_fields = ["name", "mobile", "customer_code", "box_number", "stb_number", "can_caf_id"]

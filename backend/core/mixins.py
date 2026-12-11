@@ -76,3 +76,26 @@ class OrgScopedPKField(serializers.PrimaryKeyRelatedField):
         if request is None:
             return qs.none()
         return qs.filter(organization=require_org(request.user))
+
+
+class CappedListMixin:
+    """
+    A list answers at most `max_list_rows` rows, newest first. The app always filters these lists
+    (one customer, one day); the cap stops an unfiltered call (old app version, a script with a stolen
+    token) from tying up a server worker for seconds and sending megabytes. X-Result-Limit tells the caller.
+    """
+
+    max_list_rows = 2000
+
+    def list(self, request, *args, **kwargs):
+        from rest_framework.response import Response
+
+        qs = self.filter_queryset(self.get_queryset())
+        if not qs.ordered:
+            qs = qs.order_by("-pk")
+        rows = list(qs[: self.max_list_rows + 1])
+        capped = len(rows) > self.max_list_rows
+        response = Response(self.get_serializer(rows[: self.max_list_rows], many=True).data)
+        if capped:
+            response["X-Result-Limit"] = str(self.max_list_rows)
+        return response

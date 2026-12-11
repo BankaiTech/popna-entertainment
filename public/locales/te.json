@@ -3223,5 +3223,12 @@
   "Already checked or cancelled: {{n}}": "ఇప్పటికే తనిఖీ చేసినవి లేదా రద్దయినవి: {{n}}",
   "Receipts: {{n}} · {{amount}}": "రసీదులు: {{n}} · {{amount}}",
   "Receipts from staff: {{n}}. Check your bank, then mark them.": "సిబ్బంది నుండి రసీదులు: {{n}}. మీ బ్యాంక్ చూసి, తర్వాత గుర్తించండి.",
-  "users.validation.passwordShort": "పాస్‌వర్డ్ కనీసం 8 అక్షరాలు ఉండాలి."
+  "users.validation.passwordShort": "పాస్‌వర్డ్ కనీసం 8 అక్షరాలు ఉండాలి.",
+  "Start duty to collect": "వసూలు చేయడానికి డ్యూటీ ప్రారంభించండి",
+  "Next: collect from {{name}}": "తర్వాత: {{name}} నుండి వసూలు",
+  "You are off duty. Your owner asks staff to start duty before collecting payments.": "మీరు డ్యూటీలో లేరు. చెల్లింపులు వసూలు చేసే ముందు డ్యూటీ ప్రారంభించాలని మీ యజమాని కోరుతున్నారు.",
+  "Search customers": "కస్టమర్లను వెతకండి",
+  "Not assigned (all agents)": "కేటాయించలేదు (అందరు ఏజెంట్లు)",
+  "Taking longer than usual. Your internet or the server may be slow.": "సాధారణం కంటే ఎక్కువ సమయం పడుతోంది. మీ ఇంటర్నెట్ లేదా సర్వర్ నెమ్మదిగా ఉండవచ్చు.",
+  "Customer updated": "కస్టమర్ వివరాలు అప్‌డేట్ అయ్యాయి"
 }
