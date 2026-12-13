@@ -42,12 +42,14 @@ else
   FILE="$SRC"
 fi
 [[ -s "$FILE" ]] || { echo "Backup file is missing or empty: $FILE"; exit 1; }
+# --schema=public: only the app's tables. Older dumps also hold Supabase's own schemas and extensions
+#   (vault, auth, storage...), which exist only on Supabase and are not our data.
 # --clean --if-exists: the dump creates schema "public", which every new database already has.
 echo "Restoring $(basename "$SRC") ($(du -h "$FILE" | cut -f1)) into a throwaway database..."
 
 if [[ "$PG_CLIENT" == "host" ]]; then
   createdb "$TESTDB"
-  pg_restore --clean --if-exists --no-owner --no-privileges --exit-on-error -d "$TESTDB" "$FILE"
+  pg_restore --schema=public --clean --if-exists --no-owner --no-privileges --exit-on-error -d "$TESTDB" "$FILE"
   sql() { psql -X -q -A -t -d "$TESTDB" -c "$1"; }
 else
   # No published port, data in memory (tmpfs): nothing is left behind and nothing is reachable from outside.
@@ -60,7 +62,7 @@ else
     sleep 1
   done
   [[ -n "$ready" ]] || { echo "Throwaway Postgres did not start:"; docker logs --tail 20 "$NAME"; exit 1; }
-  docker exec -i "$NAME" pg_restore -h 127.0.0.1 -U postgres --clean --if-exists --no-owner --no-privileges --exit-on-error -d "$TESTDB" < "$FILE"
+  docker exec -i "$NAME" pg_restore -h 127.0.0.1 -U postgres --schema=public --clean --if-exists --no-owner --no-privileges --exit-on-error -d "$TESTDB" < "$FILE"
   sql() { docker exec "$NAME" psql -X -q -A -t -h 127.0.0.1 -U postgres -d "$TESTDB" -c "$1"; }
 fi
 
