@@ -1529,7 +1529,7 @@
   "purchaseOrders.product": "ಐಟಂ",
   "purchaseOrders.qty": "ಪ್ರಮಾಣ",
   "purchaseOrders.receivedQty": "ಸ್ವೀಕರಿಸಲಾಗಿದೆ",
-  "purchaseOrders.searchPlaceholder": "ಮಾರಾಟಗಾರ ಅಥವಾ ಪಿಒ ಸಂಖ್ಯೆ ಮೂಲಕ ಹುಡುಕಿ...",
+  "purchaseOrders.searchPlaceholder": "{{vendorLabel}} ಅಥವಾ PO ಸಂಖ್ಯೆ ಮೂಲಕ ಹುಡುಕಿ...",
   "purchaseOrders.selectVendor": "ಮಾರಾಟಗಾರನನ್ನು ಆಯ್ಕೆಮಾಡಿ",
   "purchaseOrders.status": "ಸ್ಥಿತಿ",
   "purchaseOrders.statusCancelled": "ರದ್ದುಗೊಂಡಿದೆ",

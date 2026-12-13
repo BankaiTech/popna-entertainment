@@ -1529,7 +1529,7 @@
   "purchaseOrders.product": "ഇനം",
   "purchaseOrders.qty": "അളവ്",
   "purchaseOrders.receivedQty": "ലഭിച്ചു",
-  "purchaseOrders.searchPlaceholder": "വിൽപ്പനക്കാരൻ അല്ലെങ്കിൽ പിഒ നമ്പർ വഴി തിരയുക...",
+  "purchaseOrders.searchPlaceholder": "{{vendorLabel}} അല്ലെങ്കിൽ PO നമ്പർ വഴി തിരയുക...",
   "purchaseOrders.selectVendor": "വിൽപ്പനക്കാരനെ തെരഞ്ഞെടുക്കുക",
   "purchaseOrders.status": "നില",
   "purchaseOrders.statusCancelled": "റദ്ദാക്കി",

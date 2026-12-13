@@ -1529,7 +1529,7 @@
   "purchaseOrders.product": "ఐటమ్",
   "purchaseOrders.qty": "పరిమాణం",
   "purchaseOrders.receivedQty": "అందుకుంది",
-  "purchaseOrders.searchPlaceholder": "విక్రేత లేదా పిఓ సంఖ్య ద్వారా శోధించండి...",
+  "purchaseOrders.searchPlaceholder": "{{vendorLabel}} లేదా PO సంఖ్య ద్వారా శోధించండి...",
   "purchaseOrders.selectVendor": "విక్రేతను ఎంచుకోండి",
   "purchaseOrders.status": "స్థితి",
   "purchaseOrders.statusCancelled": "రద్దు చేయబడింది",

@@ -143,13 +143,8 @@ Open `https://api.lcodesk.in/api/health` — you should see `{"status":"ok"}`.
 
 **4.7 Backups (do not skip)**
 
-```bash
-crontab -e
-# add:
-30 2 * * * /home/ubuntu/lco-desk/backend/scripts/backup_db.sh >> /home/ubuntu/backup.log 2>&1
-```
-
-Copy the `backups/` folder to cloud storage regularly. A backup on the same server is lost if the server is.
+Nightly `pg_dump` to S3 with a missed-night alert and a monthly restore test.
+All steps: [`docs/BACKUP.md`](docs/BACKUP.md).
 
 **4.8 Updating later**
 

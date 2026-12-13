@@ -1529,7 +1529,7 @@
   "purchaseOrders.product": "உருப்படி",
   "purchaseOrders.qty": "அளவு",
   "purchaseOrders.receivedQty": "பெறப்பட்டது",
-  "purchaseOrders.searchPlaceholder": "விற்பனையாளர் அல்லது பிஓ எண் மூலம் தேடவும்...",
+  "purchaseOrders.searchPlaceholder": "{{vendorLabel}} அல்லது PO எண் மூலம் தேடவும்...",
   "purchaseOrders.selectVendor": "விற்பனையாளரைத் தேர்ந்தெடு",
   "purchaseOrders.status": "நிலை",
   "purchaseOrders.statusCancelled": "ரத்து செய்யப்பட்டது",

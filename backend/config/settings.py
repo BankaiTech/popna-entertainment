@@ -219,6 +219,9 @@ if not DEBUG:
     CSRF_COOKIE_SECURE = True
     SECURE_CONTENT_TYPE_NOSNIFF = True
     SECURE_HSTS_SECONDS = int(env("SECURE_HSTS_SECONDS", "0"))
+    # Caddy in front does the HTTP -> HTTPS redirect and sends HSTS (see Caddyfile), so Django's own
+    # copies stay off and their "not set" warnings are silenced. CI runs `check --deploy` to catch the rest.
+    SILENCED_SYSTEM_CHECKS = ["security.W004", "security.W008"]
 
 LOGGING = {
     "version": 1,

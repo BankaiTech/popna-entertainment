@@ -107,14 +107,11 @@ This user is the **platform admin** (you).
 - [ ] `docker compose up -d` then `docker compose exec web python manage.py send_test_sms 98XXXXXXXX`
 
 ## 11. Backups (do not skip)
-```bash
-crontab -e
-# add this line:
-30 2 * * * /home/ubuntu/lco-desk/backend/scripts/backup_db.sh >> /home/ubuntu/backup.log 2>&1
-```
-- [ ] Run it once by hand: `~/lco-desk/backend/scripts/backup_db.sh`
-- [ ] Copy `backend/backups/` off the server regularly (a backup on the same server is lost with the server)
-- [ ] Practise a restore once on a test machine
+Full steps: `backend/docs/BACKUP.md` (S3 bucket, instance role, healthchecks.io alert, cron, restore test).
+- [ ] `bash ~/lco-desk/backend/scripts/backup_db.sh` ends with `backup ok: s3://...`
+- [ ] `bash ~/lco-desk/backend/scripts/restore_test.sh` ends with `Restore OK` and the right counts
+- [ ] Cron line at 21:30 UTC (03:00 IST); no old `backup_db.sh` line left in `crontab -l`
+- [ ] Restore test once a month
 
 ## 12. Updating later
 ```bash

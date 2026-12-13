@@ -1,0 +1,109 @@
+# Runs on every push and pull request. Red = do not deploy that commit.
+# Needs no secrets: tests use a throwaway Postgres inside the runner, the build uses public settings only.
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+# Read-only token: this workflow can't push, comment or change settings.
+permissions:
+  contents: read
+
+# A newer push to the same branch cancels the older run (saves free minutes).
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  repo-safety:
+    name: No secrets or DB files in git
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Block .env, database and key files
+        run: |
+          bad=$(git ls-files | grep -vE '(^|/)\.env\.example$' \
+                | grep -E '(^|/)\.env($|\.)|\.sqlite3|\.bak$|\.pem$|\.key$|\.p12$|\.pfx$' || true)
+          if [ -n "$bad" ]; then
+            echo "::error::These files must never be in git (remove with: git rm --cached <file>):"
+            echo "$bad"
+            exit 1
+          fi
+      - name: Block keys pasted into code
+        run: |
+          hits=$(git grep -nIE 'AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY|sk_live_[0-9a-zA-Z]{10,}' \
+                 -- . ':!package-lock.json' || true)
+          if [ -n "$hits" ]; then
+            echo "::error::Something that looks like a real key is in the code. Move it to the server .env and rotate it."
+            echo "$hits" | cut -c1-120
+            exit 1
+          fi
+
+  backend:
+    name: Backend tests (Postgres)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: lcodesk
+          POSTGRES_USER: lcodesk
+          POSTGRES_PASSWORD: ci-only-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U lcodesk" --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DJANGO_DEBUG: "true"
+      POSTGRES_DB: lcodesk
+      POSTGRES_USER: lcodesk
+      POSTGRES_PASSWORD: ci-only-password
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: "5432"
+      POSTGRES_SSLMODE: disable
+      SMS_BACKEND: console
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"   # same as backend/Dockerfile
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Every model change has a migration
+        run: python manage.py makemigrations --check --dry-run
+      - name: Production settings check
+        env:
+          DJANGO_DEBUG: "false"
+          DJANGO_SECRET_KEY: ci-only-not-a-real-key-0123456789abcdefghijklmnopqrstuvwxyz
+          DJANGO_ALLOWED_HOSTS: api.lcodesk.in
+        run: python manage.py check --deploy --fail-level WARNING
+      - name: Tests
+        run: python manage.py test --noinput
+
+  frontend:
+    name: Frontend build + translations
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Same public values as the production build. No secrets here.
+      VITE_USE_MOCK_API: "false"
+      VITE_API_BASE_URL: https://api.lcodesk.in/api
+      VITE_APP_NAME: LCO Desk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Translation files complete
+        run: node scripts/check-locales.mjs
+      - name: Type check + build (same as deploy-frontend.ps1)
+        run: npm run build

@@ -1529,7 +1529,7 @@
   "purchaseOrders.product": "आइटम",
   "purchaseOrders.qty": "मात्रा",
   "purchaseOrders.receivedQty": "प्राप्त",
-  "purchaseOrders.searchPlaceholder": "विक्रेता या पीओ नंबर से खोजें...",
+  "purchaseOrders.searchPlaceholder": "{{vendorLabel}} या PO नंबर से खोजें...",
   "purchaseOrders.selectVendor": "विक्रेता चुनें",
   "purchaseOrders.status": "स्थिति",
   "purchaseOrders.statusCancelled": "रद्द",
