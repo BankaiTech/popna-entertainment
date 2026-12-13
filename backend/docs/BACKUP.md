@@ -5,7 +5,7 @@ This is **our own copy**: one file per night in our S3 bucket, kept 35 days, wit
 
 | Piece | Where |
 |---|---|
-| Backup script | `backend/scripts/backup_db.sh` (cron on the EC2 server, 03:00 IST) |
+| Backup script | `backend/scripts/backup_db.sh` (cron on the EC2 server, 02:30 IST) |
 | Restore test | `backend/scripts/restore_test.sh` (throwaway database, never the live one) |
 | Files | `s3://<bucket>/db/YYYY/MM/lcodesk-YYYYMMDD-HHMM.dump` + last 3 days in `~/lco-backups/` |
 | Login to S3 | the EC2 instance role. **No access keys** in `.env`, git or chat |
@@ -95,11 +95,12 @@ bash backend/scripts/backup_db.sh
 # 6. Restore test: must end with "Restore OK" and counts that match the app
 bash backend/scripts/restore_test.sh
 
-# 7. Nightly at 03:00 IST (21:30 UTC). First look for an OLD backup line and delete it:
+# 7. Nightly at 02:30 IST. Cron uses the server clock: `timedatectl` shows Asia/Kolkata here.
+#    (On a UTC clock the same time is 0 21 * * *.) First look for an OLD backup line and delete it:
 crontab -l
 crontab -e
 #   delete any line with backup_db.sh, then add:
-#   30 21 * * * bash $HOME/lco-desk/backend/scripts/backup_db.sh >> $HOME/lco-backups/backup.log 2>&1
+#   30 2 * * * bash $HOME/lco-desk/backend/scripts/backup_db.sh >> $HOME/lco-backups/backup.log 2>&1
 ```
 
 Supabase newer than Postgres 17? The dump stops with "server version mismatch".

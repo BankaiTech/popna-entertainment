@@ -3,8 +3,8 @@
 # so a broken app deploy never stops backups.
 #
 #   bash ~/lco-desk/backend/scripts/backup_db.sh            # run by hand
-#   crontab:  30 21 * * * bash $HOME/lco-desk/backend/scripts/backup_db.sh >> $HOME/lco-backups/backup.log 2>&1
-#             (21:30 UTC = 03:00 IST)
+#   crontab:  30 2 * * * bash $HOME/lco-desk/backend/scripts/backup_db.sh >> $HOME/lco-backups/backup.log 2>&1
+#             (02:30 on a server whose clock is IST: check with `timedatectl`; on a UTC clock use 0 21 * * *)
 #
 # What it does:
 #   1. pg_dump of the app tables (schema "public") from the database in backend/.env
@@ -32,7 +32,9 @@ KEEP_LOCAL_DAYS="${KEEP_LOCAL_DAYS:-3}"
 PG_IMAGE="${PG_IMAGE:-postgres:17-alpine}"
 PG_CLIENT="${PG_CLIENT:-docker}"   # "host" = use pg_dump installed on this machine (for local testing)
 
-log() { echo "$(date -u '+%Y-%m-%d %H:%M:%S')Z $*"; }
+# File names, S3 folders and log lines are in IST whatever the server clock is set to.
+now() { TZ=Asia/Kolkata date "$@"; }
+log() { echo "$(now '+%Y-%m-%d %H:%M:%S') IST $*"; }
 
 # Read one KEY=value from .env without running the file as a script (values can hold $, quotes, spaces).
 env_get() {
@@ -110,7 +112,7 @@ in_pg() {  # path of a backup file as seen by pg()
   if [[ "$PG_CLIENT" == "host" ]]; then printf '%s' "$BACKUP_DIR/$1"; else printf '/backups/%s' "$1"; fi
 }
 
-STAMP=$(date -u +%Y%m%d-%H%M)
+STAMP=$(now +%Y%m%d-%H%M)
 NAME="lcodesk-$STAMP.dump"
 FILE="$BACKUP_DIR/$NAME"
 PARTIAL="$FILE.partial"
@@ -131,7 +133,7 @@ mv "$PARTIAL" "$FILE"
 SIZE=$(du -h "$FILE" | cut -f1)
 SHA=$(sha256sum "$FILE" | cut -d' ' -f1)
 
-KEY="db/$(date -u +%Y)/$(date -u +%m)/$NAME"
+KEY="db/${STAMP:0:4}/${STAMP:4:2}/$NAME"
 aws s3 cp "$FILE" "s3://$BUCKET/$KEY" --region "$REGION" --only-show-errors \
   --sse AES256 --metadata "sha256=$SHA"
 

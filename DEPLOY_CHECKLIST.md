@@ -110,7 +110,7 @@ This user is the **platform admin** (you).
 Full steps: `backend/docs/BACKUP.md` (S3 bucket, instance role, healthchecks.io alert, cron, restore test).
 - [ ] `bash ~/lco-desk/backend/scripts/backup_db.sh` ends with `backup ok: s3://...`
 - [ ] `bash ~/lco-desk/backend/scripts/restore_test.sh` ends with `Restore OK` and the right counts
-- [ ] Cron line at 21:30 UTC (03:00 IST); no old `backup_db.sh` line left in `crontab -l`
+- [ ] Cron line at 02:30 IST (`30 2 * * *` when `timedatectl` shows Asia/Kolkata); no old `backup_db.sh` line left in `crontab -l`
 - [ ] Restore test once a month
 
 ## 12. Updating later

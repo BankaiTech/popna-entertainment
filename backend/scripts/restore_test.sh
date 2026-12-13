@@ -70,7 +70,7 @@ printf '  %-22s %s\n' "Operators"           "$(sql 'select count(*) from orgs_or
 printf '  %-22s %s\n' "Customers"           "$(sql 'select count(*) from customers_customer')"
 printf '  %-22s %s\n' "Bills"               "$(sql 'select count(*) from billing_bill')"
 printf '  %-22s %s\n' "Payments"            "$(sql 'select count(*) from billing_payment')"
-printf '  %-22s %s\n' "Latest payment (UTC)" "$(sql "select coalesce(to_char(max(created_at) at time zone 'UTC', 'YYYY-MM-DD HH24:MI'), '-') from billing_payment")"
+printf '  %-22s %s\n' "Latest payment (IST)" "$(sql "select coalesce(to_char(max(created_at) at time zone 'Asia/Kolkata', 'YYYY-MM-DD HH24:MI'), '-') from billing_payment")"
 printf '  %-22s %s\n' "Tables"              "$(sql "select count(*) from information_schema.tables where table_schema='public'")"
 echo
 echo "The throwaway database is removed now. The live database was not touched."
