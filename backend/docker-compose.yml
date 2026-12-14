@@ -26,7 +26,9 @@ services:
     build: .
     restart: unless-stopped
     env_file: .env
-    command: python manage.py run_scheduler
+    # Waits until web has applied every migration (depends_on only waits for the container to start),
+    # so new code never queries a table that doesn't exist yet. Gives up after ~5 minutes and starts anyway.
+    command: sh -c "for i in $$(seq 60); do python manage.py migrate --check >/dev/null 2>&1 && break; echo 'waiting for migrations...'; sleep 5; done; exec python manage.py run_scheduler"
     depends_on:
       db:
         condition: service_healthy
