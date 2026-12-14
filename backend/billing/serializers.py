@@ -31,8 +31,9 @@ class PaymentSerializer(serializers.ModelSerializer):
     bill_id = OrgScopedPKField(source="bill", queryset=Bill.objects.all(), required=False, allow_null=True)
     accuracy = serializers.FloatField(source="location_accuracy_m", required=False, allow_null=True)
     customer_name = serializers.CharField(source="customer.name", read_only=True)
-    collected_by_name = serializers.CharField(source="collected_by.display_name", read_only=True)
-    collected_by_username = serializers.CharField(source="collected_by.username", read_only=True)
+    # Empty for an online payment (the customer paid himself).
+    collected_by_name = serializers.CharField(source="collected_by.display_name", read_only=True, default="")
+    collected_by_username = serializers.CharField(source="collected_by.username", read_only=True, default="")
     period = serializers.SerializerMethodField()
     customer_stb = serializers.CharField(source="customer.stb_number", read_only=True)
     operator_name = serializers.CharField(source="organization.name", read_only=True)

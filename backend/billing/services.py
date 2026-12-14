@@ -262,11 +262,16 @@ def record_payment(*, user, customer, amount, method, bill=None, latitude=None, 
             raise ValidationError({"offline_collected_at": "This offline payment is older than 3 days. Ask the office to enter it."})
     amount = Decimal(amount)
     discount = Decimal(discount or 0)
-    if discount and user.role not in ("owner", "manager"):
+    # user=None: the customer paid online himself (billing/online.py); no staff rules apply.
+    if user is None and method != Payment.Method.ONLINE:
+        raise ValidationError({"detail": "Only an online payment can be saved without a staff member."})
+    if user is not None and method == Payment.Method.ONLINE:
+        raise ValidationError({"method": "Online payments are saved automatically when the customer pays."})
+    if discount and (user is None or user.role not in ("owner", "manager")):
         raise ValidationError({"discount": "Only the owner or manager can give a discount."})
     if amount < 0 or discount < 0:
         raise ValidationError({"amount": "Enter an amount to collect."})
-    is_field_staff = user.role in ("agent", "technician")
+    is_field_staff = user is not None and user.role in ("agent", "technician")
 
     if is_field_staff and org.require_gps_for_collection and (latitude is None or longitude is None):
         raise ValidationError({"location": "Location is required to record a collection. Turn on GPS."})
@@ -303,7 +308,7 @@ def record_payment(*, user, customer, amount, method, bill=None, latitude=None, 
         raise ValidationError({"amount": f"Amount is more than the balance (Rs.{bill.balance})."})
     # Double tap / retry on a slow network: the same person saving the same amount on the same bill
     # moments apart is the same payment. The bill row is locked above, so the second request sees the first.
-    if amount > 0 and Payment.objects.filter(
+    if amount > 0 and user is not None and Payment.objects.filter(
             bill=bill, collected_by=user, amount=amount, status=Payment.Status.VALID,
             collected_at__gte=timezone.now() - DUPLICATE_PAYMENT_WINDOW).exists():
         raise ValidationError({"amount": "This payment was just saved. Check Receipts before collecting again."})
@@ -358,6 +363,9 @@ def cancel_payment(*, user, payment, reason):
     payment = Payment.objects.select_for_update().get(pk=payment.pk)
     if payment.status == Payment.Status.CANCELLED:
         raise ValidationError({"detail": "Payment is already cancelled."})
+    if payment.method == Payment.Method.ONLINE:
+        # The money really reached the operator through Cashfree: hiding the receipt would hide that money.
+        raise ValidationError({"detail": "An online payment can't be cancelled. Refund it from Cashfree if it was a mistake."})
     bill = Bill.objects.select_for_update().get(pk=payment.bill_id)
     was_paid = bill.status == Bill.Status.PAID
     # Mark the payment cancelled first, so a ₹0 "mark paid" bill goes back to unpaid.

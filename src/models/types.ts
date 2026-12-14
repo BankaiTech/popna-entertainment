@@ -110,6 +110,10 @@ export interface Organization {
   smsFreeLimit?: number;
   /** App language for the operator's staff ('' = English) */
   appLanguage?: string;
+  /** Customers pay this operator online by QR sticker (set by the app owner after Cashfree onboarding) */
+  onlinePayEnabled?: boolean;
+  /** Cashfree partner dashboard: this operator's merchant ID */
+  cashfreeMerchantId?: string;
   /** Owner's mobile (also the business phone unless the operator changes it) */
   ownerMobile?: string;
   /** Industry type selected during signup */
@@ -186,6 +190,8 @@ export interface Customer {
   boxNumber?: string;
   /** STB No/User ID - Set-Top Box number or User ID */
   stbNumber?: string;
+  /** Number of the QR pay sticker on the box (customer scans it to pay online); null = none */
+  stickerNumber?: number | null;
   /** CAN/CAF ID - Customer Account Number or Customer Application Form ID */
   canCafId?: string;
   /** CIN - Customer Identification Number */

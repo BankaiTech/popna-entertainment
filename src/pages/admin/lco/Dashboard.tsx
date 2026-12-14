@@ -20,8 +20,9 @@ interface Stats {
   customers: { total: number; active: number; inactive: number; new_this_month: number };
   by_provider: { provider: string; category: string; active: number; inactive: number }[];
   this_month: { billed: string | number; collected: string | number; pending_bills: number; collection_percent: number };
-  today: { total: string | number; count: number; cash: string | number; upi: string | number };
-  today_by_agent: { collected_by__name: string; collected_by__username: string; total: string | number; count: number }[];
+  today: { total: string | number; count: number; cash: string | number; upi: string | number; online?: string | number };
+  // collected_by__username is null for customers' own online payments (QR sticker).
+  today_by_agent: { collected_by__name: string | null; collected_by__username: string | null; total: string | number; count: number }[];
 }
 
 const rs = (v: string | number | undefined) => `₹${Number(v ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
@@ -183,14 +184,17 @@ const LcoDashboard = () => {
             <div><p className="text-xs text-muted-foreground">{tr('Cash')}</p><p className="text-lg font-bold">{rs(stats.today.cash)}</p></div>
             <div><p className="text-xs text-muted-foreground">{tr('UPI')}</p><p className="text-lg font-bold">{rs(stats.today.upi)}</p></div>
           </div>
+          {Number(stats.today.online || 0) > 0 && (
+            <p className="mt-2 text-center text-xs text-muted-foreground">{tr('Online (customers paid)')}: <span className="font-semibold text-foreground">{rs(stats.today.online)}</span></p>
+          )}
           <h3 className="text-sm font-semibold mt-4 mb-2">{tr('By collector')}</h3>
           {stats.today_by_agent.length === 0 ? (
             <p className="text-sm text-muted-foreground">{tr('No collections yet today.')}</p>
           ) : (
             <ul className="divide-y divide-border text-sm">
               {stats.today_by_agent.map((a) => (
-                <li key={a.collected_by__username} className="py-2 flex justify-between">
-                  <span>{a.collected_by__name || a.collected_by__username} <span className="text-xs text-muted-foreground">· {a.count}</span></span>
+                <li key={a.collected_by__username ?? '_online'} className="py-2 flex justify-between">
+                  <span>{a.collected_by__name || a.collected_by__username || tr('Online (customers paid)')} <span className="text-xs text-muted-foreground">· {a.count}</span></span>
                   <span className="font-medium">{rs(a.total)}</span>
                 </li>
               ))}

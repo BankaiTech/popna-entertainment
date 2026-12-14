@@ -6,6 +6,7 @@ import { Dialog, DialogHeader, DialogBody, DialogFooter } from '@/components/ui/
 import Button from './ui/Button';
 import Input from './ui/Input';
 import ReceiptPanel from './receipt/ReceiptPanel';
+import StickerLink from './StickerLink';
 import { newClientRef, paymentsApi, type PaymentReceipt } from '@/api/collections';
 import { applyToCache, isNetworkError, queuePayment } from '@/lib/offline/payments';
 import { fromPayment, receiptLanguage, rememberHeader, rememberedHeader, type ReceiptData } from '@/lib/receipt/receipt';
@@ -51,6 +52,8 @@ const CollectPaymentDialog = ({ customer, onClose, onCollected, onNeedDuty }: Pr
   const orgName = useOrganizationStore((s) => s.currentOrganization?.name ?? '');
   // One id for this payment: a retry, or the offline queue syncing it, can never save it twice.
   const [clientRef] = useState(newClientRef);
+  const [stickerNo, setStickerNo] = useState<number | null>(customer.stickerNumber ?? null);
+  const onlinePay = Boolean(useOrganizationStore.getState().currentOrganization?.onlinePayEnabled);
 
   const amountNum = Number(amount || 0);
   const discountNum = Number(discount || 0);
@@ -173,6 +176,7 @@ const CollectPaymentDialog = ({ customer, onClose, onCollected, onNeedDuty }: Pr
                 </div>
               )}
             </div>
+            {onlinePay && <StickerLink customerId={customer.id} stickerNumber={stickerNo} onChange={setStickerNo} />}
 
             {nothingDue && (
               <p role="status" className="rounded-lg border border-green-200 bg-green-50 dark:bg-green-950/40 dark:border-green-900 p-3 text-sm text-green-800 dark:text-green-300">

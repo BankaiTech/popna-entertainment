@@ -9,6 +9,8 @@ import { Dialog, DialogBody, DialogFooter, DialogHeader } from '@/components/ui/
 import { fromPayment } from '@/lib/receipt/receipt';
 import { useLt } from '@/lib/lt';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useOrganizationStore } from '@/store/useOrganizationStore';
+import { onlineOrdersApi, type RefundedOrder } from '@/api/onlinePay';
 import { showError, showSuccess, showWarning } from '@/utils/toast';
 
 type Range = 'today' | 'yesterday' | '7d' | 'month' | 'custom';
@@ -29,6 +31,13 @@ function rangeDates(r: Range, from: string, to: string): [string, string] {
 export default function ReceiptsTab() {
   const tr = useLt();
   const isOffice = useAuthStore((s) => s.role === 'admin');
+  const onlinePay = useOrganizationStore((s) => Boolean(s.currentOrganization?.onlinePayEnabled));
+  // Customers who paid online after the bill was already paid (e.g. cash the same day): refunded automatically.
+  const [refunds, setRefunds] = useState<RefundedOrder[]>([]);
+  useEffect(() => {
+    if (!isOffice || !onlinePay) return;
+    onlineOrdersApi.refunded().then(setRefunds).catch(() => setRefunds([]));
+  }, [isOffice, onlinePay]);
   const [range, setRange] = useState<Range>('today');
   const [from, setFrom] = useState(ist(new Date()));
   const [to, setTo] = useState(ist(new Date()));
@@ -106,6 +115,21 @@ export default function ReceiptsTab() {
           <label className="inline-flex items-center gap-1.5">{tr('To')}<input type="date" className={sel} value={to} min={from} onChange={(e) => setTo(e.target.value)} /></label>
         </div>
       )}
+      {refunds.length > 0 && (
+        <details className="rounded-lg border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/40 p-3 text-sm text-amber-900 dark:text-amber-200">
+          <summary className="cursor-pointer font-medium">
+            {tr('{{n}} online payments refunded (bill was already paid)', { n: refunds.length })}
+          </summary>
+          <ul className="mt-2 space-y-1">
+            {refunds.map((r) => (
+              <li key={r.orderId} className="flex justify-between gap-2">
+                <span className="min-w-0 truncate">{r.customerName}{r.paidAt ? ` · ${new Date(r.paidAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}` : ''}</span>
+                <span className="shrink-0">{money(r.amount)} · {r.status === 'refunded' ? tr('Refunded') : tr('Refund starting')}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       <div className="flex flex-wrap gap-2">
         <div className="relative flex-1 min-w-[200px]">
           <Search className="w-4 h-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
@@ -115,6 +139,7 @@ export default function ReceiptsTab() {
         <select className={sel} value={method} onChange={(e) => setMethod(e.target.value)} aria-label={tr('Mode')}>
           <option value="">{tr('All modes')}</option><option value="cash">{tr('Cash')}</option><option value="upi">UPI</option>
           <option value="card">{tr('Card')}</option><option value="other">{tr('Other')}</option>
+          {onlinePay && <option value="online">{tr('Online')}</option>}
         </select>
         {isOffice && people.length > 1 && (
           <select className={sel} value={who} onChange={(e) => setWho(e.target.value)} aria-label={tr('Collected by')}>
@@ -149,7 +174,8 @@ export default function ReceiptsTab() {
                     <span className="block font-medium truncate">{p.customerName}</span>
                     <span className="block text-xs text-muted-foreground">
                       {p.receiptNo} · {at.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })} {at.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
-                      {' · '}{p.method === 'cash' ? tr('Cash') : p.method.toUpperCase()} · {p.collectedByName}
+                      {' · '}{p.method === 'cash' ? tr('Cash') : p.method === 'online' ? tr('Online') : p.method.toUpperCase()}
+                      {' · '}{p.collectedByName || tr('Customer paid')}
                     </span>
                     {cancelled && <span className="block text-xs text-red-600">{tr('Cancelled')}: {p.cancelReason}</span>}
                     <OfficeCheckBadge value={p.officeCheck} cancelled={cancelled} />
@@ -177,7 +203,7 @@ export default function ReceiptsTab() {
               )}
             </div>
           </DialogBody>
-          {isOffice && open.status !== 'cancelled' && (
+          {isOffice && open.status !== 'cancelled' && open.method !== 'online' && (
             <DialogFooter>
               {!cancelling ? (
                 <button type="button" onClick={() => setCancelling(true)} className="text-sm font-medium text-red-600 hover:underline">{tr('Cancel payment')}</button>

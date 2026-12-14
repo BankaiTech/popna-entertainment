@@ -5,6 +5,7 @@ from rest_framework.routers import DefaultRouter
 
 from billing.cash import CashHandoverViewSet, cash_summary
 from billing.verify import verify_receipt
+from billing import pay_views
 
 from accounts.views import LoginView, RefreshView, UserViewSet, logout_view, me_view
 from complaints.views import ComplaintViewSet
@@ -71,6 +72,14 @@ api = [
     path("customer/complaints/<int:pk>/cancel", portal.cancel_complaint),
     path("cash/summary", cash_summary),
     path("receipts/verify/<str:code>", verify_receipt),  # public: QR on printed receipts
+    # Customers pay their operator by the QR sticker on the box (billing/pay_views.py). Public, rate limited.
+    path("pay/webhook", pay_views.pay_webhook),
+    path("pay/<str:code>", pay_views.pay_page),
+    path("pay/<str:code>/order", pay_views.pay_order),
+    path("pay/<str:code>/orders/<str:order_id>", pay_views.pay_order_status),
+    path("stickers", pay_views.sticker_list),
+    path("stickers/batch", pay_views.sticker_batch),
+    path("online-orders", pay_views.online_orders),
     path("tracking/status", tracking.duty_status),
     path("tracking/check-in", tracking.check_in),
     path("tracking/check-out", tracking.check_out),

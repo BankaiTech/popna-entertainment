@@ -66,6 +66,7 @@ function mapContactToCustomer(raw: Record<string, unknown>): Customer {
     area: c.area != null ? String(c.area) : undefined,
     collectorIds: Array.isArray(c.collectorIds) ? (c.collectorIds as unknown[]).map(Number) : [],
     collectorNames: Array.isArray(c.collectorNames) ? (c.collectorNames as unknown[]).map(String) : [],
+    stickerNumber: c.stickerNumber != null ? Number(c.stickerNumber) : null,
   };
 }
 

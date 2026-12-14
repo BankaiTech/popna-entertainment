@@ -9,9 +9,11 @@ import { X, Camera, ScanBarcode, Keyboard } from 'lucide-react';
 interface BarcodeScannerProps {
     onScan: (barcode: string) => void;
     onClose: () => void;
+    /** Texts for other uses than products (e.g. QR stickers). Defaults: the POS barcode texts. */
+    labels?: { title?: string; point?: string; manualHint?: string; placeholder?: string; submit?: string };
 }
 
-export default function BarcodeScanner({ onScan, onClose }: BarcodeScannerProps) {
+export default function BarcodeScanner({ onScan, onClose, labels }: BarcodeScannerProps) {
     const { t } = useTranslation();
     const videoRef = useRef<HTMLVideoElement>(null);
     const streamRef = useRef<MediaStream | null>(null);
@@ -99,7 +101,7 @@ export default function BarcodeScanner({ onScan, onClose }: BarcodeScannerProps)
             <div className="shrink-0 flex items-center justify-between px-4 py-3 bg-black/50">
                 <h3 className="text-white font-semibold flex items-center gap-2">
                     <ScanBarcode className="w-5 h-5" />
-                    {t('pos.scanBarcode', 'Scan Barcode')}
+                    {labels?.title ?? t('pos.scanBarcode', 'Scan Barcode')}
                 </h3>
                 <button
                     type="button"
@@ -149,7 +151,7 @@ export default function BarcodeScanner({ onScan, onClose }: BarcodeScannerProps)
                         )}
                         {!cameraError && (
                             <div className="absolute bottom-3 left-0 right-0 text-center">
-                                <p className="text-white/70 text-xs">{t('pos.pointAtBarcode', 'Point camera at barcode')}</p>
+                                <p className="text-white/70 text-xs">{labels?.point ?? t('pos.pointAtBarcode', 'Point camera at barcode')}</p>
                             </div>
                         )}
                     </div>
@@ -157,12 +159,12 @@ export default function BarcodeScanner({ onScan, onClose }: BarcodeScannerProps)
                     <div className="w-full max-w-md space-y-4">
                         <div className="text-center mb-6">
                             <ScanBarcode className="w-12 h-12 text-white/40 mx-auto mb-3" />
-                            <p className="text-white/70 text-sm">{t('pos.enterBarcodeManually', 'Enter barcode number manually')}</p>
+                            <p className="text-white/70 text-sm">{labels?.manualHint ?? t('pos.enterBarcodeManually', 'Enter barcode number manually')}</p>
                         </div>
                         <Input
                             value={manualBarcode}
                             onChange={(e) => setManualBarcode(e.target.value)}
-                            placeholder={t('pos.barcodePlaceholder', 'Enter barcode number...')}
+                            placeholder={labels?.placeholder ?? t('pos.barcodePlaceholder', 'Enter barcode number...')}
                             className="text-center text-lg bg-white/10 border-white/20 text-white placeholder:text-white/40"
                             onKeyDown={(e) => e.key === 'Enter' && handleManualSubmit()}
                         />
@@ -171,7 +173,7 @@ export default function BarcodeScanner({ onScan, onClose }: BarcodeScannerProps)
                             className="w-full min-h-[48px]"
                             disabled={manualBarcode.trim().length < 4}
                         >
-                            {t('pos.addProduct', 'Add Product')}
+                            {labels?.submit ?? t('pos.addProduct', 'Add Product')}
                         </Button>
                     </div>
                 )}

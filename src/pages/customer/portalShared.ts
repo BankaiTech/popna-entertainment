@@ -31,7 +31,7 @@ export const billStatusClass = (status: string) =>
     : status === 'partial' ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300'
       : 'bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300';
 
-export const methodLabel = (m: string) => (m === 'upi' ? 'UPI' : m === 'cash' ? tr('Cash') : m.toUpperCase());
+export const methodLabel = (m: string) => (m === 'upi' ? 'UPI' : m === 'cash' ? tr('Cash') : m === 'online' ? tr('Online') : m.toUpperCase());
 
 /** Problems a customer can report. Labels are translated at render time. */
 export const CATEGORIES: { key: ComplaintCategory; label: () => string; cable: boolean; internet: boolean }[] = [

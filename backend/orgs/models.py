@@ -128,6 +128,13 @@ class Organization(TimeStampedModel):
     require_gps_for_collection = models.BooleanField(default=True)
     require_checkin_for_collection = models.BooleanField(default=True)
 
+    # Customers pay this operator online (QR sticker on the box) through LCO Desk's Cashfree partner account.
+    # Cashfree settles the money to the operator's own bank. Set by the platform admin after the operator's
+    # Cashfree KYC is done (billing/online.py).
+    online_pay_enabled = models.BooleanField(default=False)
+    cashfree_merchant_id = models.CharField(max_length=64, blank=True,
+                                            help_text="Cashfree partner dashboard > Merchants: this operator's merchant ID")
+
     class Meta:
         ordering = ["name"]
 

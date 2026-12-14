@@ -176,7 +176,7 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {"login": "10/min", "ping": "60/min", "signup": env("SIGNUP_RATE", "5/hour"),
                                "customer_login": "10/min", "customer_login_mobile": "20/hour",
                                "receipt_verify": "30/min", "public_pricing": "60/min",
-                               "client_issues": "20/min"},
+                               "client_issues": "20/min", "pay_page": "60/min", "pay_order": "20/min"},
     # Caddy sits in front of Django and adds the real client IP as the last X-Forwarded-For entry.
     # 0: REMOTE_ADDR already holds the real visitor IP (core.clientip.RealClientIPMiddleware).
     "NUM_PROXIES": int(env("DRF_NUM_PROXIES", "0")),
@@ -262,6 +262,17 @@ CASHFREE_NOTIFY_URL = env("CASHFREE_NOTIFY_URL", "https://api.lcodesk.in/api/pay
 # Sandbox = fake money. Only these organization ids see "Pay online" in sandbox (test operators), so real
 # operators can never get SMS for a test payment. Ignored in production.
 CASHFREE_SANDBOX_ORG_IDS = {int(x) for x in env_list("CASHFREE_SANDBOX_ORG_IDS", "") if x.strip().isdigit()}
+
+# ── Customers pay operators online (QR sticker) — Cashfree partner (Embedded Payments) ─────────────────
+# One partner API key for all operators; each operator has its own merchant ID (Organization.cashfree_merchant_id)
+# and Cashfree settles to that operator's bank. Server .env only. Empty = online payment off for everyone.
+CASHFREE_PARTNER_API_KEY = env("CASHFREE_PARTNER_API_KEY", "")
+CASHFREE_PARTNER_ENV = env("CASHFREE_PARTNER_ENV", "sandbox")  # sandbox | production
+# Override only for local tests against a fake Cashfree.
+CASHFREE_PARTNER_BASE_URL = env("CASHFREE_PARTNER_BASE_URL", "")
+# Where the customer's phone comes back after paying, and where Cashfree tells us about it.
+PAY_PAGE_BASE_URL = env("PAY_PAGE_BASE_URL", "https://lcodesk.in/p")
+PAY_NOTIFY_URL = env("PAY_NOTIFY_URL", "https://api.lcodesk.in/api/pay/webhook")
 
 # PayU (second online gateway). Empty key or salt = PayU button hidden. Salt stays on the server only.
 PAYU_KEY = env("PAYU_KEY", "")

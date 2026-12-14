@@ -144,6 +144,8 @@ class CustomerSerializer(serializers.ModelSerializer):
         queryset=User.objects.filter(role__in=Roles.FIELD, is_active=True),
     )
     collector_names = serializers.SerializerMethodField()
+    # QR sticker on the box (online payment). The list query annotates it; a single save looks it up.
+    sticker_number = serializers.SerializerMethodField()
 
     class Meta:
         model = Customer
@@ -154,7 +156,7 @@ class CustomerSerializer(serializers.ModelSerializer):
             "address_line1", "address_line2", "city", "state", "pincode", "notes", "created_at",
             "payment_status", "balance_amount", "collected_amount", "payment_method", "payment_updated_at",
             "collected_by_username", "service_status", "valid_until", "due_date",
-            "collector_ids", "collector_names",
+            "collector_ids", "collector_names", "sticker_number",
         ]
         read_only_fields = ["valid_until"]
         extra_kwargs = {
@@ -289,4 +291,11 @@ class CustomerSerializer(serializers.ModelSerializer):
 
     def get_collected_by_username(self, obj):
         p = self._last_payment(obj)
-        return p.collected_by.username if p else None
+        return p.collected_by.username if p and p.collected_by_id else None
+
+    def get_sticker_number(self, obj):
+        if hasattr(obj, "sticker_number"):
+            return obj.sticker_number
+        from billing.models import PaySticker
+
+        return PaySticker.objects.filter(customer=obj, is_void=False).values_list("number", flat=True).first()

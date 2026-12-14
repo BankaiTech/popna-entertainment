@@ -35,7 +35,7 @@ const emptyForm = () => {
         name: '', code: '', ownerName: '', ownerUsername: '', ownerPassword: '', ownerMobile: '',
         subscriptionStart: today, subscriptionEnd: addDays(today, 364), maxProviders: '', maxPlans: '',
         monthlyFee: '', planCustomers: '', smsFreePerMonth: '70', smsRate: '0.35', smsCredits: '0',
-        appLanguage: 'ta',
+        appLanguage: 'ta', onlinePayEnabled: false, cashfreeMerchantId: '',
     };
 };
 type FormState = ReturnType<typeof emptyForm>;
@@ -193,6 +193,8 @@ const Organizations = () => {
             smsCredits: String(org.smsCredits ?? 0),
             appLanguage: org.appLanguage ?? '',
             ownerMobile: org.ownerMobile ?? '',
+            onlinePayEnabled: Boolean(org.onlinePayEnabled),
+            cashfreeMerchantId: org.cashfreeMerchantId ?? '',
         });
         setFormOpen(true);
     };
@@ -215,6 +217,9 @@ const Organizations = () => {
             smsCredits: Math.max(0, Math.floor(Number(form.smsCredits) || 0)),
             appLanguage: form.appLanguage,
             ownerMobile: form.ownerMobile.trim(),
+            cashfreeMerchantId: form.cashfreeMerchantId.trim(),
+            // Can't switch on without a merchant ID: the pay page would only show "not available".
+            onlinePayEnabled: form.onlinePayEnabled && form.cashfreeMerchantId.trim() !== '',
         };
         const ok = editing
             ? await run(() => organizationsApi.update(editing.id, common), tr('Operator updated'))
@@ -505,6 +510,24 @@ const Organizations = () => {
                                 </div>
                                 <p className="text-xs text-muted-foreground">
                                     {tr('The operator pays you by UPI in Settings > Plan & SMS. Approve their payments in Payments; the balance and end date update by themselves.')}
+                                </p>
+                            </section>
+                            <section className="space-y-3">
+                                <h3 className="text-sm font-semibold">{tr('Customers pay online (QR sticker)')}</h3>
+                                <label className="block text-sm">
+                                    <span className="block font-medium mb-1">{tr('Cashfree merchant ID')}</span>
+                                    <Input value={form.cashfreeMerchantId} autoComplete="off" spellCheck={false}
+                                        onChange={(e) => setForm({ ...form, cashfreeMerchantId: e.target.value })}
+                                        placeholder={tr('From the Cashfree partner dashboard > Merchants')} />
+                                </label>
+                                <label className="flex items-center gap-2 text-sm">
+                                    <input type="checkbox" className="h-4 w-4" checked={form.onlinePayEnabled}
+                                        disabled={!form.cashfreeMerchantId.trim()}
+                                        onChange={(e) => setForm({ ...form, onlinePayEnabled: e.target.checked })} />
+                                    <span>{tr('Customers can pay this operator online')}</span>
+                                </label>
+                                <p className="text-xs text-muted-foreground">
+                                    {tr("Turn on only after the operator's Cashfree KYC is approved. The money goes straight to the operator's bank.")}
                                 </p>
                             </section>
                         </div>

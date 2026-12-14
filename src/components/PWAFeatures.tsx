@@ -29,7 +29,7 @@ export function PWAFeatures() {
   const path = useLocation().pathname;
   const cleanPath = path.replace(/\/+$/, '') || '/';
   // Login pages, the public receipt check (customers scanning a QR are not here to install the app) and prices.
-  const onLogin = cleanPath === '/login' || cleanPath === '/customer/login' || cleanPath.startsWith('/r/')
+  const onLogin = cleanPath === '/login' || cleanPath === '/customer/login' || cleanPath.startsWith('/r/') || cleanPath.startsWith('/p/')
     || cleanPath === '/pricing' || cleanPath === '/renew';
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [showInstallBanner, setShowInstallBanner] = useState(false);

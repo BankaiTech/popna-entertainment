@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from django.db.models import Prefetch
+from django.db.models import OuterRef, Prefetch, Subquery
 from django.utils import timezone
 from decimal import Decimal, InvalidOperation
 
@@ -131,6 +131,10 @@ class CustomerViewSet(OrgScopedViewSet):
             qs = qs.filter(collectors__isnull=True)
         elif collector and collector.isdigit():
             qs = qs.filter(collectors__id=int(collector))
+        from billing.models import PaySticker
+
+        qs = qs.annotate(sticker_number=Subquery(
+            PaySticker.objects.filter(customer=OuterRef("pk"), is_void=False).values("number")[:1]))
         return qs.prefetch_related(
             "collectors",
             Prefetch("bills", queryset=Bill.objects.filter(period__gte=since).exclude(status="cancelled")
@@ -143,6 +147,22 @@ class CustomerViewSet(OrgScopedViewSet):
                 to_attr="current_payments",
             ),
         )
+
+    @action(detail=True, methods=["post", "delete"], url_path="sticker",
+            permission_classes=[role_in(Roles.OWNER, Roles.MANAGER, Roles.AGENT)])
+    def sticker(self, request, pk=None):
+        """POST {code}: link the scanned / typed QR sticker. DELETE (?void=1 for lost / damaged): office only."""
+        from billing import online
+
+        customer = self.get_object()
+        if request.method == "POST":
+            sticker = online.link_sticker(user=request.user, customer=customer, code=request.data.get("code", ""))
+            return Response({"sticker_number": sticker.number})
+        if request.user.role not in Roles.OFFICE:
+            raise PermissionDenied("Only the owner or manager can remove a sticker.")
+        online.unlink_sticker(user=request.user, customer=customer,
+                              void=str(request.query_params.get("void", "")).lower() in ("1", "true"))
+        return Response({"sticker_number": None})
 
     def perform_create(self, serializer):
         super().perform_create(serializer)

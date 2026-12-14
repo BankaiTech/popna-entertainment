@@ -55,6 +55,7 @@ class Payment(OrgOwnedModel):
         UPI = "upi", "UPI"
         CARD = "card", "Card"
         OTHER = "other", "Other"
+        ONLINE = "online", "Online (customer paid)"  # QR sticker / pay link through Cashfree
 
     class Status(models.TextChoices):
         VALID = "valid", "Valid"
@@ -73,8 +74,9 @@ class Payment(OrgOwnedModel):
     amount = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
     discount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     method = models.CharField(max_length=10, choices=Method.choices, default=Method.CASH)
+    # Empty only for an online payment the customer made himself (method ONLINE): no staff member took it.
     collected_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="payments_collected"
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="payments_collected", null=True, blank=True
     )
     # Server time — the client cannot back-date a collection.
     collected_at = models.DateTimeField(default=timezone.now)
@@ -162,3 +164,80 @@ class CashHandover(OrgOwnedModel):
     class Meta:
         ordering = ["-created_at"]
         indexes = [models.Index(fields=["organization", "agent", "-created_at"])]
+
+
+STICKER_ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789"  # no 0/o, 1/l/i: easy to type from the label
+
+
+def new_sticker_code():
+    import secrets
+
+    return "".join(secrets.choice(STICKER_ALPHABET) for _ in range(10))
+
+
+class PaySticker(models.Model):
+    """
+    A numbered QR sticker for the back of a set-top box. Printed blank in rolls (platform admin), then an
+    agent links it to a customer on site. Scanning it opens lcodesk.in/p/<code>: the customer pays online.
+
+    The QR holds a random code (not the number), so stickers can't be guessed by counting. Once linked, a
+    sticker belongs to that operator for good; unlinking frees it for another customer of the same operator.
+    """
+
+    number = models.PositiveIntegerField(unique=True)
+    code = models.CharField(max_length=16, unique=True, default=new_sticker_code)
+    batch = models.CharField(max_length=40, blank=True)
+    organization = models.ForeignKey("orgs.Organization", null=True, blank=True, on_delete=models.PROTECT,
+                                     related_name="pay_stickers")
+    customer = models.ForeignKey("customers.Customer", null=True, blank=True, on_delete=models.SET_NULL,
+                                 related_name="pay_stickers")
+    linked_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+                                  related_name="+")
+    linked_at = models.DateTimeField(null=True, blank=True)
+    is_void = models.BooleanField(default=False, help_text="Lost / damaged: the QR stops working")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["number"]
+        constraints = [
+            # One working sticker per customer.
+            models.UniqueConstraint(fields=["customer"], condition=models.Q(customer__isnull=False, is_void=False),
+                                    name="uniq_active_sticker_per_customer"),
+        ]
+
+    def __str__(self):
+        return f"Sticker {self.number:05d}"
+
+
+class OnlineOrder(OrgOwnedModel):
+    """
+    One attempt by a customer to pay online (Cashfree order under the operator's partner merchant ID).
+    Becomes a Payment only after LCO Desk asks Cashfree and Cashfree says PAID for exactly this amount.
+    If the bill was already paid in the meantime (cash the same day), the money is refunded automatically.
+    """
+
+    class Status(models.TextChoices):
+        CREATED = "created", "Waiting for payment"
+        PAID = "paid", "Paid"
+        REFUND_PENDING = "refund_pending", "Paid twice - refund starting"
+        REFUNDED = "refunded", "Paid twice - refunded"
+        EXPIRED = "expired", "Not paid"
+
+    order_id = models.CharField(max_length=45, unique=True)
+    customer = models.ForeignKey("customers.Customer", on_delete=models.PROTECT, related_name="online_orders")
+    bill = models.ForeignKey(Bill, on_delete=models.PROTECT, related_name="online_orders")
+    sticker = models.ForeignKey(PaySticker, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    merchant_id = models.CharField(max_length=64)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.CREATED, db_index=True)
+    payment = models.OneToOneField(Payment, null=True, blank=True, on_delete=models.PROTECT, related_name="online_order")
+    paid_at = models.DateTimeField(null=True, blank=True)
+    refund_id = models.CharField(max_length=45, blank=True)
+    note = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [models.Index(fields=["status", "created_at"])]
+
+    def __str__(self):
+        return f"{self.order_id} ({self.status})"

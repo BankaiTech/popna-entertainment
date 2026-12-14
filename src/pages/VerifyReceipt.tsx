@@ -88,7 +88,7 @@ export default function VerifyReceipt() {
                 <dd className="text-right text-gray-900">{new Date(`${data.period}-01T00:00:00`).toLocaleDateString(locale, { month: 'long', year: 'numeric' })}</dd>
                 <dt className="text-gray-500">{tr('Date')}</dt>
                 <dd className="text-right text-gray-900">{new Date(data.collectedAt).toLocaleString(locale, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })}</dd>
-                <dt className="text-gray-500">{tr('Mode')}</dt><dd className="text-right text-gray-900">{data.method === 'cash' ? tr('Cash') : data.method.toUpperCase()}</dd>
+                <dt className="text-gray-500">{tr('Mode')}</dt><dd className="text-right text-gray-900">{data.method === 'cash' ? tr('Cash') : data.method === 'online' ? tr('Online') : data.method.toUpperCase()}</dd>
               </dl>
               {data.operatorPhone && (
                 <a href={`tel:+91${data.operatorPhone}`} className="block text-sm font-medium text-blue-700 dark:text-blue-300">

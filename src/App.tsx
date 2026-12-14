@@ -42,6 +42,7 @@ import SignupRequests from './pages/superadmin/SignupRequests';
 import SuperAdminPayments from './pages/superadmin/Payments';
 import SuperAdminUsers from './pages/superadmin/Users';
 import AppHealth from './pages/superadmin/AppHealth';
+import PayStickers from './pages/superadmin/PayStickers';
 import Login from './pages/Login';
 import CustomerDashboard from './pages/customer/Dashboard';
 import CustomerHistory from './pages/customer/History';
@@ -49,6 +50,7 @@ import CustomerComplaints from './pages/customer/Complaints';
 import CustomerLayout from './layouts/CustomerLayout';
 import CustomerLogin from './pages/CustomerLogin';
 import VerifyReceipt from './pages/VerifyReceipt';
+import PayPage from './pages/PayPage';
 import Pricing from './pages/Pricing';
 import ProtectedRoute from './components/ProtectedRoute';
 import ScrollToTop from './components/ScrollToTop';
@@ -95,6 +97,8 @@ function App() {
         <Route path="/customer/login" element={<CustomerLogin />} />
         {/* Public: "scan to check" QR on printed / WhatsApp receipts */}
         <Route path="/r/:code" element={<VerifyReceipt />} />
+        {/* Public: QR pay sticker on the customer's box -> pay the operator online */}
+        <Route path="/p/:code" element={<PayPage />} />
         {/* Public: plans and prices */}
         <Route path="/pricing" element={<Pricing />} />
         {/* Renew: plans with the operator's own customers and the pay sheet (opened from Plan & SMS) */}
@@ -168,6 +172,14 @@ function App() {
             element={
               <ProtectedRoute allowedRoles={['superadmin']}>
                 <AppHealth />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="pay-stickers"
+            element={
+              <ProtectedRoute allowedRoles={['superadmin']}>
+                <PayStickers />
               </ProtectedRoute>
             }
           />

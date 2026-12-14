@@ -17,6 +17,7 @@ from billing.services import generate_bills, generate_internet_renewals, month_s
 from core.models import JobRun
 from notifications.services import process_outbox, queue_due_reminders
 from orgs.billing import reconcile_online_payments
+from billing.online import reconcile as reconcile_customer_payments
 
 log = logging.getLogger("scheduler")
 
@@ -112,6 +113,10 @@ class Command(BaseCommand):
                     done = reconcile_online_payments()
                     if done["checked"]:
                         log.info("online payments re-checked: %s", done)
+                    # Customers paying operators by QR sticker (billing/online.py).
+                    done = reconcile_customer_payments()
+                    if done["checked"] or done["expired"]:
+                        log.info("customer online payments re-checked: %s", done)
             except Exception:
                 cycle_ok = False
                 log.exception("scheduler cycle failed")

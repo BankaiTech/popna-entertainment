@@ -61,6 +61,7 @@ def dashboard_stats(request):
         total=Sum("amount"), count=Count("id"),
         cash=Sum("amount", filter=Q(method=Payment.Method.CASH)),
         upi=Sum("amount", filter=Q(method=Payment.Method.UPI)),
+        online=Sum("amount", filter=Q(method=Payment.Method.ONLINE)),
     )
     by_agent = list(
         valid.filter(collected_at__date=today)

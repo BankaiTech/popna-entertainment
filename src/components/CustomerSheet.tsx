@@ -23,6 +23,7 @@ import { getTemplateById, getContactConfig } from '@/config/industryTemplates';
 import { useTerminology } from '@/hooks/useTerminology';
 import { usersApi } from '@/api/users';
 import { planMonthly, rupeesIN } from '@/api/api';
+import StickerLink from './StickerLink';
 
 interface CustomerSheetProps {
   isOpen: boolean;
@@ -65,6 +66,9 @@ const CustomerSheet = ({ isOpen, onClose, customer, onSave, prefillData }: Custo
   }, [isOpen, fetchActiveProducts, fetchPlans, showSubscriptionTab, fetchSubscriptions]);
 
   const isReadOnly = role === 'employee';
+  // QR pay sticker: linked / removed straight away (not part of Save).
+  const [stickerNo, setStickerNo] = useState<number | null>(customer?.stickerNumber ?? null);
+  useEffect(() => { setStickerNo(customer?.stickerNumber ?? null); }, [customer?.id, customer?.stickerNumber]);
   // Field staff (collection agents / technicians) who can be put in charge of this customer.
   const [fieldStaff, setFieldStaff] = useState<User[]>([]);
   useEffect(() => {
@@ -525,6 +529,11 @@ const CustomerSheet = ({ isOpen, onClose, customer, onSave, prefillData }: Custo
                     title={t('customerSheet.stbNumberTooltip', 'Set-Top Box number or User ID')}
                   />
                 </div>
+                )}
+                {showIspFields && customer?.id != null && currentOrganization?.onlinePayEnabled && (
+                  <div className="sm:col-span-2">
+                    <StickerLink customerId={customer.id} stickerNumber={stickerNo} onChange={setStickerNo} />
+                  </div>
                 )}
                 {showIspFields && (
                 <div>

@@ -108,7 +108,7 @@ const monthName = (period: string | undefined, lang: string) => {
   return Number.isNaN(d.getTime()) ? period : d.toLocaleDateString(`${lang}-IN`, { month: 'long', year: 'numeric' });
 };
 
-const methodLabel = (m: string, t: Tl) => (m === 'cash' ? t('Cash') : m === 'upi' ? t('UPI') : m.toUpperCase());
+const methodLabel = (m: string, t: Tl) => (m === 'cash' ? t('Cash') : m === 'upi' ? t('UPI') : m === 'online' ? t('Online') : m.toUpperCase());
 
 export const whenText = (d: Date, lang: string) =>
   `${d.toLocaleDateString('en-IN')} ${d.toLocaleTimeString(`${lang}-IN`, { hour: 'numeric', minute: '2-digit' })}`;

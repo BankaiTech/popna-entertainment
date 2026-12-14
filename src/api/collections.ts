@@ -12,7 +12,7 @@ export interface PaymentReceipt {
   period: string;
   amount: string;
   discount: string;
-  method: 'cash' | 'upi' | 'card' | 'other';
+  method: 'cash' | 'upi' | 'card' | 'other' | 'online';
   collectedByName: string;
   collectedAt: string;
   status: 'valid' | 'cancelled';

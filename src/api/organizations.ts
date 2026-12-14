@@ -96,6 +96,8 @@ function mapOrganization(raw: Record<string, unknown>): Organization {
         smsFreeLimit: o.smsFreeLimit == null ? undefined : Number(o.smsFreeLimit),
         appLanguage: o.appLanguage == null ? '' : String(o.appLanguage),
         ownerMobile: o.ownerMobile == null ? '' : String(o.ownerMobile),
+        onlinePayEnabled: Boolean(o.onlinePayEnabled),
+        cashfreeMerchantId: o.cashfreeMerchantId == null ? '' : String(o.cashfreeMerchantId),
     };
 }
 
