@@ -3369,5 +3369,8 @@
   "This connection has no sticker.": "இந்த இணைப்பில் ஸ்டிக்கர் இல்லை.",
   "Online payments are saved automatically when the customer pays.": "வாடிக்கையாளர் செலுத்தும்போது ஆன்லைன் பணம் தானாகச் சேமிக்கப்படும்.",
   "nav.payStickers": "பணம் செலுத்தும் ஸ்டிக்கர்கள்",
-  "An online payment can't be cancelled. Refund it from Cashfree if it was a mistake.": "ஆன்லைன் பணத்தை ரத்து செய்ய முடியாது. தவறு என்றால் Cashfree-இல் திருப்பி அனுப்பவும்."
+  "An online payment can't be cancelled. Refund it from Cashfree if it was a mistake.": "ஆன்லைன் பணத்தை ரத்து செய்ய முடியாது. தவறு என்றால் Cashfree-இல் திருப்பி அனுப்பவும்.",
+  "Use QR pay stickers": "QR பணம் செலுத்தும் ஸ்டிக்கர்களைப் பயன்படுத்து",
+  "Staff can link stickers now. Customers can pay once you add the merchant ID (after Cashfree KYC is approved).": "ஊழியர்கள் இப்போதே ஸ்டிக்கர்களை இணைக்கலாம். மெர்ச்சன்ட் ID சேர்த்த பிறகு (Cashfree KYC அங்கீகரிக்கப்பட்ட பின்) வாடிக்கையாளர்கள் செலுத்தலாம்.",
+  "The money goes straight to the operator's bank.": "பணம் நேரடியாக ஆப்பரேட்டரின் வங்கிக்குச் செல்லும்."
 }

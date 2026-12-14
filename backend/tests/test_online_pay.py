@@ -118,6 +118,13 @@ class OnlinePayTests(TestCase):
         self.org.save()
         with override_settings(CASHFREE_PARTNER_API_KEY=""):
             self.assertEqual(self.page().json()["state"], "unavailable")
+        # Stickers switched on before Cashfree KYC: linking works, paying waits for the merchant ID.
+        self.org.cashfree_merchant_id = ""
+        self.org.save()
+        self.assertEqual(self.page().json()["state"], "unavailable")
+        self.assertEqual(self.start().status_code, 409)
+        self.org.cashfree_merchant_id = "MERCH1"
+        self.org.save()
         record_payment(user=self.owner, customer=self.customer, amount=self.bill.balance, method="cash", bill=self.bill)
         self.assertEqual(self.page().json()["state"], "nothing_due")
 

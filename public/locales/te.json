@@ -3368,5 +3368,8 @@
   "This connection has no sticker.": "ఈ కనెక్షన్‌కు స్టిక్కర్ లేదు.",
   "Online payments are saved automatically when the customer pays.": "కస్టమర్ చెల్లించినప్పుడు ఆన్‌లైన్ చెల్లింపులు ఆటోమేటిక్‌గా సేవ్ అవుతాయి.",
   "nav.payStickers": "చెల్లింపు స్టిక్కర్లు",
-  "An online payment can't be cancelled. Refund it from Cashfree if it was a mistake.": "ఆన్‌లైన్ చెల్లింపును రద్దు చేయలేరు. పొరపాటు అయితే Cashfree నుండి రీఫండ్ చేయండి."
+  "An online payment can't be cancelled. Refund it from Cashfree if it was a mistake.": "ఆన్‌లైన్ చెల్లింపును రద్దు చేయలేరు. పొరపాటు అయితే Cashfree నుండి రీఫండ్ చేయండి.",
+  "Use QR pay stickers": "QR చెల్లింపు స్టిక్కర్లు ఉపయోగించండి",
+  "Staff can link stickers now. Customers can pay once you add the merchant ID (after Cashfree KYC is approved).": "సిబ్బంది ఇప్పుడే స్టిక్కర్లు లింక్ చేయవచ్చు. మర్చంట్ ID జోడించిన తర్వాత (Cashfree KYC ఆమోదం తర్వాత) కస్టమర్లు చెల్లించవచ్చు.",
+  "The money goes straight to the operator's bank.": "డబ్బు నేరుగా ఆపరేటర్ బ్యాంకుకు వెళ్తుంది."
 }

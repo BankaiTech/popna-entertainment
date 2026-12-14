@@ -3038,5 +3038,8 @@
   "This connection has no sticker.": "This connection has no sticker.",
   "Online payments are saved automatically when the customer pays.": "Online payments are saved automatically when the customer pays.",
   "nav.payStickers": "Pay stickers",
-  "An online payment can't be cancelled. Refund it from Cashfree if it was a mistake.": "An online payment can't be cancelled. Refund it from Cashfree if it was a mistake."
+  "An online payment can't be cancelled. Refund it from Cashfree if it was a mistake.": "An online payment can't be cancelled. Refund it from Cashfree if it was a mistake.",
+  "Use QR pay stickers": "Use QR pay stickers",
+  "Staff can link stickers now. Customers can pay once you add the merchant ID (after Cashfree KYC is approved).": "Staff can link stickers now. Customers can pay once you add the merchant ID (after Cashfree KYC is approved).",
+  "The money goes straight to the operator's bank.": "The money goes straight to the operator's bank."
 }

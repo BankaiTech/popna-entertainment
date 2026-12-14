@@ -3368,5 +3368,8 @@
   "This connection has no sticker.": "इस कनेक्शन पर कोई स्टिकर नहीं है।",
   "Online payments are saved automatically when the customer pays.": "ग्राहक के भुगतान करने पर ऑनलाइन भुगतान अपने आप सेव होते हैं।",
   "nav.payStickers": "भुगतान स्टिकर",
-  "An online payment can't be cancelled. Refund it from Cashfree if it was a mistake.": "ऑनलाइन भुगतान रद्द नहीं किया जा सकता। गलती हो तो Cashfree से रिफंड करें।"
+  "An online payment can't be cancelled. Refund it from Cashfree if it was a mistake.": "ऑनलाइन भुगतान रद्द नहीं किया जा सकता। गलती हो तो Cashfree से रिफंड करें।",
+  "Use QR pay stickers": "QR भुगतान स्टिकर इस्तेमाल करें",
+  "Staff can link stickers now. Customers can pay once you add the merchant ID (after Cashfree KYC is approved).": "स्टाफ अभी स्टिकर जोड़ सकता है। मर्चेंट ID जोड़ने के बाद (Cashfree KYC स्वीकृत होने पर) ग्राहक भुगतान कर सकेंगे।",
+  "The money goes straight to the operator's bank.": "पैसा सीधे ऑपरेटर के बैंक में जाता है।"
 }

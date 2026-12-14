@@ -218,8 +218,9 @@ const Organizations = () => {
             appLanguage: form.appLanguage,
             ownerMobile: form.ownerMobile.trim(),
             cashfreeMerchantId: form.cashfreeMerchantId.trim(),
-            // Can't switch on without a merchant ID: the pay page would only show "not available".
-            onlinePayEnabled: form.onlinePayEnabled && form.cashfreeMerchantId.trim() !== '',
+            // On = staff can link QR stickers now. Customers can pay only once the merchant ID is added too
+            // (the server checks both; until then the pay page says "pay your operator").
+            onlinePayEnabled: form.onlinePayEnabled,
         };
         const ok = editing
             ? await run(() => organizationsApi.update(editing.id, common), tr('Operator updated'))
@@ -522,12 +523,13 @@ const Organizations = () => {
                                 </label>
                                 <label className="flex items-center gap-2 text-sm">
                                     <input type="checkbox" className="h-4 w-4" checked={form.onlinePayEnabled}
-                                        disabled={!form.cashfreeMerchantId.trim()}
                                         onChange={(e) => setForm({ ...form, onlinePayEnabled: e.target.checked })} />
-                                    <span>{tr('Customers can pay this operator online')}</span>
+                                    <span>{tr('Use QR pay stickers')}</span>
                                 </label>
                                 <p className="text-xs text-muted-foreground">
-                                    {tr("Turn on only after the operator's Cashfree KYC is approved. The money goes straight to the operator's bank.")}
+                                    {form.onlinePayEnabled && !form.cashfreeMerchantId.trim()
+                                        ? tr('Staff can link stickers now. Customers can pay once you add the merchant ID (after Cashfree KYC is approved).')
+                                        : tr("The money goes straight to the operator's bank.")}
                                 </p>
                             </section>
                         </div>

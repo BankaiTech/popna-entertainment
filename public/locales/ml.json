@@ -3368,5 +3368,8 @@
   "This connection has no sticker.": "ഈ കണക്ഷന് സ്റ്റിക്കർ ഇല്ല.",
   "Online payments are saved automatically when the customer pays.": "ഉപഭോക്താവ് പണമടയ്ക്കുമ്പോൾ ഓൺലൈൻ പേയ്മെന്റുകൾ സ്വയം സേവ് ചെയ്യപ്പെടും.",
   "nav.payStickers": "പേയ്മെന്റ് സ്റ്റിക്കറുകൾ",
-  "An online payment can't be cancelled. Refund it from Cashfree if it was a mistake.": "ഓൺലൈൻ പേയ്മെന്റ് റദ്ദാക്കാനാകില്ല. തെറ്റായെങ്കിൽ Cashfree-ൽ നിന്ന് റീഫണ്ട് ചെയ്യുക."
+  "An online payment can't be cancelled. Refund it from Cashfree if it was a mistake.": "ഓൺലൈൻ പേയ്മെന്റ് റദ്ദാക്കാനാകില്ല. തെറ്റായെങ്കിൽ Cashfree-ൽ നിന്ന് റീഫണ്ട് ചെയ്യുക.",
+  "Use QR pay stickers": "QR പേയ്മെന്റ് സ്റ്റിക്കറുകൾ ഉപയോഗിക്കുക",
+  "Staff can link stickers now. Customers can pay once you add the merchant ID (after Cashfree KYC is approved).": "ജീവനക്കാർക്ക് ഇപ്പോൾ തന്നെ സ്റ്റിക്കറുകൾ ബന്ധിപ്പിക്കാം. മർച്ചന്റ് ID ചേർത്ത ശേഷം (Cashfree KYC അംഗീകരിച്ച ശേഷം) ഉപഭോക്താക്കൾക്ക് പണമടയ്ക്കാം.",
+  "The money goes straight to the operator's bank.": "പണം നേരിട്ട് ഓപ്പറേറ്ററുടെ ബാങ്കിലേക്ക് പോകും."
 }
