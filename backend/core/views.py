@@ -1,3 +1,6 @@
+import logging
+
+from django.db import connection
 from django.db.models import Count, Q, Sum
 from django.utils import timezone
 from rest_framework.decorators import api_view, permission_classes
@@ -11,10 +14,19 @@ from customers.models import Customer
 from .mixins import require_org
 from .permissions import Roles, role_in
 
+log = logging.getLogger(__name__)
+
 
 @api_view(["GET"])
 @permission_classes([AllowAny])
 def health(request):
+    """For the uptime monitor: 200 only when the API AND the database answer. No details are shown."""
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1")
+    except Exception:
+        log.exception("health check: database not reachable")
+        return Response({"status": "error"}, status=503)
     return Response({"status": "ok"})
 
 

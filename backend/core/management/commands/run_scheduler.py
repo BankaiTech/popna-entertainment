@@ -7,6 +7,7 @@ import logging
 import time as systime
 from datetime import datetime
 
+import requests
 from django.conf import settings
 from django.core.management.base import BaseCommand
 from django.db import IntegrityError, close_old_connections, transaction
@@ -39,6 +40,23 @@ def daily_jobs():
         ("due_reminders", settings.SCHEDULE_DUE_REMINDERS_AT, None, lambda today: queue_due_reminders(today)),
         ("purge_locations", settings.SCHEDULE_PURGE_LOCATIONS_AT, None, lambda today: _purge_locations()),
     ]
+
+
+HEARTBEAT_EVERY_SECONDS = 300
+
+
+def heartbeat(cycle_ok):
+    """Tell healthchecks.io the scheduler is alive (SCHEDULER_HEALTHCHECK_URL). A missed ping = email alert.
+    A failed cycle pings /fail. Never raises: monitoring must not stop the scheduler."""
+    url = settings.SCHEDULER_HEALTHCHECK_URL
+    if not url:
+        return False
+    try:
+        requests.get(url if cycle_ok else f"{url.rstrip('/')}/fail", timeout=5)
+        return True
+    except requests.RequestException:
+        log.warning("scheduler heartbeat could not be sent")
+        return False
 
 
 def run_due_daily_jobs(now=None):
@@ -76,8 +94,11 @@ class Command(BaseCommand):
     def handle(self, *args, **opts):
         log.info("scheduler started")
         last_reconcile = 0.0
+        last_heartbeat = -HEARTBEAT_EVERY_SECONDS
+        failed_since_ping = False
         while True:
             close_old_connections()
+            cycle_ok = True
             try:
                 ran = run_due_daily_jobs()
                 if ran:
@@ -92,7 +113,14 @@ class Command(BaseCommand):
                     if done["checked"]:
                         log.info("online payments re-checked: %s", done)
             except Exception:
+                cycle_ok = False
                 log.exception("scheduler cycle failed")
+            # Every 5 minutes: "alive", or "failed" if any cycle since the last ping failed.
+            failed_since_ping = failed_since_ping or not cycle_ok
+            if systime.monotonic() - last_heartbeat >= HEARTBEAT_EVERY_SECONDS:
+                heartbeat(not failed_since_ping)
+                last_heartbeat = systime.monotonic()
+                failed_since_ping = False
             if opts["once"]:
                 break
             systime.sleep(opts["interval"])

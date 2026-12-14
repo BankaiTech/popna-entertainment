@@ -113,6 +113,12 @@ Full steps: `backend/docs/BACKUP.md` (S3 bucket, instance role, healthchecks.io 
 - [ ] Cron line at 02:30 IST (`30 2 * * *` when `timedatectl` shows Asia/Kolkata); no old `backup_db.sh` line left in `crontab -l`
 - [ ] Restore test once a month
 
+## 11b. Monitoring
+Full steps: `backend/docs/MONITORING.md`.
+- [ ] `SENTRY_DSN` in `.env`; `manage.py sentry_test` email arrives
+- [ ] UptimeRobot: `https://api.lcodesk.in/api/health` and `https://lcodesk.in`, both green
+- [ ] healthchecks.io `lcodesk-scheduler` green (`SCHEDULER_HEALTHCHECK_URL` in `.env`)
+
 ## 12. Updating later
 ```bash
 cd ~/lco-desk && git pull

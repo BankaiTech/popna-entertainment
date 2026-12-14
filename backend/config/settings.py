@@ -223,6 +223,14 @@ if not DEBUG:
     # copies stay off and their "not set" warnings are silenced. CI runs `check --deploy` to catch the rest.
     SILENCED_SYSTEM_CHECKS = ["security.W004", "security.W008"]
 
+# ── Server error alerts (core/sentry.py, backend/docs/MONITORING.md) ────────
+# Empty = off (local, tests, CI). The DSN goes only in the server .env.
+SENTRY_DSN = env("SENTRY_DSN", "")
+if SENTRY_DSN:
+    from core.sentry import init_sentry
+
+    init_sentry(SENTRY_DSN, environment=env("SENTRY_ENVIRONMENT", "production"), release=env("APP_RELEASE", ""))
+
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
@@ -314,6 +322,9 @@ SMS_INTERNET_ENABLED = env_bool("SMS_INTERNET_ENABLED", False)
 SMS_ONLY_LANGUAGE = env("SMS_ONLY_LANGUAGE", "ta")
 
 # ── Scheduler (python manage.py run_scheduler) ──────────────────────────────
+# Optional healthchecks.io ping URL: the scheduler pings it every 5 minutes, so you get an email if it stops
+# (no SMS, no bills). Server .env only.
+SCHEDULER_HEALTHCHECK_URL = env("SCHEDULER_HEALTHCHECK_URL", "")
 SCHEDULE_DUE_REMINDERS_AT = env("SCHEDULE_DUE_REMINDERS_AT", "09:00")
 SCHEDULE_GENERATE_BILLS_AT = env("SCHEDULE_GENERATE_BILLS_AT", "06:00")
 SCHEDULE_PURGE_LOCATIONS_AT = env("SCHEDULE_PURGE_LOCATIONS_AT", "03:00")
