@@ -98,6 +98,8 @@ function mapOrganization(raw: Record<string, unknown>): Organization {
         ownerMobile: o.ownerMobile == null ? '' : String(o.ownerMobile),
         onlinePayEnabled: Boolean(o.onlinePayEnabled),
         cashfreeMerchantId: o.cashfreeMerchantId == null ? '' : String(o.cashfreeMerchantId),
+        publicPageEnabled: Boolean(o.publicPageEnabled),
+        legalName: o.legalName == null ? '' : String(o.legalName),
     };
 }
 

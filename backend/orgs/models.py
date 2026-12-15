@@ -134,6 +134,10 @@ class Organization(TimeStampedModel):
     online_pay_enabled = models.BooleanField(default=False)
     cashfree_merchant_id = models.CharField(max_length=64, blank=True,
                                             help_text="Cashfree partner dashboard > Merchants: this operator's merchant ID")
+    # Public business page lcodesk.in/o/<code> (orgs/public_page.py): payment gateways' KYC checks that the
+    # merchant's website shows its legal name, contact details and policies. Off until the platform admin turns it on.
+    public_page_enabled = models.BooleanField(default=False)
+    legal_name = models.CharField(max_length=150, blank=True, help_text="Owner / legal name as on PAN or GST")
 
     class Meta:
         ordering = ["name"]

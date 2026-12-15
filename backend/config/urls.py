@@ -7,6 +7,7 @@ from billing.cash import CashHandoverViewSet, cash_summary
 from billing.verify import verify_receipt
 from billing import pay_views
 from core import summary_views
+from orgs.public_page import operator_page
 
 from accounts.views import LoginView, RefreshView, UserViewSet, logout_view, me_view
 from complaints.views import ComplaintViewSet
@@ -83,6 +84,8 @@ api = [
     path("online-orders", pay_views.online_orders),
     # Owner's end-of-day summary + phone notifications (core/summary_views.py)
     path("daily-summary", summary_views.summary),
+    # Public business page of an operator (payment gateway KYC): lcodesk.in/o/<code>
+    path("operators/<str:code>/page", operator_page),
     path("push/config", summary_views.push_config),
     path("push/subscriptions", summary_views.push_subscriptions),
     path("push/test", summary_views.push_test),

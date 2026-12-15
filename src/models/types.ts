@@ -114,6 +114,10 @@ export interface Organization {
   onlinePayEnabled?: boolean;
   /** Cashfree partner dashboard: this operator's merchant ID */
   cashfreeMerchantId?: string;
+  /** Public business page lcodesk.in/o/<code> (for payment gateway KYC) */
+  publicPageEnabled?: boolean;
+  /** Owner / legal name as on PAN or GST */
+  legalName?: string;
   /** Owner's mobile (also the business phone unless the operator changes it) */
   ownerMobile?: string;
   /** Industry type selected during signup */

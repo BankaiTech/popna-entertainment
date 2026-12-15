@@ -51,6 +51,7 @@ import CustomerLayout from './layouts/CustomerLayout';
 import CustomerLogin from './pages/CustomerLogin';
 import VerifyReceipt from './pages/VerifyReceipt';
 import PayPage from './pages/PayPage';
+import OperatorPage from './pages/OperatorPage';
 import Pricing from './pages/Pricing';
 import ProtectedRoute from './components/ProtectedRoute';
 import ScrollToTop from './components/ScrollToTop';
@@ -99,6 +100,8 @@ function App() {
         <Route path="/r/:code" element={<VerifyReceipt />} />
         {/* Public: QR pay sticker on the customer's box -> pay the operator online */}
         <Route path="/p/:code" element={<PayPage />} />
+        {/* Public business page of an operator (payment gateway KYC) */}
+        <Route path="/o/:code" element={<OperatorPage />} />
         {/* Public: plans and prices */}
         <Route path="/pricing" element={<Pricing />} />
         {/* Renew: plans with the operator's own customers and the pay sheet (opened from Plan & SMS) */}

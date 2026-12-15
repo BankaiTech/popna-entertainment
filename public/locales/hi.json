@@ -3390,5 +3390,8 @@
   "Still to pay this month": "इस महीने बाकी",
   "{{n}} of {{total}} bills": "{{total}} बिलों में से {{n}}",
   "Open complaints": "खुली शिकायतें",
-  "Live numbers. Saved for the day at 9 PM.": "लाइव आँकड़े। रात 9 बजे दिन के लिए सेव होंगे।"
+  "Live numbers. Saved for the day at 9 PM.": "लाइव आँकड़े। रात 9 बजे दिन के लिए सेव होंगे।",
+  "Legal name (as on PAN or GST)": "कानूनी नाम (PAN या GST के अनुसार)",
+  "Public business page (for Cashfree KYC)": "सार्वजनिक बिज़नेस पेज (Cashfree KYC के लिए)",
+  "Website to give Cashfree:": "Cashfree को देने वाली वेबसाइट:"
 }

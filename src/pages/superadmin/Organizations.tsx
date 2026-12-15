@@ -35,7 +35,7 @@ const emptyForm = () => {
         name: '', code: '', ownerName: '', ownerUsername: '', ownerPassword: '', ownerMobile: '',
         subscriptionStart: today, subscriptionEnd: addDays(today, 364), maxProviders: '', maxPlans: '',
         monthlyFee: '', planCustomers: '', smsFreePerMonth: '70', smsRate: '0.35', smsCredits: '0',
-        appLanguage: 'ta', onlinePayEnabled: false, cashfreeMerchantId: '',
+        appLanguage: 'ta', onlinePayEnabled: false, cashfreeMerchantId: '', publicPageEnabled: false, legalName: '',
     };
 };
 type FormState = ReturnType<typeof emptyForm>;
@@ -195,6 +195,8 @@ const Organizations = () => {
             ownerMobile: org.ownerMobile ?? '',
             onlinePayEnabled: Boolean(org.onlinePayEnabled),
             cashfreeMerchantId: org.cashfreeMerchantId ?? '',
+            publicPageEnabled: Boolean(org.publicPageEnabled),
+            legalName: org.legalName ?? '',
         });
         setFormOpen(true);
     };
@@ -221,6 +223,8 @@ const Organizations = () => {
             // On = staff can link QR stickers now. Customers can pay only once the merchant ID is added too
             // (the server checks both; until then the pay page says "pay your operator").
             onlinePayEnabled: form.onlinePayEnabled,
+            publicPageEnabled: form.publicPageEnabled,
+            legalName: form.legalName.trim(),
         };
         const ok = editing
             ? await run(() => organizationsApi.update(editing.id, common), tr('Operator updated'))
@@ -531,6 +535,24 @@ const Organizations = () => {
                                         ? tr('Staff can link stickers now. Customers can pay once you add the merchant ID (after Cashfree KYC is approved).')
                                         : tr("The money goes straight to the operator's bank.")}
                                 </p>
+                                <label className="block text-sm">
+                                    <span className="block font-medium mb-1">{tr('Legal name (as on PAN or GST)')}</span>
+                                    <Input value={form.legalName} maxLength={150} autoComplete="off"
+                                        onChange={(e) => setForm({ ...form, legalName: e.target.value })} />
+                                </label>
+                                <label className="flex items-center gap-2 text-sm">
+                                    <input type="checkbox" className="h-4 w-4" checked={form.publicPageEnabled}
+                                        onChange={(e) => setForm({ ...form, publicPageEnabled: e.target.checked })} />
+                                    <span>{tr('Public business page (for Cashfree KYC)')}</span>
+                                </label>
+                                {form.publicPageEnabled && form.code && (
+                                    <p className="text-xs text-muted-foreground">
+                                        {tr('Website to give Cashfree:')}{' '}
+                                        <a className="text-blue-600 underline break-all" href={`/o/${form.code.toLowerCase()}`} target="_blank" rel="noreferrer">
+                                            https://lcodesk.in/o/{form.code.toLowerCase()}
+                                        </a>
+                                    </p>
+                                )}
                             </section>
                         </div>
                     </DialogBody>

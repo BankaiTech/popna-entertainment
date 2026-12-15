@@ -376,7 +376,7 @@ sm.push('</urlset>');
 fs.writeFileSync(path.join(DIST, 'sitemap.xml'), sm.join('\n'));
 fs.writeFileSync(path.join(DIST, 'robots.txt'), [
   'User-agent: *', 'Allow: /',
-  ...['/admin', '/superadmin', '/customer', '/login', '/renew', '/r/', '/p/', '/app.html', '/api/'].map((p) => `Disallow: ${p}`),
+  ...['/admin', '/superadmin', '/customer', '/login', '/renew', '/r/', '/p/', '/o/', '/app.html', '/api/'].map((p) => `Disallow: ${p}`),
   '', `Sitemap: ${BASE}/sitemap.xml`, '',
 ].join('\n'));
 
