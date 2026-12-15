@@ -13,6 +13,7 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { formatDateIN } from '@/lib/subscription';
 import { tr } from '@/lib/lt';
 import i18n from '@/i18n';
+import DaySummaryCard from '@/components/DaySummary';
 import { useToastMessage } from '@/lib/useToastMessage';
 
 interface Stats {
@@ -176,32 +177,10 @@ const LcoDashboard = () => {
           icon={ScissorsLineDashed} tone="text-red-600" to="/admin/cutoff" />
       </div>
 
-      <div className="grid lg:grid-cols-2 gap-4">
-        <section className="rounded-xl border border-border p-4">
-          <h2 className="font-semibold mb-3">{tr('Today')}</h2>
-          <div className="grid grid-cols-3 gap-2 text-center">
-            <div><p className="text-xs text-muted-foreground">{tr('Total')}</p><p className="text-lg font-bold">{rs(stats.today.total)}</p></div>
-            <div><p className="text-xs text-muted-foreground">{tr('Cash')}</p><p className="text-lg font-bold">{rs(stats.today.cash)}</p></div>
-            <div><p className="text-xs text-muted-foreground">{tr('UPI')}</p><p className="text-lg font-bold">{rs(stats.today.upi)}</p></div>
-          </div>
-          {Number(stats.today.online || 0) > 0 && (
-            <p className="mt-2 text-center text-xs text-muted-foreground">{tr('Online (customers paid)')}: <span className="font-semibold text-foreground">{rs(stats.today.online)}</span></p>
-          )}
-          <h3 className="text-sm font-semibold mt-4 mb-2">{tr('By collector')}</h3>
-          {stats.today_by_agent.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{tr('No collections yet today.')}</p>
-          ) : (
-            <ul className="divide-y divide-border text-sm">
-              {stats.today_by_agent.map((a) => (
-                <li key={a.collected_by__username ?? '_online'} className="py-2 flex justify-between">
-                  <span>{a.collected_by__name || a.collected_by__username || tr('Online (customers paid)')} <span className="text-xs text-muted-foreground">· {a.count}</span></span>
-                  <span className="font-medium">{rs(a.total)}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+      {/* Today's numbers (live) / past days as saved at 9 PM, plus the 9 PM phone notification switch */}
+      <DaySummaryCard />
 
+      <div className="grid lg:grid-cols-2 gap-4">
         <section className="rounded-xl border border-border p-4">
           <h2 className="font-semibold mb-3">{tr('Customers by provider')}</h2>
           {stats.by_provider.length === 0 ? (

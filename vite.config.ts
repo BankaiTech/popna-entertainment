@@ -80,6 +80,8 @@ export default defineConfig(({ mode, command }) => {
         // API responses are NOT cached by the service worker on purpose: they contain customer data,
         // and on a shared phone the next staff member could otherwise read the previous user's data.
         runtimeCaching: [],
+        // Phone notifications (owner's 9 PM summary): push + notification-click handlers.
+        importScripts: ['push-sw.js'],
       },
       devOptions: {
         // Off in development: a dev service worker keeps old code and shows "New version" on every change.

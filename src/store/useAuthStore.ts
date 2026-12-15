@@ -1,4 +1,5 @@
 // Client folder removed - SaaS multi-tenant architecture used
+import { dropPushOnLogout } from '@/lib/pushLogout';
 import { setLanguage } from '@/i18n';
 import { create } from 'zustand';
 import { authApi } from '@/api/auth';
@@ -237,6 +238,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   logout: () => {
+    dropPushOnLogout(); // this phone stops getting this user's notifications
     if (get().role === 'customer') {
       customerPortalApi.logout(get().refreshToken).catch(() => {});
     } else if (!env.USE_MOCK_API) {

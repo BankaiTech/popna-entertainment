@@ -18,6 +18,7 @@ from core.models import JobRun
 from notifications.services import process_outbox, queue_due_reminders
 from orgs.billing import reconcile_online_payments
 from billing.online import reconcile as reconcile_customer_payments
+from core.daily_summary import send_nightly
 
 log = logging.getLogger("scheduler")
 
@@ -40,6 +41,8 @@ def daily_jobs():
          lambda today: generate_internet_renewals(today)),
         ("due_reminders", settings.SCHEDULE_DUE_REMINDERS_AT, None, lambda today: queue_due_reminders(today)),
         ("purge_locations", settings.SCHEDULE_PURGE_LOCATIONS_AT, None, lambda today: _purge_locations()),
+        # Owner / manager: end-of-day numbers in the app + phone notification (core/daily_summary.py).
+        ("owner_summary", settings.SCHEDULE_OWNER_SUMMARY_AT, None, lambda today: send_nightly(today)),
     ]
 
 

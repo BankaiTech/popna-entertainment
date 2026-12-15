@@ -86,3 +86,27 @@ class ClientIssue(models.Model):
     class Meta:
         ordering = ["-occurred_at"]
         indexes = [models.Index(fields=["-occurred_at"]), models.Index(fields=["organization", "-occurred_at"])]
+
+
+class DailySummary(OrgOwnedModel):
+    """The owner's end-of-day numbers (core/daily_summary.py), saved at 9 PM so past days stay as they were."""
+
+    date = models.DateField()
+    data = models.JSONField(default=dict)
+
+    class Meta:
+        ordering = ["-date"]
+        constraints = [models.UniqueConstraint(fields=["organization", "date"], name="uniq_daily_summary")]
+
+
+class PushSubscription(models.Model):
+    """One browser / installed app that agreed to notifications (Web Push). Deleted when the push service
+    says it is gone (app uninstalled, permission removed)."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="push_subscriptions")
+    endpoint = models.URLField(max_length=1000, unique=True)
+    p256dh = models.CharField(max_length=200)
+    auth = models.CharField(max_length=100)
+    user_agent = models.CharField(max_length=200, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_sent_at = models.DateTimeField(null=True, blank=True)

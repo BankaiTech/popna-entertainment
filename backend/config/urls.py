@@ -6,6 +6,7 @@ from rest_framework.routers import DefaultRouter
 from billing.cash import CashHandoverViewSet, cash_summary
 from billing.verify import verify_receipt
 from billing import pay_views
+from core import summary_views
 
 from accounts.views import LoginView, RefreshView, UserViewSet, logout_view, me_view
 from complaints.views import ComplaintViewSet
@@ -80,6 +81,11 @@ api = [
     path("stickers", pay_views.sticker_list),
     path("stickers/batch", pay_views.sticker_batch),
     path("online-orders", pay_views.online_orders),
+    # Owner's end-of-day summary + phone notifications (core/summary_views.py)
+    path("daily-summary", summary_views.summary),
+    path("push/config", summary_views.push_config),
+    path("push/subscriptions", summary_views.push_subscriptions),
+    path("push/test", summary_views.push_test),
     path("tracking/status", tracking.duty_status),
     path("tracking/check-in", tracking.check_in),
     path("tracking/check-out", tracking.check_out),

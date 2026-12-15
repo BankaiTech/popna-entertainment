@@ -8,4 +8,6 @@ gunicorn==23.0.0
 requests==2.33.1
 # Server error alerts (core/sentry.py). Only active when SENTRY_DSN is set. 2.x: the stable line.
 sentry-sdk==2.77.0
+# Phone / browser notifications (core/push.py). Only active when the VAPID keys are set.
+pywebpush==2.5.0
 psycopg[binary]>=3.2,<3.4

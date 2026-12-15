@@ -339,6 +339,14 @@ SCHEDULER_HEALTHCHECK_URL = env("SCHEDULER_HEALTHCHECK_URL", "")
 SCHEDULE_DUE_REMINDERS_AT = env("SCHEDULE_DUE_REMINDERS_AT", "09:00")
 SCHEDULE_GENERATE_BILLS_AT = env("SCHEDULE_GENERATE_BILLS_AT", "06:00")
 SCHEDULE_PURGE_LOCATIONS_AT = env("SCHEDULE_PURGE_LOCATIONS_AT", "03:00")
+# Owner's end-of-day summary (core/daily_summary.py): in the app + a phone notification.
+SCHEDULE_OWNER_SUMMARY_AT = env("SCHEDULE_OWNER_SUMMARY_AT", "21:00")
+
+# Web Push (phone / browser notifications). Make the pair once: python manage.py vapid_keys
+# The private key goes only in the server .env. Empty = notifications off (the in-app summary still works).
+VAPID_PUBLIC_KEY = env("VAPID_PUBLIC_KEY", "")
+VAPID_PRIVATE_KEY = env("VAPID_PRIVATE_KEY", "")
+VAPID_SUBJECT = env("VAPID_SUBJECT", "mailto:support@lcodesk.in")
 BILL_GENERATION_DAY = int(env("BILL_GENERATION_DAY", "1"))
 
 # ── Tracking ────────────────────────────────────────────────────────────────
