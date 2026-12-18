@@ -177,7 +177,7 @@ const LcoDashboard = () => {
           icon={ScissorsLineDashed} tone="text-red-600" to="/admin/cutoff" />
       </div>
 
-      {/* Today's numbers (live) / past days as saved at 9 PM, plus the 9 PM phone notification switch */}
+      {/* Today's numbers (live) / past days as saved at 8 PM, plus the 8 PM phone notification switch */}
       <DaySummaryCard />
 
       <div className="grid lg:grid-cols-2 gap-4">

@@ -129,7 +129,7 @@ class SummaryTests(TestCase):
         with mock.patch("pywebpush.webpush") as wp:
             done = daily_summary.send_nightly(self.today)
         wp.assert_not_called()
-        self.assertEqual(done, {"operators": 1, "notified": 0})
+        self.assertEqual(done, {"operators": 1, "notified": 0, "whatsapp": 0})
 
 
 class PushSubscriptionTests(TestCase):

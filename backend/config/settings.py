@@ -339,8 +339,18 @@ SCHEDULER_HEALTHCHECK_URL = env("SCHEDULER_HEALTHCHECK_URL", "")
 SCHEDULE_DUE_REMINDERS_AT = env("SCHEDULE_DUE_REMINDERS_AT", "09:00")
 SCHEDULE_GENERATE_BILLS_AT = env("SCHEDULE_GENERATE_BILLS_AT", "06:00")
 SCHEDULE_PURGE_LOCATIONS_AT = env("SCHEDULE_PURGE_LOCATIONS_AT", "03:00")
-# Owner's end-of-day summary (core/daily_summary.py): in the app + a phone notification.
-SCHEDULE_OWNER_SUMMARY_AT = env("SCHEDULE_OWNER_SUMMARY_AT", "21:00")
+# Owner's end-of-day summary (core/daily_summary.py): in the app, a phone notification and WhatsApp.
+SCHEDULE_OWNER_SUMMARY_AT = env("SCHEDULE_OWNER_SUMMARY_AT", "20:00")
+
+# WhatsApp Business (Meta Cloud API, core/whatsapp.py). console = only log; meta = really send.
+# The access token (a System User's permanent token) goes only in the server .env. docs/NOTIFICATIONS.md.
+WHATSAPP_BACKEND = env("WHATSAPP_BACKEND", "console")
+WHATSAPP_ACCESS_TOKEN = env("WHATSAPP_ACCESS_TOKEN", "")
+WHATSAPP_PHONE_NUMBER_ID = env("WHATSAPP_PHONE_NUMBER_ID", "")
+WHATSAPP_API_VERSION = env("WHATSAPP_API_VERSION", "v26.0")
+WHATSAPP_SUMMARY_TEMPLATE = env("WHATSAPP_SUMMARY_TEMPLATE", "lco_day_summary")
+# Languages that have an approved version of that template; the first one is the fallback.
+WHATSAPP_SUMMARY_LANGUAGES = env("WHATSAPP_SUMMARY_LANGUAGES", "ta,en")
 
 # Web Push (phone / browser notifications). Make the pair once: python manage.py vapid_keys
 # The private key goes only in the server .env. Empty = notifications off (the in-app summary still works).

@@ -1,5 +1,5 @@
-// Owner / manager dashboard: one day's numbers (today live, past days as saved at 9 PM) and the
-// "send me this at 9 PM" phone notification switch. Backend: core/daily_summary.py.
+// Owner / manager dashboard: one day's numbers (today live, past days as saved at 8 PM) and the
+// "send me this at 8 PM" phone notification switch. Backend: core/daily_summary.py.
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Bell, BellOff, Loader2 } from 'lucide-react';
@@ -27,7 +27,7 @@ function PushSwitch() {
     try {
       const next = state === 'on' ? await disablePush() : await enablePush();
       setState(next);
-      if (next === 'on') showSuccess(tr('Done. You will get this summary on this phone at 9 PM.'));
+      if (next === 'on') showSuccess(tr('Done. You will get this summary on this phone at 8 PM.'));
       if (next === 'blocked') showError(tr('Notifications are blocked for this site. Allow them in the browser settings.'));
     } catch (e) {
       showError(e instanceof Error ? e.message : tr('Could not turn on notifications.'));
@@ -46,7 +46,7 @@ function PushSwitch() {
       <span className="inline-flex items-center gap-2 min-w-0">
         {state === 'on' ? <Bell className="w-4 h-4 text-green-600 shrink-0" aria-hidden="true" />
           : <BellOff className="w-4 h-4 text-muted-foreground shrink-0" aria-hidden="true" />}
-        <span>{hint[state] ?? (state === 'on' ? tr('9 PM summary on this phone: On') : tr('Get this summary on this phone at 9 PM'))}</span>
+        <span>{hint[state] ?? (state === 'on' ? tr('8 PM summary on this phone: On') : tr('Get this summary on this phone at 8 PM'))}</span>
       </span>
       {(state === 'on' || state === 'off') && (
         <button type="button" onClick={toggle} disabled={busy}
@@ -73,7 +73,7 @@ export default function DaySummaryCard() {
     return () => { alive = false; };
   }, [date]);
 
-  // Opened from the 9 PM notification: bring this card into view.
+  // Opened from the 8 PM notification: bring this card into view.
   useEffect(() => {
     if (params.get('summary')) document.getElementById('day-summary')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, [params]);
@@ -153,7 +153,7 @@ export default function DaySummaryCard() {
             </Link>
           </div>
           {res?.live && date === todayIso() && (
-            <p className="text-xs text-muted-foreground">{tr('Live numbers. Saved for the day at 9 PM.')}</p>
+            <p className="text-xs text-muted-foreground">{tr('Live numbers. Saved for the day at 8 PM.')}</p>
           )}
         </div>
       )}

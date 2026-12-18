@@ -116,6 +116,8 @@ export interface Organization {
   cashfreeMerchantId?: string;
   /** Public business page lcodesk.in/o/<code> (for payment gateway KYC) */
   publicPageEnabled?: boolean;
+  /** 8 PM day summary to the owner's mobile on WhatsApp (superadmin only; Meta charges per message) */
+  whatsappSummaryEnabled?: boolean;
   /** Owner / legal name as on PAN or GST */
   legalName?: string;
   /** Owner's mobile (also the business phone unless the operator changes it) */

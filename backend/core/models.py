@@ -89,10 +89,14 @@ class ClientIssue(models.Model):
 
 
 class DailySummary(OrgOwnedModel):
-    """The owner's end-of-day numbers (core/daily_summary.py), saved at 9 PM so past days stay as they were."""
+    """The owner's end-of-day numbers (core/daily_summary.py), saved at 8 PM so past days stay as they were."""
 
     date = models.DateField()
     data = models.JSONField(default=dict)
+    # WhatsApp to the owner: sent once per day (a scheduler restart must not send it twice).
+    whatsapp_sent_at = models.DateTimeField(null=True, blank=True)
+    whatsapp_message_id = models.CharField(max_length=100, blank=True)
+    whatsapp_error = models.CharField(max_length=300, blank=True)
 
     class Meta:
         ordering = ["-date"]

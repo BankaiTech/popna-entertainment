@@ -26,6 +26,7 @@ PLATFORM_CONTROLLED = [
     "allowed_settings_tabs", "max_providers", "max_plans",
     "monthly_fee", "plan_customers", "sms_free_per_month", "sms_rate", "sms_credits", "app_language",
     "online_pay_enabled", "cashfree_merchant_id", "public_page_enabled", "legal_name",
+    "whatsapp_summary_enabled",
 ]
 COMPUTED = [
     "industry_type", "subscription_state", "days_left", "providers_used", "plans_used", "internet_sms_available",

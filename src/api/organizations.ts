@@ -99,6 +99,7 @@ function mapOrganization(raw: Record<string, unknown>): Organization {
         onlinePayEnabled: Boolean(o.onlinePayEnabled),
         cashfreeMerchantId: o.cashfreeMerchantId == null ? '' : String(o.cashfreeMerchantId),
         publicPageEnabled: Boolean(o.publicPageEnabled),
+        whatsappSummaryEnabled: Boolean(o.whatsappSummaryEnabled),
         legalName: o.legalName == null ? '' : String(o.legalName),
     };
 }

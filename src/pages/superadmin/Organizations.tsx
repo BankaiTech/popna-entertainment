@@ -35,7 +35,7 @@ const emptyForm = () => {
         name: '', code: '', ownerName: '', ownerUsername: '', ownerPassword: '', ownerMobile: '',
         subscriptionStart: today, subscriptionEnd: addDays(today, 364), maxProviders: '', maxPlans: '',
         monthlyFee: '', planCustomers: '', smsFreePerMonth: '70', smsRate: '0.35', smsCredits: '0',
-        appLanguage: 'ta', onlinePayEnabled: false, cashfreeMerchantId: '', publicPageEnabled: false, legalName: '',
+        appLanguage: 'ta', onlinePayEnabled: false, cashfreeMerchantId: '', publicPageEnabled: false, legalName: '', whatsappSummaryEnabled: false,
     };
 };
 type FormState = ReturnType<typeof emptyForm>;
@@ -196,6 +196,7 @@ const Organizations = () => {
             onlinePayEnabled: Boolean(org.onlinePayEnabled),
             cashfreeMerchantId: org.cashfreeMerchantId ?? '',
             publicPageEnabled: Boolean(org.publicPageEnabled),
+            whatsappSummaryEnabled: Boolean(org.whatsappSummaryEnabled),
             legalName: org.legalName ?? '',
         });
         setFormOpen(true);
@@ -224,6 +225,7 @@ const Organizations = () => {
             // (the server checks both; until then the pay page says "pay your operator").
             onlinePayEnabled: form.onlinePayEnabled,
             publicPageEnabled: form.publicPageEnabled,
+            whatsappSummaryEnabled: form.whatsappSummaryEnabled,
             legalName: form.legalName.trim(),
         };
         const ok = editing
@@ -551,6 +553,18 @@ const Organizations = () => {
                                         <a className="text-blue-600 underline break-all" href={`/o/${form.code.toLowerCase()}`} target="_blank" rel="noreferrer">
                                             https://lcodesk.in/o/{form.code.toLowerCase()}
                                         </a>
+                                    </p>
+                                )}
+                                <label className="flex items-center gap-2 text-sm">
+                                    <input type="checkbox" className="h-4 w-4" checked={form.whatsappSummaryEnabled}
+                                        onChange={(e) => setForm({ ...form, whatsappSummaryEnabled: e.target.checked })} />
+                                    <span>{tr('WhatsApp day summary to the owner at 8 PM')}</span>
+                                </label>
+                                {form.whatsappSummaryEnabled && (
+                                    <p className={`text-xs ${form.ownerMobile.trim() ? 'text-muted-foreground' : 'text-amber-600'}`}>
+                                        {form.ownerMobile.trim()
+                                            ? tr('Goes to the owner mobile. Meta charges about ₹0.14 per message.')
+                                            : tr('Add the owner mobile first.')}
                                     </p>
                                 )}
                             </section>

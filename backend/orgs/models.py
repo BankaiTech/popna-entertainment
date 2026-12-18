@@ -138,6 +138,8 @@ class Organization(TimeStampedModel):
     # merchant's website shows its legal name, contact details and policies. Off until the platform admin turns it on.
     public_page_enabled = models.BooleanField(default=False)
     legal_name = models.CharField(max_length=150, blank=True, help_text="Owner / legal name as on PAN or GST")
+    # 8 PM day summary to the owner's mobile on WhatsApp (Meta charges per message, so the superadmin decides).
+    whatsapp_summary_enabled = models.BooleanField(default=False)
 
     class Meta:
         ordering = ["name"]
