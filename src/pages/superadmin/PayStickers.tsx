@@ -7,30 +7,18 @@ import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import { stickerAdminApi, stickerLabel, type StickerRow } from '@/api/onlinePay';
 import { useLt } from '@/lib/lt';
+import { stickerSheetHtml } from '@/lib/stickerSheet';
 import { showError, showSuccess } from '@/utils/toast';
 
 const PAY_BASE = 'https://lcodesk.in/p/';
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 async function printSheet(rows: StickerRow[], title: string) {
-  const labels = await Promise.all(rows.map(async (r) => {
-    const qr = await QRCode.toDataURL(PAY_BASE + r.code, { errorCorrectionLevel: 'M', margin: 1, width: 240 });
-    return `<div class="l"><img src="${qr}" alt=""><div class="t"><b>${stickerLabel(r.number)}</b>`
-      + `<span class="ta">ஸ்கேன் செய்து கேபிள் கட்டணம் செலுத்துங்கள்</span><span>Scan to pay your cable bill</span>`
-      + `<code>${esc(r.code)}</code></div></div>`;
-  }));
-  const html = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>
-    @page { size: A4; margin: 15.1mm 7.2mm; }
-    * { box-sizing: border-box; } body { margin: 0; font-family: Arial, 'Noto Sans Tamil', sans-serif; }
-    .g { display: grid; grid-template-columns: repeat(3, 63.5mm); grid-auto-rows: 38.1mm; column-gap: 2.5mm; }
-    .l { display: flex; align-items: center; gap: 2mm; padding: 2mm 3mm; overflow: hidden; break-inside: avoid; }
-    .l img { width: 30mm; height: 30mm; }
-    .t { display: flex; flex-direction: column; gap: .8mm; font-size: 7pt; line-height: 1.15; }
-    .t b { font-size: 15pt; letter-spacing: .5pt; } .t .ta { font-size: 6.5pt; } .t code { font-size: 7pt; color: #333; }
-    @media screen { body { padding: 10mm; background: #eee; } .g { background: #fff; padding: 4mm; width: max-content; }
-      .l { outline: 1px dashed #bbb; } }
-  </style></head><body><div class="g">${labels.join('')}</div>
-  <script>window.onload = () => setTimeout(() => window.print(), 300);</script></body></html>`;
+  const labels = await Promise.all(rows.map(async (r) => ({
+    number: stickerLabel(r.number),
+    code: r.code,
+    qr: await QRCode.toDataURL(PAY_BASE + r.code, { errorCorrectionLevel: 'M', margin: 1, width: 240 }),
+  })));
+  const html = stickerSheetHtml(labels, title);
   const w = window.open('', '_blank');
   if (!w) throw new Error('Allow pop-ups for this site to print the stickers.');
   w.document.open();
