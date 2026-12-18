@@ -7,23 +7,18 @@ import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import { stickerAdminApi, stickerLabel, type StickerRow } from '@/api/onlinePay';
 import { useLt } from '@/lib/lt';
-import { stickerSheetHtml } from '@/lib/stickerSheet';
+import { openPrintTab, stickerSheetHtml, writePrintTab } from '@/lib/stickerSheet';
 import { showError, showSuccess } from '@/utils/toast';
 
 const PAY_BASE = 'https://lcodesk.in/p/';
 
-async function printSheet(rows: StickerRow[], title: string) {
+async function printSheet(w: Window, rows: StickerRow[], title: string) {
   const labels = await Promise.all(rows.map(async (r) => ({
     number: stickerLabel(r.number),
     code: r.code,
     qr: await QRCode.toDataURL(PAY_BASE + r.code, { errorCorrectionLevel: 'M', margin: 1, width: 240 }),
   })));
-  const html = stickerSheetHtml(labels, title);
-  const w = window.open('', '_blank');
-  if (!w) throw new Error('Allow pop-ups for this site to print the stickers.');
-  w.document.open();
-  w.document.write(html);
-  w.document.close();
+  writePrintTab(w, stickerSheetHtml(labels, title));
 }
 
 export default function PayStickers() {
@@ -70,9 +65,12 @@ export default function PayStickers() {
   const print = async () => {
     const usable = (rows ?? []).filter((r) => !r.isVoid);
     if (!usable.length) { showError(tr('No stickers in this range.')); return; }
+    let w: Window | null = null;
     try {
-      await printSheet(usable, `LCO Desk stickers ${stickerLabel(usable[0].number)}-${stickerLabel(usable[usable.length - 1].number)}`);
+      w = openPrintTab();   // inside the click: pop-up blockers allow it
+      await printSheet(w, usable, `LCO Desk stickers ${stickerLabel(usable[0].number)}-${stickerLabel(usable[usable.length - 1].number)}`);
     } catch (e) {
+      w?.close();
       showError(e instanceof Error ? tr(e.message) : tr('Could not open the print page.'));
     }
   };

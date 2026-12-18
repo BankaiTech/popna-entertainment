@@ -81,6 +81,9 @@ api = [
     path("pay/<str:code>/orders/<str:order_id>", pay_views.pay_order_status),
     path("stickers", pay_views.sticker_list),
     path("stickers/batch", pay_views.sticker_batch),
+    path("my-stickers", pay_views.my_stickers),
+    path("my-stickers/batches", pay_views.my_sticker_batches),
+    path("my-stickers/batch", pay_views.my_sticker_batch),
     path("online-orders", pay_views.online_orders),
     # Owner's end-of-day summary + phone notifications (core/summary_views.py)
     path("daily-summary", summary_views.summary),

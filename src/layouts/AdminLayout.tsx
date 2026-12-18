@@ -9,7 +9,7 @@ import {
   GitBranch, Store, ChevronDown, ChevronLeft,
   Calendar, Wrench, UserPlus, BarChart3, Activity, MapPin, Map as MapIcon, Wallet, ScissorsLineDashed,
   MessageSquare, MessageSquareWarning,
-  Banknote,
+  Banknote, QrCode,
 } from 'lucide-react';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useOrganizationStore } from '@/store/useOrganizationStore';
@@ -41,6 +41,8 @@ interface SidebarItem {
   employeeOnly?: boolean;
   /** Only for owner / manager */
   adminOnly?: boolean;
+  /** Only when the superadmin switched on QR pay stickers for this operator */
+  onlinePayOnly?: boolean;
 }
 
 const AdminLayout = () => {
@@ -82,6 +84,7 @@ const AdminLayout = () => {
         { path: '/admin/duty', labelKey: 'nav.myDuty', icon: MapPin, moduleKey: 'duty', color: 'text-green-500', employeeOnly: true },
         { path: '/admin/collect', labelKey: 'nav.collect', icon: Wallet, moduleKey: 'collect', color: 'text-blue-500' },
         { path: '/admin/cash', labelKey: 'nav.cashWithStaff', icon: Banknote, moduleKey: 'collect', color: 'text-emerald-600', adminOnly: true },
+        { path: '/admin/pay-stickers', labelKey: 'nav.payStickers', icon: QrCode, moduleKey: 'collect', color: 'text-teal-600', adminOnly: true, onlinePayOnly: true },
         { path: '/admin/live-map', labelKey: 'nav.liveMap', icon: MapIcon, moduleKey: 'live-map', color: 'text-emerald-500', adminOnly: true },
         { path: '/admin/cutoff', labelKey: 'nav.cutoff', icon: ScissorsLineDashed, moduleKey: 'cutoff', color: 'text-red-500', adminOnly: true },
       ],
@@ -130,6 +133,7 @@ const AdminLayout = () => {
         const orgAllowed = isModuleAllowed(item.moduleKey);
         if (item.employeeOnly && role !== 'employee') return false;
         if (item.adminOnly && role !== 'admin') return false;
+        if (item.onlinePayOnly && !currentOrganization?.onlinePayEnabled) return false;
         if (role === 'employee') {
           return orgAllowed && allowedModules?.includes(item.moduleKey);
         }

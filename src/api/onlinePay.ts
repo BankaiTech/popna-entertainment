@@ -68,6 +68,18 @@ export const stickerAdminApi = {
     toCamelCase(unwrapApiData(await apiClient.post('/stickers/batch', { count, label }))),
 };
 
+// ── Owner / manager: their own sticker rolls ──
+export interface MyStickerBatch { first: number; last: number; note: string; madeHere: boolean; madeAt: string; count: number; onBox: number; void: number }
+export interface MyStickerRow { number: number; code: string; batch: string; isVoid: boolean; linked: boolean; customerName: string | null }
+export const myStickersApi = {
+  batches: async (): Promise<{ batches: MyStickerBatch[]; unused: number; batchMax: number; unusedMax: number }> =>
+    toCamelCase(unwrapApiData(await apiClient.get('/my-stickers/batches'))),
+  list: async (start: number, end: number): Promise<{ operator: string; results: MyStickerRow[] }> =>
+    toCamelCase(unwrapApiData(await apiClient.get('/my-stickers', { params: { start, end } }))),
+  make: async (count: number, note: string): Promise<{ first: number; last: number }> =>
+    toCamelCase(unwrapApiData(await apiClient.post('/my-stickers/batch', { count, note }))),
+};
+
 // ── Owner: online payments refunded because the bill was already paid ──
 export interface RefundedOrder { orderId: string; customerId: number; customerName: string; amount: string; status: 'refund_pending' | 'refunded'; paidAt: string | null; note: string }
 export const onlineOrdersApi = {

@@ -195,6 +195,10 @@ class PaySticker(models.Model):
                                   related_name="+")
     linked_at = models.DateTimeField(null=True, blank=True)
     is_void = models.BooleanField(default=False, help_text="Lost / damaged: the QR stops working")
+    # Printed by the operator's owner / manager (belongs to that operator from the start); empty = made by
+    # the platform admin as blank rolls.
+    made_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+                                related_name="+")
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

@@ -33,6 +33,7 @@ import LiveMap from './pages/admin/LiveMap';
 import CutoffList from './pages/admin/CutoffList';
 import CollectRoute from './pages/admin/CollectRoute';
 import CashWithStaff from './pages/admin/CashWithStaff';
+import MyStickers from './pages/admin/MyStickers';
 import InventoryProducts from './pages/admin/InventoryProducts';
 import AdminBranches from './pages/admin/Branches';
 import AdminPointOfSale from './pages/admin/PointOfSale';
@@ -351,6 +352,14 @@ function App() {
             element={
               <ProtectedRoute allowedRoles={['admin']}>
                 <CashWithStaff />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="pay-stickers"
+            element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <MyStickers />
               </ProtectedRoute>
             }
           />

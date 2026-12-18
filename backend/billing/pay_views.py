@@ -164,3 +164,77 @@ def online_orders(request):
     return Response([{"order_id": o.order_id, "customer_id": o.customer_id, "customer_name": o.customer.name,
                       "amount": str(o.amount), "status": o.status, "paid_at": o.paid_at, "note": o.note}
                      for o in rows])
+
+
+# ── Owner / manager: their own sticker rolls ───────────────────────────────────────────────────────────────
+# Stickers made here belong to the operator from the start (no other operator's agent can link them). The
+# superadmin's "Use QR pay stickers" switch must be on: stickers are useless without online payments.
+
+def _sticker_org(request):
+    from rest_framework.exceptions import PermissionDenied
+
+    from core.mixins import require_org
+
+    org = require_org(request.user)
+    if not org.online_pay_enabled:
+        raise PermissionDenied("QR pay stickers are not switched on for your account. Contact LCO Desk.")
+    return org
+
+
+@api_view(["GET"])
+@permission_classes([role_in(*Roles.OFFICE)])
+def my_sticker_batches(request):
+    """This operator's stickers as ranges of consecutive numbers (one per printed batch), newest first."""
+    org = _sticker_org(request)
+    rows = (PaySticker.objects.filter(organization=org).order_by("number")
+            .values_list("number", "batch", "made_by_id", "customer_id", "is_void", "created_at"))
+    ranges = []
+    for number, batch, made_by, customer_id, is_void, created in rows:
+        own = made_by is not None
+        cur = ranges[-1] if ranges else None
+        if cur and number == cur["last"] + 1 and batch == cur["note"] and own == cur["made_here"]:
+            cur["last"] = number
+        else:
+            cur = {"first": number, "last": number, "note": batch, "made_here": own, "made_at": created,
+                   "count": 0, "on_box": 0, "void": 0}
+            ranges.append(cur)
+        cur["count"] += 1
+        cur["on_box"] += customer_id is not None and not is_void
+        cur["void"] += bool(is_void)
+    ranges.reverse()
+    blank = PaySticker.objects.filter(organization=org, customer__isnull=True, is_void=False).count()
+    return Response({"batches": ranges[:200], "unused": blank,
+                     "batch_max": online.OWNER_BATCH_MAX, "unused_max": online.OWNER_BLANK_MAX})
+
+
+@api_view(["GET"])
+@permission_classes([role_in(*Roles.OFFICE)])
+def my_stickers(request):
+    """?start=&end= (at most 500 numbers): this operator's stickers in that range, for printing.
+    Other operators' and unassigned numbers are simply not returned."""
+    org = _sticker_org(request)
+    try:
+        start = int(request.query_params.get("start", 1))
+        end = int(request.query_params.get("end", start))
+    except ValueError:
+        return Response({"detail": "start and end must be numbers."}, status=status.HTTP_400_BAD_REQUEST)
+    if end < start or end - start >= online.OWNER_BATCH_MAX:
+        return Response({"detail": "Choose up to 500 stickers."}, status=status.HTTP_400_BAD_REQUEST)
+    rows = (PaySticker.objects.filter(organization=org, number__gte=start, number__lte=end)
+            .select_related("customer").order_by("number"))
+    return Response({"operator": org.name,
+                     "results": [{"number": s.number, "code": s.code, "batch": s.batch, "is_void": s.is_void,
+                                  "linked": s.customer_id is not None,
+                                  "customer_name": s.customer.name if s.customer_id else None} for s in rows]})
+
+
+@api_view(["POST"])
+@permission_classes([role_in(*Roles.OFFICE)])
+def my_sticker_batch(request):
+    org = _sticker_org(request)
+    try:
+        count = int(request.data.get("count", 0))
+    except (TypeError, ValueError):
+        count = 0
+    first, last = online.create_batch(count, str(request.data.get("note", "")), organization=org, user=request.user)
+    return Response({"first": first, "last": last}, status=status.HTTP_201_CREATED)

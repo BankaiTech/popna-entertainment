@@ -14,7 +14,7 @@ import logging
 import secrets
 from datetime import timedelta
 
-from django.db import transaction
+from django.db import connection, transaction
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
@@ -284,12 +284,32 @@ def unlink_sticker(*, user, customer, void=False):
     return sticker
 
 
+STICKER_NUMBER_LOCK = 734_001          # pg advisory lock id: one batch takes the next numbers at a time
+OWNER_BATCH_MAX = 500                  # an operator makes at most this many in one go
+OWNER_BLANK_MAX = 1000                 # ... and keeps at most this many unused (not on a box) at once
+
+
 @transaction.atomic
-def create_batch(count, label=""):
-    """Platform admin: next `count` sticker numbers, blank, ready to print."""
-    if not 1 <= count <= 2000:
-        raise ValidationError({"count": "Make 1 to 2000 stickers at a time."})
-    last = PaySticker.objects.select_for_update().order_by("-number").values_list("number", flat=True).first() or 0
-    stickers = [PaySticker(number=last + i + 1, batch=label[:40]) for i in range(count)]
+def create_batch(count, label="", *, organization=None, user=None):
+    """Next `count` sticker numbers, blank, ready to print.
+    Platform admin: no organization (any operator's agent can link them; the first link decides the owner).
+    Owner / manager: organization set, so only that operator's agents can ever link them."""
+    limit = OWNER_BATCH_MAX if organization is not None else 2000
+    if not 1 <= count <= limit:
+        raise ValidationError({"count": f"Make 1 to {limit} stickers at a time."})
+    if organization is not None:
+        blank = PaySticker.objects.filter(organization=organization, customer__isnull=True, is_void=False).count()
+        if blank + count > OWNER_BLANK_MAX:
+            raise ValidationError({"count": f"You already have {blank} unused stickers. Use those first "
+                                            f"(at most {OWNER_BLANK_MAX} unused at a time)."})
+    # Two batches at the same moment must not take the same numbers: one waits for the other.
+    if connection.vendor == "postgresql":
+        with connection.cursor() as cur:
+            cur.execute("SELECT pg_advisory_xact_lock(%s)", [STICKER_NUMBER_LOCK])
+    last = PaySticker.objects.order_by("-number").values_list("number", flat=True).first() or 0
+    stickers = [PaySticker(number=last + i + 1, batch=label[:40], organization=organization, made_by=user)
+                for i in range(count)]
     PaySticker.objects.bulk_create(stickers)
+    if user is not None and organization is not None:
+        audit(user, "stickers_made", organization, first=last + 1, last=last + count)
     return last + 1, last + count
