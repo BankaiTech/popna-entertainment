@@ -7,12 +7,13 @@ import { customerPortalApi, type PortalPayInfo } from '@/api/customerPortal';
 import type { OrderView } from '@/api/onlinePay';
 import { startCheckout } from '@/lib/payHandoff';
 import { useLt } from '@/lib/lt';
-import { rupees } from './portalShared';
+import { fmtDate, rupees } from './portalShared';
 
 const POLL_MS = 2500;
 const POLL_FOR_MS = 120_000;
 
-export default function PayOnline({ unpaid, onPaid }: { unpaid: boolean; onPaid: () => void }) {
+/** internet: broadband may also renew early (last 15 days before expiry), even with no bill yet. */
+export default function PayOnline({ unpaid, internet = false, onPaid }: { unpaid: boolean; internet?: boolean; onPaid: () => void }) {
   const tr = useLt();
   const [params, setParams] = useSearchParams();
   const returnedOrder = params.get('order_id');
@@ -24,9 +25,9 @@ export default function PayOnline({ unpaid, onPaid }: { unpaid: boolean; onPaid:
   const pollStart = useRef(0);
 
   useEffect(() => {
-    if (!unpaid) { setInfo(null); return; }
+    if (!unpaid && !internet) { setInfo(null); return; }
     customerPortalApi.payInfo().then(setInfo).catch(() => setInfo({ state: 'unavailable' }));
-  }, [unpaid]);
+  }, [unpaid, internet]);
 
   // Back from Cashfree: ask until LCO Desk (which asks Cashfree) has an answer.
   const check = useCallback(async (orderId: string) => {
@@ -136,7 +137,7 @@ export default function PayOnline({ unpaid, onPaid }: { unpaid: boolean; onPaid:
     );
   }
 
-  if (!unpaid) return null;
+  if (!unpaid && !(internet && info?.state === 'due')) return null;
   if (!info || info.state !== 'due') {
     return (
       <p className="text-xs text-gray-500 px-1">
@@ -153,8 +154,15 @@ export default function PayOnline({ unpaid, onPaid }: { unpaid: boolean; onPaid:
         className="w-full h-12 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-semibold text-base inline-flex items-center justify-center gap-2"
       >
         {starting && <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />}
-        {starting ? tr('Opening payment…') : tr('Pay {{amount}} online', { amount: rupees(info.amount || '0') })}
+        {starting ? tr('Opening payment…')
+          : internet ? tr('Renew online · {{amount}}', { amount: rupees(info.amount || '0') })
+            : tr('Pay {{amount}} online', { amount: rupees(info.amount || '0') })}
       </button>
+      {internet && info.renewsTo && (
+        <p className="text-sm text-gray-700 dark:text-gray-200 px-1">
+          {tr('After paying: valid till {{date}}', { date: fmtDate(info.renewsTo) })}
+        </p>
+      )}
       {startError && <p className="text-sm text-red-600" role="alert">{startError}</p>}
       <p className="text-xs text-gray-500 px-1">
         {tr('GPay, PhonePe, Paytm, any UPI app, or card. Secured by Cashfree.')} {tr('Payments go directly to your cable operator.')}

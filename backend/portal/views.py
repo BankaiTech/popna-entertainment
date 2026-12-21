@@ -240,11 +240,7 @@ def pay(request):
     customer = request.user.customer
     require_service(customer)
     if request.method == "GET":
-        state, bill = online.online_state(customer)
-        data = {"state": state}
-        if bill is not None:
-            data.update(amount=str(bill.balance), period=bill.period.isoformat(), mode=cf.mode())
-        return Response(data)
+        return Response(online.quote(customer))
     throttle = OrderThrottle()
     if not throttle.allow_request(request, None):
         return Response({"detail": "Too many tries. Please wait a minute."}, status=429)

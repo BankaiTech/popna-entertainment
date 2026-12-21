@@ -18,6 +18,9 @@ export interface PayInfo {
   period?: string;
   dueDate?: string;
   mode?: 'sandbox' | 'production';
+  /** Internet: expiry now, and after this payment */
+  validUntil?: string | null;
+  renewsTo?: string;
 }
 export type OrderStatus = 'created' | 'paid' | 'refund_pending' | 'refunded' | 'expired';
 export interface OrderView {

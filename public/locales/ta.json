@@ -3422,5 +3422,15 @@
   "Opening the payment page…": "பணம் செலுத்தும் பக்கம் திறக்கிறது…",
   "Pay {{amount}} online": "{{amount}} ஆன்லைனில் செலுத்து",
   "Too many tries. Please wait a minute.": "பல முறை முயற்சித்துவிட்டீர்கள். ஒரு நிமிடம் காத்திருக்கவும்.",
-  "Payment not completed. If money was taken from your account, it will show here within a few minutes.": "பணம் செலுத்தல் முடியவில்லை. உங்கள் கணக்கிலிருந்து பணம் எடுக்கப்பட்டிருந்தால், சில நிமிடங்களில் இங்கே காட்டப்படும்."
+  "Payment not completed. If money was taken from your account, it will show here within a few minutes.": "பணம் செலுத்தல் முடியவில்லை. உங்கள் கணக்கிலிருந்து பணம் எடுக்கப்பட்டிருந்தால், சில நிமிடங்களில் இங்கே காட்டப்படும்.",
+  "Get a notification on this phone for each new sign-up": "ஒவ்வொரு புதிய பதிவுக்கும் இந்த போனில் அறிவிப்பு பெறுங்கள்",
+  "New sign-up notifications on this phone: On": "புதிய பதிவு அறிவிப்புகள் இந்த போனில்: இயக்கத்தில்",
+  "Done. You will get a notification on this phone for each new sign-up.": "முடிந்தது. ஒவ்வொரு புதிய பதிவுக்கும் இந்த போனில் அறிவிப்பு வரும்.",
+  "SMS sending is stopped for this account by LCO Desk. Contact LCO Desk.": "இந்த கணக்கிற்கான SMS அனுப்புதல் LCO Desk-ஆல் நிறுத்தப்பட்டுள்ளது. LCO Desk-ஐ தொடர்பு கொள்ளவும்.",
+  "SMS sending": "SMS அனுப்புதல்",
+  "Off: no SMS is sent or charged for this operator. The owner sees a note.": "அணைத்தால்: இந்த ஆபரேட்டருக்கு எந்த SMS-உம் அனுப்பப்படாது, கட்டணமும் இல்லை. உரிமையாளருக்கு ஒரு குறிப்பு தெரியும்.",
+  "Valid till {{date}}": "{{date}} வரை செல்லுபடியாகும்",
+  "After paying: valid till {{date}}": "பணம் செலுத்திய பிறகு: {{date}} வரை செல்லுபடியாகும்",
+  "Renew online · {{amount}}": "ஆன்லைனில் ரீசார்ஜ் · {{amount}}",
+  "Your plan is active till {{date}}.": "உங்கள் திட்டம் {{date}} வரை செயலில் உள்ளது."
 }

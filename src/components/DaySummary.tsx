@@ -2,62 +2,16 @@
 // "send me this at 8 PM" phone notification switch. Backend: core/daily_summary.py.
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Bell, BellOff, Loader2 } from 'lucide-react';
 import { dailySummaryApi, type DaySummaryResponse } from '@/api/dailySummary';
-import { disablePush, enablePush, pushState, type PushState } from '@/lib/push';
+import PushSwitch from '@/components/PushSwitch';
 import { useLt } from '@/lib/lt';
 import i18n from '@/i18n';
-import { showError, showSuccess } from '@/utils/toast';
 
 const rs = (v: string | number | undefined) => `₹${Number(v ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
 const todayIso = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
-
-function PushSwitch() {
-  const tr = useLt();
-  const [state, setState] = useState<PushState | null>(null);
-  const [busy, setBusy] = useState(false);
-  useEffect(() => { pushState().then(setState).catch(() => setState('unsupported')); }, []);
-  if (state === null || state === 'off-server') return null; // not set up on the server yet: say nothing
-
-  const toggle = async () => {
-    setBusy(true);
-    try {
-      const next = state === 'on' ? await disablePush() : await enablePush();
-      setState(next);
-      if (next === 'on') showSuccess(tr('Done. You will get this summary on this phone at 8 PM.'));
-      if (next === 'blocked') showError(tr('Notifications are blocked for this site. Allow them in the browser settings.'));
-    } catch (e) {
-      showError(e instanceof Error ? e.message : tr('Could not turn on notifications.'));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const hint: Partial<Record<PushState, string>> = {
-    'ios-install': tr('On iPhone: tap Share, then "Add to Home Screen", and open LCO Desk from there to get notifications.'),
-    unsupported: tr('This browser cannot show notifications. Use Chrome on Android, or the installed app.'),
-    blocked: tr('Notifications are blocked for this site. Allow them in the browser settings.'),
-  };
-  return (
-    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted/50 p-3 text-sm">
-      <span className="inline-flex items-center gap-2 min-w-0">
-        {state === 'on' ? <Bell className="w-4 h-4 text-green-600 shrink-0" aria-hidden="true" />
-          : <BellOff className="w-4 h-4 text-muted-foreground shrink-0" aria-hidden="true" />}
-        <span>{hint[state] ?? (state === 'on' ? tr('8 PM summary on this phone: On') : tr('Get this summary on this phone at 8 PM'))}</span>
-      </span>
-      {(state === 'on' || state === 'off') && (
-        <button type="button" onClick={toggle} disabled={busy}
-          className={`min-h-[36px] px-3 rounded-lg text-sm font-semibold ${state === 'on'
-            ? 'border border-border hover:bg-muted' : 'bg-blue-600 hover:bg-blue-700 text-white'}`}>
-          {busy ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : state === 'on' ? tr('Turn off') : tr('Turn on')}
-        </button>
-      )}
-    </div>
-  );
-}
 
 export default function DaySummaryCard() {
   const tr = useLt();
@@ -157,7 +111,7 @@ export default function DaySummaryCard() {
           )}
         </div>
       )}
-      <PushSwitch />
+      <PushSwitch offLabel={tr('Get this summary on this phone at 8 PM')} onLabel={tr('8 PM summary on this phone: On')} doneMessage={tr('Done. You will get this summary on this phone at 8 PM.')} />
     </section>
   );
 }

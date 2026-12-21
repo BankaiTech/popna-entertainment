@@ -23,7 +23,7 @@ export function stickerSheetHtml(labels: StickerLabel[], title: string, autoPrin
   const op = brand ? `<i class="op">${esc(brand)}</i>` : '';
   const cells = labels.map((l) => `<div class="l">
     <div class="top"><img src="${l.qr}" alt=""><div class="t">${op}<b>${esc(l.number)}</b>
-      <span class="ta">ஸ்கேன் செய்து கேபிள் கட்டணம் செலுத்துங்கள்</span><span>Scan to pay your cable bill</span>
+      <span class="ta">ஸ்கேன் செய்து பில் கட்டுங்கள் / ரீசார்ஜ் செய்யுங்கள்</span><span>Scan to pay your bill or recharge</span>
       <code>${esc(l.code)}</code></div></div>
     <div class="cam">${CAMERA_ICON}<div><span class="ta">மொபைல் கேமரா மூலம் ஸ்கேன் செய்யுங்கள்</span>
       <span>Scan with your phone camera</span></div></div>

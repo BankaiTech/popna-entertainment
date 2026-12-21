@@ -3421,5 +3421,15 @@
   "Opening the payment page…": "भुगतान पेज खुल रहा है…",
   "Pay {{amount}} online": "{{amount}} ऑनलाइन भुगतान करें",
   "Too many tries. Please wait a minute.": "बहुत बार कोशिश की गई। एक मिनट रुकें।",
-  "Payment not completed. If money was taken from your account, it will show here within a few minutes.": "भुगतान पूरा नहीं हुआ। अगर आपके खाते से पैसे कटे हैं, तो कुछ मिनटों में यहाँ दिखेंगे।"
+  "Payment not completed. If money was taken from your account, it will show here within a few minutes.": "भुगतान पूरा नहीं हुआ। अगर आपके खाते से पैसे कटे हैं, तो कुछ मिनटों में यहाँ दिखेंगे।",
+  "Get a notification on this phone for each new sign-up": "हर नए साइन-अप पर इस फ़ोन पर सूचना पाएँ",
+  "New sign-up notifications on this phone: On": "नए साइन-अप की सूचनाएँ इस फ़ोन पर: चालू",
+  "Done. You will get a notification on this phone for each new sign-up.": "हो गया। हर नए साइन-अप पर इस फ़ोन पर सूचना आएगी।",
+  "SMS sending is stopped for this account by LCO Desk. Contact LCO Desk.": "इस खाते के लिए SMS भेजना LCO Desk ने रोक दिया है। LCO Desk से संपर्क करें।",
+  "SMS sending": "SMS भेजना",
+  "Off: no SMS is sent or charged for this operator. The owner sees a note.": "बंद: इस ऑपरेटर के लिए कोई SMS नहीं भेजा जाएगा, न शुल्क लगेगा। मालिक को एक सूचना दिखेगी।",
+  "Valid till {{date}}": "{{date}} तक मान्य",
+  "After paying: valid till {{date}}": "भुगतान के बाद: {{date}} तक मान्य",
+  "Renew online · {{amount}}": "ऑनलाइन रिन्यू करें · {{amount}}",
+  "Your plan is active till {{date}}.": "आपका प्लान {{date}} तक चालू है।"
 }

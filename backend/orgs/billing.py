@@ -19,6 +19,7 @@ from .models import Organization, PlatformPayment
 
 log = logging.getLogger(__name__)
 
+SMS_STOPPED_ERROR = "SMS sending is stopped for this account by LCO Desk. Contact LCO Desk."
 NO_BALANCE_ERROR = "No SMS balance: this month's free SMS are used up. Buy SMS in Settings > Plan & SMS, then retry."
 UPI_APPS = ("gpay", "phonepe", "paytm", "bhim")
 

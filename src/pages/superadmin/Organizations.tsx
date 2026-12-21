@@ -35,7 +35,7 @@ const emptyForm = () => {
         name: '', code: '', ownerName: '', ownerUsername: '', ownerPassword: '', ownerMobile: '',
         subscriptionStart: today, subscriptionEnd: addDays(today, 364), maxProviders: '', maxPlans: '',
         monthlyFee: '', planCustomers: '', smsFreePerMonth: '70', smsRate: '0.35', smsCredits: '0',
-        appLanguage: 'ta', onlinePayEnabled: false, cashfreeMerchantId: '', publicPageEnabled: false, legalName: '', whatsappSummaryEnabled: false,
+        appLanguage: 'ta', onlinePayEnabled: false, cashfreeMerchantId: '', publicPageEnabled: false, legalName: '', whatsappSummaryEnabled: false, smsEnabled: true,
     };
 };
 type FormState = ReturnType<typeof emptyForm>;
@@ -197,6 +197,7 @@ const Organizations = () => {
             cashfreeMerchantId: org.cashfreeMerchantId ?? '',
             publicPageEnabled: Boolean(org.publicPageEnabled),
             whatsappSummaryEnabled: Boolean(org.whatsappSummaryEnabled),
+            smsEnabled: org.smsEnabled !== false,
             legalName: org.legalName ?? '',
         });
         setFormOpen(true);
@@ -226,6 +227,7 @@ const Organizations = () => {
             onlinePayEnabled: form.onlinePayEnabled,
             publicPageEnabled: form.publicPageEnabled,
             whatsappSummaryEnabled: form.whatsappSummaryEnabled,
+            smsEnabled: form.smsEnabled,
             legalName: form.legalName.trim(),
         };
         const ok = editing
@@ -554,6 +556,14 @@ const Organizations = () => {
                                             https://lcodesk.in/o/{form.code.toLowerCase()}
                                         </a>
                                     </p>
+                                )}
+                                <label className="flex items-center gap-2 text-sm">
+                                    <input type="checkbox" className="h-4 w-4" checked={form.smsEnabled}
+                                        onChange={(e) => setForm({ ...form, smsEnabled: e.target.checked })} />
+                                    <span>{tr('SMS sending')}</span>
+                                </label>
+                                {!form.smsEnabled && (
+                                    <p className="text-xs text-amber-600">{tr('Off: no SMS is sent or charged for this operator. The owner sees a note.')}</p>
                                 )}
                                 <label className="flex items-center gap-2 text-sm">
                                     <input type="checkbox" className="h-4 w-4" checked={form.whatsappSummaryEnabled}

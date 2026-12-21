@@ -7,6 +7,7 @@ import { Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { UserPlus, Trash2, Phone, MessageCircle, MapPin, Mail, RefreshCw } from 'lucide-react';
 import Button from '@/components/ui/Button';
+import PushSwitch from '@/components/PushSwitch';
 import { Card, CardContent } from '@/components/ui/Card';
 import {
   signupRequestsApi, SIGNUP_STATUSES, type SignupRequest, type SignupStatus,
@@ -26,6 +27,25 @@ const STATUS_STYLE: Record<SignupStatus, string> = {
 const LANGUAGE_NAMES: Record<string, string> = {
   en: 'English', ta: 'தமிழ்', hi: 'हिन्दी', te: 'తెలుగు', kn: 'ಕನ್ನಡ', ml: 'മലയാളം',
 };
+
+/**
+ * First WhatsApp message to someone who signed up, in the language they picked on the form (Tamil if none).
+ * WhatsApp only fills the message box when the link carries ?text=...
+ */
+const WA_GREETING: Record<string, (name: string, business: string) => string> = {
+  ta: (n, b) => `வணக்கம் ${n}! LCO Desk-இலிருந்து தொடர்பு கொள்கிறோம். ${b} சார்பாக LCO Desk-இல் பதிவு செய்ததற்கு நன்றி. உங்கள் கேபிள் பில்லிங் மற்றும் வசூலை LCO Desk எப்படி எளிதாக்கும் என்று காட்ட, உங்களுக்கு எப்போது பேச வசதியாக இருக்கும்?`,
+  en: (n, b) => `Hello ${n}! This is the LCO Desk team. Thank you for signing up ${b} on LCO Desk. When is a good time to talk, so we can show you how LCO Desk makes your billing and collection easy?`,
+  hi: (n, b) => `नमस्ते ${n}! हम LCO Desk टीम से बात कर रहे हैं। ${b} के लिए LCO Desk पर साइन अप करने के लिए धन्यवाद। LCO Desk आपकी बिलिंग और कलेक्शन को कैसे आसान बनाता है, यह दिखाने के लिए आपसे बात करने का सही समय क्या होगा?`,
+  te: (n, b) => `నమస్కారం ${n}! మేము LCO Desk టీమ్ నుండి సంప్రదిస్తున్నాము. ${b} తరఫున LCO Desk‌లో సైన్ అప్ చేసినందుకు ధన్యవాదాలు. LCO Desk మీ బిల్లింగ్, వసూలును ఎలా సులభం చేస్తుందో చూపించడానికి మీతో మాట్లాడటానికి ఏ సమయం అనుకూలం?`,
+  kn: (n, b) => `ನಮಸ್ಕಾರ ${n}! ನಾವು LCO Desk ತಂಡದಿಂದ ಸಂಪರ್ಕಿಸುತ್ತಿದ್ದೇವೆ. ${b} ಪರವಾಗಿ LCO Desk ನಲ್ಲಿ ಸೈನ್ ಅಪ್ ಮಾಡಿದ್ದಕ್ಕೆ ಧನ್ಯವಾದಗಳು. LCO Desk ನಿಮ್ಮ ಬಿಲ್ಲಿಂಗ್ ಮತ್ತು ವಸೂಲಿಯನ್ನು ಹೇಗೆ ಸುಲಭಗೊಳಿಸುತ್ತದೆ ಎಂದು ತೋರಿಸಲು ನಿಮ್ಮೊಂದಿಗೆ ಮಾತನಾಡಲು ಯಾವ ಸಮಯ ಅನುಕೂಲ?`,
+  ml: (n, b) => `നമസ്കാരം ${n}! ഞങ്ങൾ LCO Desk ടീമിൽ നിന്നാണ് ബന്ധപ്പെടുന്നത്. ${b} എന്ന പേരിൽ LCO Desk-ൽ സൈൻ അപ്പ് ചെയ്തതിന് നന്ദി. LCO Desk നിങ്ങളുടെ ബില്ലിംഗും കളക്ഷനും എങ്ങനെ എളുപ്പമാക്കുന്നു എന്ന് കാണിക്കാൻ സംസാരിക്കാൻ ഏത് സമയമാണ് സൗകര്യം?`,
+};
+
+function whatsappLink(mobile: string, name: string, business: string, language?: string | null) {
+  const greet = WA_GREETING[language && WA_GREETING[language] ? language : 'ta'];
+  const text = greet(name.trim() || business.trim(), business.trim() || name.trim());
+  return `https://wa.me/91${mobile}?text=${encodeURIComponent(text)}`;
+}
 
 export default function SignupRequests() {
   const tr = useLt();
@@ -112,6 +132,13 @@ export default function SignupRequests() {
         </Button>
       </div>
 
+      <PushSwitch
+        className=""
+        offLabel={tr('Get a notification on this phone for each new sign-up')}
+        onLabel={tr('New sign-up notifications on this phone: On')}
+        doneMessage={tr('Done. You will get a notification on this phone for each new sign-up.')}
+      />
+
       <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
         {(['all', ...SIGNUP_STATUSES] as const).map((s) => (
           <button
@@ -135,7 +162,7 @@ export default function SignupRequests() {
       ) : (
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
           {visible.map((r) => {
-            const wa = `https://wa.me/91${r.mobile}`;
+            const wa = whatsappLink(r.mobile, r.name, r.businessName, r.language);
             return (
               <Card key={r.id} className="min-w-0">
                 <CardContent className="p-4 space-y-3">

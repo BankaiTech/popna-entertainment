@@ -3421,5 +3421,15 @@
   "Opening the payment page…": "చెల్లింపు పేజీ తెరుస్తోంది…",
   "Pay {{amount}} online": "{{amount}} ఆన్‌లైన్‌లో చెల్లించండి",
   "Too many tries. Please wait a minute.": "చాలాసార్లు ప్రయత్నించారు. ఒక నిమిషం ఆగండి.",
-  "Payment not completed. If money was taken from your account, it will show here within a few minutes.": "చెల్లింపు పూర్తి కాలేదు. మీ ఖాతా నుండి డబ్బు తీసుకుంటే, కొన్ని నిమిషాల్లో ఇక్కడ కనిపిస్తుంది."
+  "Payment not completed. If money was taken from your account, it will show here within a few minutes.": "చెల్లింపు పూర్తి కాలేదు. మీ ఖాతా నుండి డబ్బు తీసుకుంటే, కొన్ని నిమిషాల్లో ఇక్కడ కనిపిస్తుంది.",
+  "Get a notification on this phone for each new sign-up": "ప్రతి కొత్త సైన్-అప్‌కు ఈ ఫోన్‌లో నోటిఫికేషన్ పొందండి",
+  "New sign-up notifications on this phone: On": "కొత్త సైన్-అప్ నోటిఫికేషన్లు ఈ ఫోన్‌లో: ఆన్",
+  "Done. You will get a notification on this phone for each new sign-up.": "అయింది. ప్రతి కొత్త సైన్-అప్‌కు ఈ ఫోన్‌లో నోటిఫికేషన్ వస్తుంది.",
+  "SMS sending is stopped for this account by LCO Desk. Contact LCO Desk.": "ఈ ఖాతాకు SMS పంపడం LCO Desk నిలిపివేసింది. LCO Desk‌ను సంప్రదించండి.",
+  "SMS sending": "SMS పంపడం",
+  "Off: no SMS is sent or charged for this operator. The owner sees a note.": "ఆఫ్: ఈ ఆపరేటర్‌కు SMS పంపబడదు, ఛార్జీ ఉండదు. యజమానికి ఒక నోట్ కనిపిస్తుంది.",
+  "Valid till {{date}}": "{{date}} వరకు చెల్లుబాటు",
+  "After paying: valid till {{date}}": "చెల్లించిన తర్వాత: {{date}} వరకు చెల్లుబాటు",
+  "Renew online · {{amount}}": "ఆన్‌లైన్‌లో రీన్యూ · {{amount}}",
+  "Your plan is active till {{date}}.": "మీ ప్లాన్ {{date}} వరకు యాక్టివ్‌గా ఉంది."
 }

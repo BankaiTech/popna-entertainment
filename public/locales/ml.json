@@ -3421,5 +3421,15 @@
   "Opening the payment page…": "പേയ്മെന്റ് പേജ് തുറക്കുന്നു…",
   "Pay {{amount}} online": "{{amount}} ഓൺലൈനായി അടയ്ക്കുക",
   "Too many tries. Please wait a minute.": "പലതവണ ശ്രമിച്ചു. ഒരു മിനിറ്റ് കാത്തിരിക്കുക.",
-  "Payment not completed. If money was taken from your account, it will show here within a few minutes.": "പേയ്മെന്റ് പൂർത്തിയായില്ല. നിങ്ങളുടെ അക്കൗണ്ടിൽ നിന്ന് പണം എടുത്തിട്ടുണ്ടെങ്കിൽ, കുറച്ച് മിനിറ്റിനുള്ളിൽ ഇവിടെ കാണിക്കും."
+  "Payment not completed. If money was taken from your account, it will show here within a few minutes.": "പേയ്മെന്റ് പൂർത്തിയായില്ല. നിങ്ങളുടെ അക്കൗണ്ടിൽ നിന്ന് പണം എടുത്തിട്ടുണ്ടെങ്കിൽ, കുറച്ച് മിനിറ്റിനുള്ളിൽ ഇവിടെ കാണിക്കും.",
+  "Get a notification on this phone for each new sign-up": "ഓരോ പുതിയ സൈൻ-അപ്പിനും ഈ ഫോണിൽ അറിയിപ്പ് നേടുക",
+  "New sign-up notifications on this phone: On": "പുതിയ സൈൻ-അപ്പ് അറിയിപ്പുകൾ ഈ ഫോണിൽ: ഓൺ",
+  "Done. You will get a notification on this phone for each new sign-up.": "ശരി. ഓരോ പുതിയ സൈൻ-അപ്പിനും ഈ ഫോണിൽ അറിയിപ്പ് വരും.",
+  "SMS sending is stopped for this account by LCO Desk. Contact LCO Desk.": "ഈ അക്കൗണ്ടിനായുള്ള SMS അയയ്ക്കൽ LCO Desk നിർത്തിവച്ചിരിക്കുന്നു. LCO Desk-നെ ബന്ധപ്പെടുക.",
+  "SMS sending": "SMS അയയ്ക്കൽ",
+  "Off: no SMS is sent or charged for this operator. The owner sees a note.": "ഓഫ്: ഈ ഓപ്പറേറ്റർക്ക് SMS അയയ്ക്കില്ല, ചാർജും ഇല്ല. ഉടമയ്ക്ക് ഒരു കുറിപ്പ് കാണാം.",
+  "Valid till {{date}}": "{{date}} വരെ സാധുത",
+  "After paying: valid till {{date}}": "പണമടച്ച ശേഷം: {{date}} വരെ സാധുത",
+  "Renew online · {{amount}}": "ഓൺലൈനായി പുതുക്കുക · {{amount}}",
+  "Your plan is active till {{date}}.": "നിങ്ങളുടെ പ്ലാൻ {{date}} വരെ സജീവമാണ്."
 }

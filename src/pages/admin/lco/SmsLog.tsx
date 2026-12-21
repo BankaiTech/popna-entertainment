@@ -5,6 +5,7 @@ import { smsLogApi, type SmsLogFilters, type SmsLogPage, type SmsSummary, type S
 import { useLt } from '@/lib/lt';
 import { showError, showSuccess } from '@/utils/toast';
 import { useAuthStore } from '@/store/useAuthStore';
+import SmsStoppedNote from '@/components/SmsStoppedNote';
 
 const PAGE = 50;
 const input = 'h-10 rounded-lg border border-border bg-background px-3 text-sm min-w-0';
@@ -131,6 +132,8 @@ const SmsLog = () => {
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} /> {tr('Refresh')}
         </button>
       </div>
+
+      <SmsStoppedNote />
 
       {summary && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">

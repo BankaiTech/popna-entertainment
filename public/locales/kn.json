@@ -3421,5 +3421,15 @@
   "Opening the payment page…": "ಪಾವತಿ ಪುಟ ತೆರೆಯುತ್ತಿದೆ…",
   "Pay {{amount}} online": "{{amount}} ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಪಾವತಿಸಿ",
   "Too many tries. Please wait a minute.": "ಹಲವು ಬಾರಿ ಪ್ರಯತ್ನಿಸಿದ್ದೀರಿ. ಒಂದು ನಿಮಿಷ ಕಾಯಿರಿ.",
-  "Payment not completed. If money was taken from your account, it will show here within a few minutes.": "ಪಾವತಿ ಪೂರ್ಣಗೊಂಡಿಲ್ಲ. ನಿಮ್ಮ ಖಾತೆಯಿಂದ ಹಣ ಕಡಿತವಾಗಿದ್ದರೆ, ಕೆಲವು ನಿಮಿಷಗಳಲ್ಲಿ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ."
+  "Payment not completed. If money was taken from your account, it will show here within a few minutes.": "ಪಾವತಿ ಪೂರ್ಣಗೊಂಡಿಲ್ಲ. ನಿಮ್ಮ ಖಾತೆಯಿಂದ ಹಣ ಕಡಿತವಾಗಿದ್ದರೆ, ಕೆಲವು ನಿಮಿಷಗಳಲ್ಲಿ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ.",
+  "Get a notification on this phone for each new sign-up": "ಪ್ರತಿ ಹೊಸ ಸೈನ್-ಅಪ್‌ಗೆ ಈ ಫೋನ್‌ನಲ್ಲಿ ಅಧಿಸೂಚನೆ ಪಡೆಯಿರಿ",
+  "New sign-up notifications on this phone: On": "ಹೊಸ ಸೈನ್-ಅಪ್ ಅಧಿಸೂಚನೆಗಳು ಈ ಫೋನ್‌ನಲ್ಲಿ: ಆನ್",
+  "Done. You will get a notification on this phone for each new sign-up.": "ಆಯಿತು. ಪ್ರತಿ ಹೊಸ ಸೈನ್-ಅಪ್‌ಗೆ ಈ ಫೋನ್‌ನಲ್ಲಿ ಅಧಿಸೂಚನೆ ಬರುತ್ತದೆ.",
+  "SMS sending is stopped for this account by LCO Desk. Contact LCO Desk.": "ಈ ಖಾತೆಗೆ SMS ಕಳುಹಿಸುವುದನ್ನು LCO Desk ನಿಲ್ಲಿಸಿದೆ. LCO Desk ಅನ್ನು ಸಂಪರ್ಕಿಸಿ.",
+  "SMS sending": "SMS ಕಳುಹಿಸುವಿಕೆ",
+  "Off: no SMS is sent or charged for this operator. The owner sees a note.": "ಆಫ್: ಈ ಆಪರೇಟರ್‌ಗೆ ಯಾವುದೇ SMS ಕಳುಹಿಸುವುದಿಲ್ಲ, ಶುಲ್ಕವೂ ಇಲ್ಲ. ಮಾಲೀಕರಿಗೆ ಒಂದು ಸೂಚನೆ ಕಾಣುತ್ತದೆ.",
+  "Valid till {{date}}": "{{date}} ವರೆಗೆ ಮಾನ್ಯ",
+  "After paying: valid till {{date}}": "ಪಾವತಿಯ ನಂತರ: {{date}} ವರೆಗೆ ಮಾನ್ಯ",
+  "Renew online · {{amount}}": "ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ನವೀಕರಿಸಿ · {{amount}}",
+  "Your plan is active till {{date}}.": "ನಿಮ್ಮ ಪ್ಲಾನ್ {{date}} ವರೆಗೆ ಸಕ್ರಿಯವಾಗಿದೆ."
 }

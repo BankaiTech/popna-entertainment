@@ -31,6 +31,9 @@ export interface PortalPayInfo {
   amount?: string;
   period?: string;
   mode?: 'sandbox' | 'production';
+  /** Internet: expiry now, and after this payment */
+  validUntil?: string | null;
+  renewsTo?: string;
 }
 
 export interface PortalProfile {

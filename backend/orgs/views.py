@@ -28,6 +28,7 @@ from core.mixins import require_org_member
 from core.permissions import ReadWriteRoles, Roles, role_in
 from customers.models import Customer
 
+from . import signup_notify
 from .models import Distributor, Organization, PlatformPayment, SignupRequest
 from . import billing as platform_billing
 from .pricing import plan_summary
@@ -255,8 +256,9 @@ class SignupRequestViewSet(
                     setattr(recent, field, value)
             recent.submit_count += 1
             recent.save()
+            signup_notify.notify(recent, again=True)
         else:
-            SignupRequest.objects.create(**data)
+            signup_notify.notify(SignupRequest.objects.create(**data))
         # Never echo stored data back to an anonymous caller.
         return Response({"ok": True}, status=status.HTTP_201_CREATED)
 

@@ -31,6 +31,7 @@ export default function PayPage() {
 
   const locale = `${(i18n.language || 'en').slice(0, 2)}-IN`;
   const rupees = (v?: string) => `₹${Number(v || 0).toLocaleString('en-IN')}`;
+  const day = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
   const month = (iso?: string) => (iso ? new Date(`${iso}T00:00:00`).toLocaleDateString(locale, { month: 'long', year: 'numeric' }) : '');
 
   const loadInfo = useCallback(() => {
@@ -164,6 +165,12 @@ export default function PayPage() {
                       {info.service === 'internet' ? tr('Internet renewal') : tr('Cable bill for {{month}}', { month: month(info.period) })}
                     </p>
                     <p className="text-4xl font-extrabold text-gray-900 dark:text-gray-50 mt-1">{rupees(info.amount)}</p>
+                    {info.service === 'internet' && info.renewsTo && (
+                      <p className="text-sm text-gray-700 dark:text-gray-200 mt-2">
+                        {info.validUntil && <>{tr('Valid till {{date}}', { date: day(info.validUntil) })}<br /></>}
+                        <b>{tr('After paying: valid till {{date}}', { date: day(info.renewsTo) })}</b>
+                      </p>
+                    )}
                   </div>
                   <Button onClick={pay} disabled={paying} className="w-full min-h-[52px] text-base">
                     {paying ? <><Loader2 className="w-5 h-5 mr-2 animate-spin" aria-hidden="true" />{tr('Opening payment…')}</>

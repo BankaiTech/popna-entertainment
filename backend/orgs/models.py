@@ -123,6 +123,8 @@ class Organization(TimeStampedModel):
     sms_rate = models.DecimalField(max_digits=6, decimal_places=2, default=Decimal("0.35"),
                                    help_text="Rs per SMS after the free ones")
     sms_credits = models.PositiveIntegerField(default=0, help_text="Paid SMS left (bought, not yet used)")
+    # Superadmin's switch: off = no SMS at all for this operator (not sent, not charged), e.g. unpaid or misuse.
+    sms_enabled = models.BooleanField(default=True)
 
     tracking_enabled = models.BooleanField(default=True)
     require_gps_for_collection = models.BooleanField(default=True)

@@ -13,6 +13,7 @@ import { clearPayResult, readPayResult } from '@/lib/paymentResult';
 import { useLt } from '@/lib/lt';
 import { useToastMessage } from '@/lib/useToastMessage';
 import { cn } from '@/lib/utils';
+import SmsStoppedNote from '@/components/SmsStoppedNote';
 
 const rupees = (v: number | string) =>
   `₹${Number(v).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -229,6 +230,7 @@ export default function PlanAndSms() {
 
   return (
     <div className="space-y-4 sm:space-y-5">
+      <SmsStoppedNote />
       <div>
         <h2 className="text-base sm:text-lg font-semibold">{tr('Plan & SMS')}</h2>
         <p className="text-sm text-muted-foreground mt-1">

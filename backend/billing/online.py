@@ -84,11 +84,7 @@ def pay_info(sticker):
         "box_last4": last4(customer.stb_number or customer.box_number),
         "service": "cable" if customer.is_cable else "internet",
     }
-    state, bill = online_state(customer)
-    if state != "due":
-        return {**base, "state": state}
-    return {**base, "state": "due", "amount": str(bill.balance), "period": bill.period.isoformat(),
-            "due_date": bill.due_date.isoformat(), "mode": cf.mode()}
+    return {**base, **quote(customer)}
 
 
 # ── Paying ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -97,13 +93,44 @@ def _order_id(org):
     return f"lcp-{org.id}-{secrets.token_hex(8)}"
 
 
-def online_state(customer):
-    """(state, bill) for paying this customer's bill online: unavailable | nothing_due | due."""
+EARLY_RENEW_DAYS = 15   # internet: may renew online this many days before expiry (not months ahead by mistake)
+
+
+def online_state(customer, today=None):
+    """(state, bill) for paying online: unavailable | nothing_due | due | renew.
+    renew = internet with no open bill yet, inside the early-renewal window: the bill is made when they pay."""
+    today = today or timezone.localdate()
     org = customer.organization
     if not operator_ready(org) or customer.status != customer.Status.ACTIVE:
         return "unavailable", None
-    bill = due_bill(customer)
-    return ("due", bill) if bill is not None else ("nothing_due", None)
+    bill = due_bill(customer, today)
+    if bill is not None:
+        return "due", bill
+    if not customer.is_cable and customer.monthly_amount() > 0 and (
+            customer.valid_until is None or (customer.valid_until - today).days <= EARLY_RENEW_DAYS):
+        return "renew", None
+    return "nothing_due", None
+
+
+def quote(customer, today=None):
+    """What paying online now would be: {'state': ...} plus amount and dates when payable.
+    Internet also gets valid_until (now) and renews_to (after paying), same rule as a cash renewal."""
+    today = today or timezone.localdate()
+    state, bill = online_state(customer, today)
+    if state not in ("due", "renew"):
+        return {"state": state}
+    if bill is not None:
+        amount, period, due = bill.balance, bill.period, bill.due_date
+    else:
+        amount = customer.monthly_amount()
+        period = customer.valid_until if customer.valid_until and customer.valid_until >= today else today
+        due = period
+    out = {"state": "due", "amount": str(amount), "period": period.isoformat(), "due_date": due.isoformat(),
+           "mode": cf.mode()}
+    if not customer.is_cable:
+        out["valid_until"] = customer.valid_until.isoformat() if customer.valid_until else None
+        out["renews_to"] = (max(period, today) + timedelta(days=customer.validity_days())).isoformat()
+    return out
 
 
 def start_order(sticker):
@@ -125,7 +152,11 @@ def _start(customer, *, sticker, return_url):
     state, bill = online_state(customer)
     if state == "unavailable":
         raise NotPayable("Online payment is not available. Please pay your operator.")
-    if bill is None:
+    if state == "renew":
+        # Internet renewing early: the renewal bill the daily job would make anyway (starts at expiry).
+        from .services import current_bill
+        bill = current_bill(customer)
+    if bill is None or bill.balance <= 0:
         raise NotPayable("Nothing is due right now.")
     recent = OnlineOrder.objects.filter(bill=bill, created_at__gte=timezone.now() - timedelta(hours=1)).count()
     if recent >= MAX_OPEN_ORDERS_PER_BILL:

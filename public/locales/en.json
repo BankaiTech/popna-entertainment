@@ -3095,5 +3095,15 @@
   "Pay {{amount}} online": "Pay {{amount}} online",
   "Too many tries. Please wait a minute.": "Too many tries. Please wait a minute.",
   "Back": "Back",
-  "Payment not completed. If money was taken from your account, it will show here within a few minutes.": "Payment not completed. If money was taken from your account, it will show here within a few minutes."
+  "Payment not completed. If money was taken from your account, it will show here within a few minutes.": "Payment not completed. If money was taken from your account, it will show here within a few minutes.",
+  "Get a notification on this phone for each new sign-up": "Get a notification on this phone for each new sign-up",
+  "New sign-up notifications on this phone: On": "New sign-up notifications on this phone: On",
+  "Done. You will get a notification on this phone for each new sign-up.": "Done. You will get a notification on this phone for each new sign-up.",
+  "SMS sending is stopped for this account by LCO Desk. Contact LCO Desk.": "SMS sending is stopped for this account by LCO Desk. Contact LCO Desk.",
+  "SMS sending": "SMS sending",
+  "Off: no SMS is sent or charged for this operator. The owner sees a note.": "Off: no SMS is sent or charged for this operator. The owner sees a note.",
+  "Valid till {{date}}": "Valid till {{date}}",
+  "After paying: valid till {{date}}": "After paying: valid till {{date}}",
+  "Renew online · {{amount}}": "Renew online · {{amount}}",
+  "Your plan is active till {{date}}.": "Your plan is active till {{date}}."
 }

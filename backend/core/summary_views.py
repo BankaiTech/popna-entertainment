@@ -99,6 +99,7 @@ def push_subscriptions(request):
 
 @api_view(["POST"])
 def push_test(request):
+    home = "/superadmin/signup-requests" if request.user.role == Roles.PLATFORM_ADMIN else "/admin/dashboard"
     sent = push.send_to_users([request.user], title="LCO Desk", body="Notifications are on for this phone.",
-                              url="/admin/dashboard", tag="test")
+                              url=home, tag="test")
     return Response({"sent": sent})

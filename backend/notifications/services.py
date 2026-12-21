@@ -5,7 +5,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from customers.models import Customer, ServiceCategory
-from orgs.billing import NO_BALANCE_ERROR, release_sms, reserve_sms
+from orgs.billing import NO_BALANCE_ERROR, SMS_STOPPED_ERROR, release_sms, reserve_sms
 from orgs.models import Organization
 
 from .gateway import get_gateway
@@ -141,8 +141,21 @@ PAYMENT_CANCELLED_ERROR = "Not sent: the payment was cancelled."
 
 def process_outbox(limit=100, gateway=None):
     gateway = gateway or get_gateway()
+    from orgs.models import Organization
+
     sent = failed = 0
-    for msg in _claim_batch(limit):
+    batch = list(_claim_batch(limit))
+    # Operators whose SMS the superadmin switched off: nothing goes out, nothing is charged.
+    stopped = set(Organization.objects.filter(id__in={m.organization_id for m in batch}, sms_enabled=False)
+                  .values_list("id", flat=True))
+    for msg in batch:
+        if msg.organization_id in stopped:
+            msg.status = SmsMessage.Status.FAILED
+            msg.last_error = SMS_STOPPED_ERROR
+            msg.claimed_at = None
+            msg.save(update_fields=["status", "last_error", "claimed_at", "updated_at"])
+            failed += 1
+            continue
         # Receipt for a payment the owner cancelled before it went out: never send it.
         if msg.payment_id and msg.payment.status == "cancelled":
             msg.status = SmsMessage.Status.FAILED

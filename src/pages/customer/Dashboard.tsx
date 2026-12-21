@@ -63,12 +63,16 @@ const CustomerDashboard = () => {
             )}
           </>
         ) : (
-          <p className="text-sm">{tr('No bill yet for this month.')}</p>
+          <p className="text-sm">
+            {isNet && profile.validUntil
+              ? tr('Your plan is active till {{date}}.', { date: fmtDate(profile.validUntil) })
+              : tr('No bill yet for this month.')}
+          </p>
         )}
       </section>
 
       {/* Pay online (operator's own gateway) or "pay your collector"; also the result after paying */}
-      <PayOnline unpaid={unpaid} onPaid={reload} />
+      <PayOnline unpaid={unpaid} internet={isNet} onPaid={reload} />
       </div>
 
       {/* Plan */}
