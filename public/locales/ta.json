@@ -3417,5 +3417,9 @@
   "{{n}} removed": "{{n}} நீக்கப்பட்டது",
   "{{n}} stickers, {{onBox}} on a box": "{{n}} ஸ்டிக்கர்கள், {{onBox}} பாக்ஸில் ஒட்டப்பட்டவை",
   "{{n}} unused stickers (not on a box yet). You can keep up to {{max}}.": "{{n}} பயன்படுத்தப்படாத ஸ்டிக்கர்கள் (இன்னும் பாக்ஸில் ஒட்டவில்லை). அதிகபட்சம் {{max}} வைத்திருக்கலாம்.",
-  "You already have {{n}} unused stickers. Use those first.": "உங்களிடம் ஏற்கனவே {{n}} பயன்படுத்தப்படாத ஸ்டிக்கர்கள் உள்ளன. முதலில் அவற்றைப் பயன்படுத்துங்கள்."
+  "You already have {{n}} unused stickers. Use those first.": "உங்களிடம் ஏற்கனவே {{n}} பயன்படுத்தப்படாத ஸ்டிக்கர்கள் உள்ளன. முதலில் அவற்றைப் பயன்படுத்துங்கள்.",
+  "This payment link is not valid. Go back and tap Pay again.": "இந்த பணம் செலுத்தும் இணைப்பு சரியில்லை. பின்செல்லவும், மீண்டும் \"செலுத்து\" அழுத்தவும்.",
+  "Opening the payment page…": "பணம் செலுத்தும் பக்கம் திறக்கிறது…",
+  "Pay {{amount}} online": "{{amount}} ஆன்லைனில் செலுத்து",
+  "Too many tries. Please wait a minute.": "பல முறை முயற்சித்துவிட்டீர்கள். ஒரு நிமிடம் காத்திருக்கவும்."
 }

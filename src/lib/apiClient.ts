@@ -237,8 +237,12 @@ const inflightGets = new Map<string, Promise<unknown>>();
 const RECENT_MS = 2000;
 const recentGets = new Map<string, { at: number; response: unknown }>();
 const rawGet = apiClient.get.bind(apiClient);
-apiClient.get = ((url: string, config?: Parameters<typeof rawGet>[1]) => {
-  if (config?.signal) return rawGet(url, config);
+apiClient.get = ((url: string, config?: Parameters<typeof rawGet>[1] & { fresh?: boolean }) => {
+  // fresh: always ask the server (e.g. right after a payment was confirmed by another request).
+  if (config?.signal || config?.fresh) {
+    const { fresh: _fresh, ...rest } = config;
+    return rawGet(url, rest);
+  }
   const key = `${url}?${JSON.stringify(config?.params ?? {})}`;
   const recent = recentGets.get(key);
   if (recent && Date.now() - recent.at < RECENT_MS) return Promise.resolve(recent.response);

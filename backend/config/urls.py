@@ -72,6 +72,8 @@ api = [
     path("customer/bills", portal.bills),
     path("customer/complaints", portal.complaints),
     path("customer/complaints/<int:pk>/cancel", portal.cancel_complaint),
+    path("customer/pay", portal.pay),
+    path("customer/pay/orders/<str:order_id>", portal.pay_order_status),
     path("cash/summary", cash_summary),
     path("receipts/verify/<str:code>", verify_receipt),  # public: QR on printed receipts
     # Customers pay their operator by the QR sticker on the box (billing/pay_views.py). Public, rate limited.

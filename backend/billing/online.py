@@ -14,6 +14,7 @@ import logging
 import secrets
 from datetime import timedelta
 
+from django.conf import settings
 from django.db import connection, transaction
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
@@ -83,11 +84,9 @@ def pay_info(sticker):
         "box_last4": last4(customer.stb_number or customer.box_number),
         "service": "cable" if customer.is_cable else "internet",
     }
-    if not operator_ready(org) or customer.status != customer.Status.ACTIVE:
-        return {**base, "state": "unavailable"}
-    bill = due_bill(customer)
-    if bill is None:
-        return {**base, "state": "nothing_due"}
+    state, bill = online_state(customer)
+    if state != "due":
+        return {**base, "state": state}
     return {**base, "state": "due", "amount": str(bill.balance), "period": bill.period.isoformat(),
             "due_date": bill.due_date.isoformat(), "mode": cf.mode()}
 
@@ -98,15 +97,34 @@ def _order_id(org):
     return f"lcp-{org.id}-{secrets.token_hex(8)}"
 
 
-def start_order(sticker):
-    """Cashfree order for the full balance. Returns (OnlineOrder, payment_session_id)."""
-    if sticker.customer_id is None:
-        raise NotPayable("This sticker is not linked to a connection yet.")
-    customer = sticker.customer
+def online_state(customer):
+    """(state, bill) for paying this customer's bill online: unavailable | nothing_due | due."""
     org = customer.organization
     if not operator_ready(org) or customer.status != customer.Status.ACTIVE:
-        raise NotPayable("Online payment is not available. Please pay your operator.")
+        return "unavailable", None
     bill = due_bill(customer)
+    return ("due", bill) if bill is not None else ("nothing_due", None)
+
+
+def start_order(sticker):
+    """Sticker page: Cashfree order for the full balance. Returns (OnlineOrder, payment_session_id)."""
+    if sticker.customer_id is None:
+        raise NotPayable("This sticker is not linked to a connection yet.")
+    return _start(sticker.customer, sticker=sticker,
+                  return_url=lambda oid: f"{settings.PAY_PAGE_BASE_URL.rstrip('/')}/{sticker.code}?order_id={oid}")
+
+
+def start_customer_order(customer):
+    """Customer app (logged in): same order, back to the customer's home screen afterwards."""
+    return _start(customer, sticker=None,
+                  return_url=lambda oid: f"{settings.CUSTOMER_PAY_RETURN_URL}?order_id={oid}")
+
+
+def _start(customer, *, sticker, return_url):
+    org = customer.organization
+    state, bill = online_state(customer)
+    if state == "unavailable":
+        raise NotPayable("Online payment is not available. Please pay your operator.")
     if bill is None:
         raise NotPayable("Nothing is due right now.")
     recent = OnlineOrder.objects.filter(bill=bill, created_at__gte=timezone.now() - timedelta(hours=1)).count()
@@ -117,14 +135,12 @@ def start_order(sticker):
         organization=org, order_id=_order_id(org), customer=customer, bill=bill, sticker=sticker,
         amount=bill.balance, merchant_id=org.cashfree_merchant_id,
     )
-    from django.conf import settings
-
     try:
         data = cf.create_order(
             merchant_id=order.merchant_id, order_id=order.order_id, amount=order.amount,
             customer_ref=f"c{customer.id}", customer_name=customer.name,
             phone=customer.mobile or org.contact_phone or org.owner_mobile,
-            return_url=f"{settings.PAY_PAGE_BASE_URL.rstrip('/')}/{sticker.code}?order_id={order.order_id}",
+            return_url=return_url(order.order_id),
             note=f"{org.name} - {bill.period:%b %Y}",
         )
     except cf.PartnerError as exc:

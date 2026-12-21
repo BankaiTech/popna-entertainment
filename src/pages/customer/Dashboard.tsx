@@ -5,10 +5,11 @@ import { useLt } from '@/lib/lt';
 import {
   billStatusLabel, fmtDate, fmtMonth, rupees, type PortalContext,
 } from './portalShared';
+import PayOnline from './PayOnline';
 
 const CustomerDashboard = () => {
   const tr = useLt();
-  const { profile } = useOutletContext<PortalContext>();
+  const { profile, reload } = useOutletContext<PortalContext>();
 
   if (!profile) {
     return (
@@ -66,11 +67,8 @@ const CustomerDashboard = () => {
         )}
       </section>
 
-      {unpaid && (
-        <p className="text-xs text-gray-500 px-1">
-          {tr('Pay your collector or at the office. You will get a receipt SMS after paying.')}
-        </p>
-      )}
+      {/* Pay online (operator's own gateway) or "pay your collector"; also the result after paying */}
+      <PayOnline unpaid={unpaid} onPaid={reload} />
       </div>
 
       {/* Plan */}

@@ -3416,5 +3416,9 @@
   "{{n}} removed": "{{n}} हटाए गए",
   "{{n}} stickers, {{onBox}} on a box": "{{n}} स्टिकर, {{onBox}} बॉक्स पर लगे",
   "{{n}} unused stickers (not on a box yet). You can keep up to {{max}}.": "{{n}} अप्रयुक्त स्टिकर (अभी बॉक्स पर नहीं)। आप अधिकतम {{max}} रख सकते हैं।",
-  "You already have {{n}} unused stickers. Use those first.": "आपके पास पहले से {{n}} अप्रयुक्त स्टिकर हैं। पहले उन्हें इस्तेमाल करें।"
+  "You already have {{n}} unused stickers. Use those first.": "आपके पास पहले से {{n}} अप्रयुक्त स्टिकर हैं। पहले उन्हें इस्तेमाल करें।",
+  "This payment link is not valid. Go back and tap Pay again.": "यह भुगतान लिंक सही नहीं है। वापस जाएँ और फिर से Pay दबाएँ।",
+  "Opening the payment page…": "भुगतान पेज खुल रहा है…",
+  "Pay {{amount}} online": "{{amount}} ऑनलाइन भुगतान करें",
+  "Too many tries. Please wait a minute.": "बहुत बार कोशिश की गई। एक मिनट रुकें।"
 }

@@ -3416,5 +3416,9 @@
   "{{n}} removed": "{{n}} നീക്കം ചെയ്തു",
   "{{n}} stickers, {{onBox}} on a box": "{{n}} സ്റ്റിക്കറുകൾ, {{onBox}} ബോക്സിൽ",
   "{{n}} unused stickers (not on a box yet). You can keep up to {{max}}.": "{{n}} ഉപയോഗിക്കാത്ത സ്റ്റിക്കറുകൾ (ഇതുവരെ ബോക്സിൽ ഇല്ല). പരമാവധി {{max}} സൂക്ഷിക്കാം.",
-  "You already have {{n}} unused stickers. Use those first.": "നിങ്ങളുടെ പക്കൽ ഇതിനകം {{n}} ഉപയോഗിക്കാത്ത സ്റ്റിക്കറുകളുണ്ട്. ആദ്യം അവ ഉപയോഗിക്കുക."
+  "You already have {{n}} unused stickers. Use those first.": "നിങ്ങളുടെ പക്കൽ ഇതിനകം {{n}} ഉപയോഗിക്കാത്ത സ്റ്റിക്കറുകളുണ്ട്. ആദ്യം അവ ഉപയോഗിക്കുക.",
+  "This payment link is not valid. Go back and tap Pay again.": "ഈ പേയ്മെന്റ് ലിങ്ക് ശരിയല്ല. തിരികെ പോയി വീണ്ടും Pay അമർത്തുക.",
+  "Opening the payment page…": "പേയ്മെന്റ് പേജ് തുറക്കുന്നു…",
+  "Pay {{amount}} online": "{{amount}} ഓൺലൈനായി അടയ്ക്കുക",
+  "Too many tries. Please wait a minute.": "പലതവണ ശ്രമിച്ചു. ഒരു മിനിറ്റ് കാത്തിരിക്കുക."
 }

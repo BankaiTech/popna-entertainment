@@ -1,5 +1,5 @@
 // Customer app shell: operator name on top. Phone: three tabs at the bottom. Desktop: tabs in the top bar.
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useRef, useEffect, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { Home, LogOut, MessageSquareWarning, ReceiptText } from 'lucide-react';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -16,10 +16,14 @@ const CustomerLayout = () => {
   const [profile, setProfile] = useState<PortalProfile | null>(null);
   const [error, setError] = useToastMessage('error', tr);
 
+  // Only the newest request may update the screen: after paying online, the refresh that shows "Paid" must not
+  // be overwritten by the slower first load that started before the payment was confirmed.
+  const latest = useRef(0);
   const reload = useCallback(() => {
+    const n = ++latest.current;
     customerPortalApi.me()
-      .then((p) => { setProfile(p); setError(''); })
-      .catch((e: Error) => setError(e.message || tr('Could not load. Please check your internet and try again.')));
+      .then((p) => { if (n !== latest.current) return; setProfile(p); setError(''); })
+      .catch((e: Error) => n === latest.current && setError(e.message || tr('Could not load. Please check your internet and try again.')));
   }, [tr]);
 
   useEffect(() => { reload(); }, [reload]);

@@ -3089,5 +3089,10 @@
   "{{n}} removed": "{{n}} removed",
   "{{n}} stickers, {{onBox}} on a box": "{{n}} stickers, {{onBox}} on a box",
   "{{n}} unused stickers (not on a box yet). You can keep up to {{max}}.": "{{n}} unused stickers (not on a box yet). You can keep up to {{max}}.",
-  "You already have {{n}} unused stickers. Use those first.": "You already have {{n}} unused stickers. Use those first."
+  "You already have {{n}} unused stickers. Use those first.": "You already have {{n}} unused stickers. Use those first.",
+  "This payment link is not valid. Go back and tap Pay again.": "This payment link is not valid. Go back and tap Pay again.",
+  "Opening the payment page…": "Opening the payment page…",
+  "Pay {{amount}} online": "Pay {{amount}} online",
+  "Too many tries. Please wait a minute.": "Too many tries. Please wait a minute.",
+  "Back": "Back"
 }

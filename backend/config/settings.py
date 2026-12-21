@@ -273,6 +273,8 @@ CASHFREE_PARTNER_BASE_URL = env("CASHFREE_PARTNER_BASE_URL", "")
 # Where the customer's phone comes back after paying, and where Cashfree tells us about it.
 PAY_PAGE_BASE_URL = env("PAY_PAGE_BASE_URL", "https://lcodesk.in/p")
 PAY_NOTIFY_URL = env("PAY_NOTIFY_URL", "https://api.lcodesk.in/api/pay/webhook")
+# Customer app "Pay online": Cashfree sends the customer back here with ?order_id=...
+CUSTOMER_PAY_RETURN_URL = env("CUSTOMER_PAY_RETURN_URL", "https://lcodesk.in/customer/dashboard")
 
 # PayU (second online gateway). Empty key or salt = PayU button hidden. Salt stays on the server only.
 PAYU_KEY = env("PAYU_KEY", "")

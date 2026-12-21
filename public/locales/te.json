@@ -3416,5 +3416,9 @@
   "{{n}} removed": "{{n}} తీసివేయబడ్డాయి",
   "{{n}} stickers, {{onBox}} on a box": "{{n}} స్టిక్కర్లు, {{onBox}} బాక్స్‌పై ఉన్నాయి",
   "{{n}} unused stickers (not on a box yet). You can keep up to {{max}}.": "{{n}} ఉపయోగించని స్టిక్కర్లు (ఇంకా బాక్స్‌పై లేవు). గరిష్ఠంగా {{max}} ఉంచుకోవచ్చు.",
-  "You already have {{n}} unused stickers. Use those first.": "మీ వద్ద ఇప్పటికే {{n}} ఉపయోగించని స్టిక్కర్లు ఉన్నాయి. ముందు వాటిని వాడండి."
+  "You already have {{n}} unused stickers. Use those first.": "మీ వద్ద ఇప్పటికే {{n}} ఉపయోగించని స్టిక్కర్లు ఉన్నాయి. ముందు వాటిని వాడండి.",
+  "This payment link is not valid. Go back and tap Pay again.": "ఈ చెల్లింపు లింక్ సరైనది కాదు. వెనక్కి వెళ్లి మళ్లీ Pay నొక్కండి.",
+  "Opening the payment page…": "చెల్లింపు పేజీ తెరుస్తోంది…",
+  "Pay {{amount}} online": "{{amount}} ఆన్‌లైన్‌లో చెల్లించండి",
+  "Too many tries. Please wait a minute.": "చాలాసార్లు ప్రయత్నించారు. ఒక నిమిషం ఆగండి."
 }

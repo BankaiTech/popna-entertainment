@@ -8,7 +8,8 @@ import { BadgeCheck, AlertCircle, Clock, Loader2, Phone, QrCode, RotateCcw, Sear
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import Logo from '@/components/Logo';
 import Button from '@/components/ui/Button';
-import { openCheckout, payApi, stickerLabel, type OrderView, type PayInfo } from '@/api/onlinePay';
+import { payApi, stickerLabel, type OrderView, type PayInfo } from '@/api/onlinePay';
+import { startCheckout } from '@/lib/payHandoff';
 import { useLt } from '@/lib/lt';
 import i18n from '@/i18n';
 
@@ -67,7 +68,7 @@ export default function PayPage() {
     setProblem('');
     try {
       const o = await payApi.start(code);
-      await openCheckout(o.paymentSessionId, o.mode);  // the page leaves for Cashfree
+      await startCheckout(o.paymentSessionId, o.mode);  // the page leaves for Cashfree
     } catch (e) {
       const msg = axios.isAxiosError(e) ? (e.response?.data as { detail?: string } | undefined)?.detail : undefined;
       setProblem(msg ? tr(msg) : e instanceof Error ? tr(e.message) : tr('Could not start the payment. Please try again in a minute.'));

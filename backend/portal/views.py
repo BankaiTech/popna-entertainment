@@ -226,3 +226,51 @@ def cancel_complaint(request, pk):
     ComplaintUpdate.objects.create(complaint=complaint, action=ComplaintUpdate.Action.CANCELLED,
                                    note="Cancelled by customer", by_customer=True)
     return Response(CustomerComplaintSerializer(complaint).data)
+
+
+# ── Pay online (operator's own Cashfree merchant, same rules as the QR sticker page: billing/online.py) ──
+
+@customer_view(["GET", "POST"])
+def pay(request):
+    """GET: can this customer pay online now, and how much. POST: start a Cashfree order for the full balance."""
+    from billing import cashfree_partner as cf
+    from billing import online
+    from billing.pay_views import OrderThrottle
+
+    customer = request.user.customer
+    require_service(customer)
+    if request.method == "GET":
+        state, bill = online.online_state(customer)
+        data = {"state": state}
+        if bill is not None:
+            data.update(amount=str(bill.balance), period=bill.period.isoformat(), mode=cf.mode())
+        return Response(data)
+    throttle = OrderThrottle()
+    if not throttle.allow_request(request, None):
+        return Response({"detail": "Too many tries. Please wait a minute."}, status=429)
+    try:
+        order, session_id = online.start_customer_order(customer)
+    except online.NotPayable as exc:
+        return Response({"detail": str(exc)}, status=409)
+    return Response({"order_id": order.order_id, "payment_session_id": session_id, "amount": str(order.amount),
+                     "mode": cf.mode()}, status=201)
+
+
+@customer_view(["GET"])
+def pay_order_status(request, order_id):
+    """Back from Cashfree: ask Cashfree (through LCO Desk) whether it was paid. Only the customer's own orders."""
+    from django.shortcuts import get_object_or_404
+
+    from billing import cashfree_partner as cf
+    from billing import online
+    from billing.models import OnlineOrder
+    from billing.pay_views import _order_view
+
+    order = get_object_or_404(OnlineOrder.objects.select_related("payment"), order_id=order_id[:45],
+                              customer=request.user.customer)
+    try:
+        order = online.confirm(order)
+    except cf.PartnerError:
+        pass
+    order.refresh_from_db()
+    return Response(_order_view(order))

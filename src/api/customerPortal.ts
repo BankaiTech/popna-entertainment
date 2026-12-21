@@ -2,6 +2,7 @@
  * Customer app (cable / internet subscriber). Login with mobile + box number.
  * Uses its own customer token: the server refuses it everywhere except /customer/*.
  */
+import type { OrderView } from '@/api/onlinePay';
 import apiClient from '@/lib/apiClient';
 import { isMockMode, toCamelCase } from '@/lib/apiHelpers';
 
@@ -23,6 +24,13 @@ export interface PortalPayment {
   discount: string;
   method: string;
   collectedAt: string;
+}
+
+export interface PortalPayInfo {
+  state: 'due' | 'nothing_due' | 'unavailable';
+  amount?: string;
+  period?: string;
+  mode?: 'sandbox' | 'production';
 }
 
 export interface PortalProfile {
@@ -99,9 +107,10 @@ export const customerPortalApi = {
     await apiClient.post('/customer/auth/logout', { refresh });
   },
 
+  /** Always fresh: the home screen must show "Paid" straight after an online payment. */
   me: async (): Promise<PortalProfile> => {
     if (isMockMode()) return demoProfile;
-    return toCamelCase<PortalProfile>((await apiClient.get('/customer/me')).data);
+    return toCamelCase<PortalProfile>((await apiClient.get('/customer/me', { fresh: true } as object)).data);
   },
 
   bills: async (): Promise<(PortalBill & { payments: PortalPayment[] })[]> => {
@@ -115,6 +124,18 @@ export const customerPortalApi = {
     }
     return toCamelCase((await apiClient.get('/customer/bills')).data);
   },
+
+  /** Pay online to the operator's own Cashfree merchant (full balance only). */
+  payInfo: async (): Promise<PortalPayInfo> => {
+    if (isMockMode()) return { state: 'unavailable' };
+    return toCamelCase<PortalPayInfo>((await apiClient.get('/customer/pay')).data);
+  },
+
+  startPay: async (): Promise<{ orderId: string; paymentSessionId: string; amount: string; mode: 'sandbox' | 'production' }> =>
+    toCamelCase((await apiClient.post('/customer/pay')).data),
+
+  payStatus: async (orderId: string): Promise<OrderView> =>
+    toCamelCase<OrderView>((await apiClient.get(`/customer/pay/orders/${encodeURIComponent(orderId)}`)).data),
 
   complaints: async (): Promise<PortalComplaint[]> => {
     if (isMockMode()) return demoComplaints;
