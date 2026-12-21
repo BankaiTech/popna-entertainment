@@ -3420,5 +3420,6 @@
   "This payment link is not valid. Go back and tap Pay again.": "ഈ പേയ്മെന്റ് ലിങ്ക് ശരിയല്ല. തിരികെ പോയി വീണ്ടും Pay അമർത്തുക.",
   "Opening the payment page…": "പേയ്മെന്റ് പേജ് തുറക്കുന്നു…",
   "Pay {{amount}} online": "{{amount}} ഓൺലൈനായി അടയ്ക്കുക",
-  "Too many tries. Please wait a minute.": "പലതവണ ശ്രമിച്ചു. ഒരു മിനിറ്റ് കാത്തിരിക്കുക."
+  "Too many tries. Please wait a minute.": "പലതവണ ശ്രമിച്ചു. ഒരു മിനിറ്റ് കാത്തിരിക്കുക.",
+  "Payment not completed. If money was taken from your account, it will show here within a few minutes.": "പേയ്മെന്റ് പൂർത്തിയായില്ല. നിങ്ങളുടെ അക്കൗണ്ടിൽ നിന്ന് പണം എടുത്തിട്ടുണ്ടെങ്കിൽ, കുറച്ച് മിനിറ്റിനുള്ളിൽ ഇവിടെ കാണിക്കും."
 }

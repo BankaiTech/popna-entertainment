@@ -41,15 +41,6 @@ export const payApi = {
     toCamelCase((await axios.get(pub(`${encodeURIComponent(code)}/orders/${encodeURIComponent(orderId)}`), { timeout: 30_000 })).data),
 };
 
-/** Opens Cashfree's checkout. The page leaves for Cashfree and comes back to /p/<code>?order_id=... */
-export async function openCheckout(paymentSessionId: string, mode: 'sandbox' | 'production') {
-  const { load } = await import('@cashfreepayments/cashfree-js');
-  const cashfree = await load({ mode });
-  if (!cashfree) throw new Error('Could not open the payment page. Check your internet and try again.');
-  const result = await cashfree.checkout({ paymentSessionId, redirectTarget: '_self' });
-  if (result?.error) throw new Error(result.error.message || 'Payment could not start.');
-}
-
 // ── Staff: sticker on a connection ──
 export const stickerApi = {
   link: async (customerId: number, code: string): Promise<number> =>

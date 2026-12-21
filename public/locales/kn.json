@@ -3420,5 +3420,6 @@
   "This payment link is not valid. Go back and tap Pay again.": "ಈ ಪಾವತಿ ಲಿಂಕ್ ಸರಿಯಿಲ್ಲ. ಹಿಂದಕ್ಕೆ ಹೋಗಿ ಮತ್ತೆ Pay ಒತ್ತಿ.",
   "Opening the payment page…": "ಪಾವತಿ ಪುಟ ತೆರೆಯುತ್ತಿದೆ…",
   "Pay {{amount}} online": "{{amount}} ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಪಾವತಿಸಿ",
-  "Too many tries. Please wait a minute.": "ಹಲವು ಬಾರಿ ಪ್ರಯತ್ನಿಸಿದ್ದೀರಿ. ಒಂದು ನಿಮಿಷ ಕಾಯಿರಿ."
+  "Too many tries. Please wait a minute.": "ಹಲವು ಬಾರಿ ಪ್ರಯತ್ನಿಸಿದ್ದೀರಿ. ಒಂದು ನಿಮಿಷ ಕಾಯಿರಿ.",
+  "Payment not completed. If money was taken from your account, it will show here within a few minutes.": "ಪಾವತಿ ಪೂರ್ಣಗೊಂಡಿಲ್ಲ. ನಿಮ್ಮ ಖಾತೆಯಿಂದ ಹಣ ಕಡಿತವಾಗಿದ್ದರೆ, ಕೆಲವು ನಿಮಿಷಗಳಲ್ಲಿ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ."
 }

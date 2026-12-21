@@ -3420,5 +3420,6 @@
   "This payment link is not valid. Go back and tap Pay again.": "यह भुगतान लिंक सही नहीं है। वापस जाएँ और फिर से Pay दबाएँ।",
   "Opening the payment page…": "भुगतान पेज खुल रहा है…",
   "Pay {{amount}} online": "{{amount}} ऑनलाइन भुगतान करें",
-  "Too many tries. Please wait a minute.": "बहुत बार कोशिश की गई। एक मिनट रुकें।"
+  "Too many tries. Please wait a minute.": "बहुत बार कोशिश की गई। एक मिनट रुकें।",
+  "Payment not completed. If money was taken from your account, it will show here within a few minutes.": "भुगतान पूरा नहीं हुआ। अगर आपके खाते से पैसे कटे हैं, तो कुछ मिनटों में यहाँ दिखेंगे।"
 }

@@ -68,12 +68,28 @@ export default function PayPage() {
     setProblem('');
     try {
       const o = await payApi.start(code);
-      await startCheckout(o.paymentSessionId, o.mode);  // the page leaves for Cashfree
+      const out = await startCheckout(o.paymentSessionId, o.mode);
+      if (out.how === 'closed') await afterPopup(o.orderId, out.finished);  // installed app: popup closed
     } catch (e) {
       const msg = axios.isAxiosError(e) ? (e.response?.data as { detail?: string } | undefined)?.detail : undefined;
       setProblem(msg ? tr(msg) : e instanceof Error ? tr(e.message) : tr('Could not start the payment. Please try again in a minute.'));
       setPaying(false);
     }
+  };
+
+  // Installed app: Cashfree's popup closed. Finished → check it like a return from Cashfree. Closed early →
+  // one quick look (it may still have gone through), else back to the Pay button.
+  const afterPopup = async (newOrderId: string, finished: boolean) => {
+    if (!finished) {
+      const o = await payApi.order(code, newOrderId).catch(() => null);
+      if (!o || o.status === 'created') {
+        setProblem(tr('Payment not completed. If money was taken from your account, it will show here within a few minutes.'));
+        setPaying(false);
+        return;
+      }
+    }
+    setPaying(false);
+    setParams({ order_id: newOrderId }, { replace: true });
   };
 
   const startAgain = () => { setParams({}, { replace: true }); setOrder(null); };

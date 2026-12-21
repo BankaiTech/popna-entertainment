@@ -3094,5 +3094,6 @@
   "Opening the payment page…": "Opening the payment page…",
   "Pay {{amount}} online": "Pay {{amount}} online",
   "Too many tries. Please wait a minute.": "Too many tries. Please wait a minute.",
-  "Back": "Back"
+  "Back": "Back",
+  "Payment not completed. If money was taken from your account, it will show here within a few minutes.": "Payment not completed. If money was taken from your account, it will show here within a few minutes."
 }

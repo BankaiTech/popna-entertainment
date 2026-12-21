@@ -3420,5 +3420,6 @@
   "This payment link is not valid. Go back and tap Pay again.": "ఈ చెల్లింపు లింక్ సరైనది కాదు. వెనక్కి వెళ్లి మళ్లీ Pay నొక్కండి.",
   "Opening the payment page…": "చెల్లింపు పేజీ తెరుస్తోంది…",
   "Pay {{amount}} online": "{{amount}} ఆన్‌లైన్‌లో చెల్లించండి",
-  "Too many tries. Please wait a minute.": "చాలాసార్లు ప్రయత్నించారు. ఒక నిమిషం ఆగండి."
+  "Too many tries. Please wait a minute.": "చాలాసార్లు ప్రయత్నించారు. ఒక నిమిషం ఆగండి.",
+  "Payment not completed. If money was taken from your account, it will show here within a few minutes.": "చెల్లింపు పూర్తి కాలేదు. మీ ఖాతా నుండి డబ్బు తీసుకుంటే, కొన్ని నిమిషాల్లో ఇక్కడ కనిపిస్తుంది."
 }

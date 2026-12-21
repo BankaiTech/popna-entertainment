@@ -3421,5 +3421,6 @@
   "This payment link is not valid. Go back and tap Pay again.": "இந்த பணம் செலுத்தும் இணைப்பு சரியில்லை. பின்செல்லவும், மீண்டும் \"செலுத்து\" அழுத்தவும்.",
   "Opening the payment page…": "பணம் செலுத்தும் பக்கம் திறக்கிறது…",
   "Pay {{amount}} online": "{{amount}} ஆன்லைனில் செலுத்து",
-  "Too many tries. Please wait a minute.": "பல முறை முயற்சித்துவிட்டீர்கள். ஒரு நிமிடம் காத்திருக்கவும்."
+  "Too many tries. Please wait a minute.": "பல முறை முயற்சித்துவிட்டீர்கள். ஒரு நிமிடம் காத்திருக்கவும்.",
+  "Payment not completed. If money was taken from your account, it will show here within a few minutes.": "பணம் செலுத்தல் முடியவில்லை. உங்கள் கணக்கிலிருந்து பணம் எடுக்கப்பட்டிருந்தால், சில நிமிடங்களில் இங்கே காட்டப்படும்."
 }

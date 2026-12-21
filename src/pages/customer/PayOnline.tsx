@@ -63,7 +63,20 @@ export default function PayOnline({ unpaid, onPaid }: { unpaid: boolean; onPaid:
     setStartError('');
     try {
       const o = await customerPortalApi.startPay();
-      await startCheckout(o.paymentSessionId, o.mode);  // the page leaves for Cashfree
+      const out = await startCheckout(o.paymentSessionId, o.mode);
+      if (out.how === 'closed') {  // installed app: Cashfree's popup closed
+        if (!out.finished) {
+          const r = await customerPortalApi.payStatus(o.orderId).catch(() => null);
+          if (!r || r.status === 'created') {
+            setStartError(tr('Payment not completed. If money was taken from your account, it will show here within a few minutes.'));
+            setStarting(false);
+            return;
+          }
+        }
+        setStarting(false);
+        params.set('order_id', o.orderId);
+        setParams(params, { replace: true });
+      }
     } catch (e) {
       const msg = (e as { response?: { data?: { detail?: string } } }).response?.data?.detail;
       setStartError(tr(msg || 'Could not start the payment. Please try again in a minute.'));

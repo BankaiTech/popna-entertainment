@@ -52,7 +52,6 @@ import CustomerLayout from './layouts/CustomerLayout';
 import CustomerLogin from './pages/CustomerLogin';
 import VerifyReceipt from './pages/VerifyReceipt';
 import PayPage from './pages/PayPage';
-import PayGo from './pages/PayGo';
 import OperatorPage from './pages/OperatorPage';
 import Pricing from './pages/Pricing';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -102,7 +101,6 @@ function App() {
         <Route path="/r/:code" element={<VerifyReceipt />} />
         {/* Public: QR pay sticker on the customer's box -> pay the operator online */}
         <Route path="/p/:code" element={<PayPage />} />
-        <Route path="/pay/go" element={<PayGo />} />
         {/* Public business page of an operator (payment gateway KYC) */}
         <Route path="/o/:code" element={<OperatorPage />} />
         {/* Public: plans and prices */}
