@@ -7,7 +7,7 @@ managers' phones (core/push.py) and, where the superadmin switched it on, sent t
 live, past days as saved. Later: the same text can go by SMS once a DLT template for it is approved.
 """
 import logging
-from datetime import date, timedelta
+from datetime import date
 from decimal import Decimal
 
 from django.conf import settings
@@ -16,7 +16,7 @@ from django.utils import timezone
 
 from billing.cash import cash_rows
 from billing.models import Bill, Payment
-from billing.services import month_start
+from billing.services import month_bills, month_start
 from complaints.models import Complaint
 from orgs.models import Organization
 
@@ -53,11 +53,7 @@ def build(org, day):
     staff_cash = [r for r in cash_rows(org) if r["in_hand"] > 0]
 
     period = month_start(day)
-    next_month = (period + timedelta(days=32)).replace(day=1)
-    # Cable: this month's bill. Broadband (main plan and OTT / IPTV packs): renewals falling due this month.
-    bills = Bill.objects.filter(organization=org).filter(
-        Q(customer__plan__category="cable", period=period)
-        | Q(customer__plan__category="internet", due_date__gte=period, due_date__lt=next_month))
+    bills = month_bills(org, period)
     open_bills = bills.filter(status__in=[Bill.Status.UNPAID, Bill.Status.PARTIAL])
     pending = open_bills.aggregate(
         count=Count("id"), amount=Sum(F("amount_due") - F("discount") - F("amount_paid")))

@@ -436,3 +436,17 @@ def cancel_payment(*, user, payment, reason):
         status=SmsMessage.Status.FAILED, last_error=PAYMENT_CANCELLED_ERROR, updated_at=timezone.now())
     audit(user, "payment_cancelled", payment, receipt=payment.receipt_no, reason=reason)
     return payment
+
+
+def month_bills(org, period):
+    """This month's bills: cable = the month's bill; broadband (main plan and OTT / IPTV packs) = renewals
+    falling due this month (their period is the renewal start, any day). Used by the dashboard and day summary."""
+    from datetime import timedelta as _td
+
+    from django.db.models import Q
+
+    next_month = (period + _td(days=32)).replace(day=1)
+    return Bill.objects.filter(organization=org).filter(
+        Q(customer__plan__category="cable", period=period)
+        | Q(customer__plan__category="internet", due_date__gte=period, due_date__lt=next_month))
+

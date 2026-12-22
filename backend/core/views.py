@@ -8,7 +8,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
 from billing.models import Bill, Payment
-from billing.services import month_start
+from billing.services import month_bills, month_start
 from customers.models import Customer
 
 from .mixins import require_org
@@ -51,7 +51,7 @@ def dashboard_stats(request):
         )
         .order_by("plan__category", "plan__provider")
     )
-    bills = Bill.objects.filter(organization=org, period=period).exclude(status=Bill.Status.CANCELLED)
+    bills = month_bills(org, period).exclude(status=Bill.Status.CANCELLED)
     bill_totals = bills.aggregate(
         billed=Sum("amount_due"), paid=Sum("amount_paid"),
         unpaid_count=Count("id", filter=Q(status__in=[Bill.Status.UNPAID, Bill.Status.PARTIAL])),
