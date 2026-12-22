@@ -7,6 +7,7 @@ import Button from '@/components/ui/Button';
 import { stickerApi, stickerLabel } from '@/api/onlinePay';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useLt } from '@/lib/lt';
+import { useStore } from '@/store/useStore';
 import { showError, showSuccess } from '@/utils/toast';
 
 interface Props {
@@ -22,12 +23,17 @@ export default function StickerLink({ customerId, stickerNumber, onChange }: Pro
   const [scanning, setScanning] = useState(false);
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState<null | 'remove' | 'lost'>(null);
+  // Keep the loaded customer list in step, so the sticker shows when this customer is opened again.
+  const remember = (n: number | null) => useStore.setState((st) => ({
+    customers: st.customers.map((c) => (c.id === customerId ? { ...c, stickerNumber: n } : c)),
+  }));
 
   const link = async (scanned: string) => {
     setScanning(false);
     setBusy(true);
     try {
       const n = await stickerApi.link(customerId, scanned);
+      remember(n);
       onChange?.(n);
       showSuccess(tr('Sticker {{n}} linked. The customer can scan it to pay.', { n: stickerLabel(n) }));
     } catch (e) {
@@ -42,6 +48,7 @@ export default function StickerLink({ customerId, stickerNumber, onChange }: Pro
     setBusy(true);
     try {
       await stickerApi.remove(customerId, lost);
+      remember(null);
       onChange?.(null);
       showSuccess(lost ? tr('Sticker marked lost. Its QR no longer works.') : tr('Sticker removed from this connection.'));
     } catch (e) {

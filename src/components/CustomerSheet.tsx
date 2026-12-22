@@ -24,6 +24,8 @@ import { useTerminology } from '@/hooks/useTerminology';
 import { usersApi } from '@/api/users';
 import { planMonthly, rupeesIN } from '@/api/api';
 import StickerLink from './StickerLink';
+import AddonPacks from './AddonPacks';
+import WhatsAppLanguage from './WhatsAppLanguage';
 
 interface CustomerSheetProps {
   isOpen: boolean;
@@ -533,6 +535,17 @@ const CustomerSheet = ({ isOpen, onClose, customer, onSave, prefillData }: Custo
                 {showIspFields && customer?.id != null && currentOrganization?.onlinePayEnabled && (
                   <div className="sm:col-span-2">
                     <StickerLink customerId={customer.id} stickerNumber={stickerNo} onChange={setStickerNo} />
+                  </div>
+                )}
+                {showIspFields && customer?.id != null && customer.category === 'internet' && role === 'admin' && (
+                  <div className="sm:col-span-2">
+                    <AddonPacks customerId={customer.id} />
+                  </div>
+                )}
+                {showIspFields && customer?.id != null && role === 'admin'
+                  && currentOrganization?.whatsappCustomersEnabled && currentOrganization?.customerWhatsappEnabled && (
+                  <div className="sm:col-span-2">
+                    <WhatsAppLanguage customerId={customer.id} value={customer.whatsappLanguage} />
                   </div>
                 )}
                 {showIspFields && (

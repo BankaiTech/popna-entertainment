@@ -43,7 +43,16 @@ def daily_jobs():
         ("purge_locations", settings.SCHEDULE_PURGE_LOCATIONS_AT, None, lambda today: _purge_locations()),
         # Owner / manager: end-of-day numbers in the app + phone notification (core/daily_summary.py).
         ("owner_summary", settings.SCHEDULE_OWNER_SUMMARY_AT, None, lambda today: send_nightly(today)),
+        # Broadband customers: WhatsApp a few days before a pack ends, with their pay link.
+        ("customer_whatsapp_reminders", settings.SCHEDULE_CUSTOMER_REMINDERS_AT, None,
+         lambda today: _customer_reminders(today)),
     ]
+
+
+def _customer_reminders(today):
+    from notifications.customer_whatsapp import queue_renew_reminders
+
+    return queue_renew_reminders(today)
 
 
 HEARTBEAT_EVERY_SECONDS = 300

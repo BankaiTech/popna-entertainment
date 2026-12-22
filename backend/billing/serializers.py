@@ -40,7 +40,8 @@ class PaymentSerializer(serializers.ModelSerializer):
     operator_phone = serializers.CharField(source="organization.contact_phone", read_only=True)
     # Shown on receipts only when the operator has one.
     operator_gstin = serializers.CharField(source="organization.gstin", read_only=True)
-    plan_name = serializers.CharField(source="customer.plan.name", read_only=True, default="")
+    # The pack paid: an OTT / IPTV add-on's own name, else the customer's plan.
+    plan_name = serializers.SerializerMethodField()
     # Receipts tab: WhatsApp to the customer and print in their language.
     customer_mobile = serializers.CharField(source="customer.mobile", read_only=True)
     customer_lang = serializers.CharField(source="customer.sms_language", read_only=True, default="")
@@ -55,6 +56,13 @@ class PaymentSerializer(serializers.ModelSerializer):
         max_value=Decimal("180"),
     )
 
+    def get_plan_name(self, obj):
+        bill = obj.bill if obj.bill_id else None
+        if bill is not None and bill.addon_id:
+            return bill.addon.plan.name
+        plan = obj.customer.plan if obj.customer_id else None
+        return plan.name if plan else ""
+
     class Meta:
         model = Payment
         fields = [
@@ -62,12 +70,13 @@ class PaymentSerializer(serializers.ModelSerializer):
             "collected_by", "collected_by_name", "collected_by_username", "collected_at", "latitude",
             "longitude", "accuracy", "note", "status", "cancel_reason", "cancelled_at",
             "client_ref", "offline_collected_at", "balance_after", "verify_code", "customer_stb", "plan_name",
+            "group_ref",
             "customer_mobile", "customer_lang",
             "operator_name", "operator_phone", "operator_gstin", "office_check", "office_checked_at",
         ]
         read_only_fields = [
             "receipt_no", "collected_by", "collected_at", "status", "cancel_reason", "cancelled_at",
-            "balance_after", "verify_code", "office_check", "office_checked_at",
+            "balance_after", "verify_code", "office_check", "office_checked_at", "group_ref",
         ]
 
     def to_internal_value(self, data):

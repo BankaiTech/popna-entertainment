@@ -59,9 +59,11 @@ function mapContactToCustomer(raw: Record<string, unknown>): Customer {
     collectedAmount: c.collectedAmount != null ? Number(c.collectedAmount) : undefined,
     balanceAmount: c.balanceAmount != null ? Number(c.balanceAmount) : undefined,
     serviceStatus: c.serviceStatus as Customer['serviceStatus'],
+    packsDue: Number(c.packsDue ?? 0),
     dueDate: c.dueDate != null ? String(c.dueDate) : null,
     validUntil: c.validUntil != null ? String(c.validUntil) : null,
     smsLanguage: (c.smsLanguage as Customer['smsLanguage']) ?? '',
+    whatsappLanguage: (c.whatsappLanguage as Customer['whatsappLanguage']) ?? '',
     category: c.category as Customer['category'],
     area: c.area != null ? String(c.area) : undefined,
     collectorIds: Array.isArray(c.collectorIds) ? (c.collectorIds as unknown[]).map(Number) : [],
@@ -79,7 +81,8 @@ function contactPayload(customer: Partial<Customer>): Record<string, unknown> {
     area, description, cin,
     // not stored on the server for cable / internet customers
     gstin: _gstin, tags: _tags, customFields: _cf, additionalAddresses: _aa, creditLimit: _cl,
-    loyaltyPoints: _lp, password: _pw, smsLanguage: _sl, collectorNames: _cn,
+    loyaltyPoints: _lp, password: _pw, smsLanguage: _sl, collectorNames: _cn, whatsappLanguage: _wl,
+    packsDue: _pd,
     ...rest
   } = customer;
   const payload: Record<string, unknown> = { ...rest };
@@ -118,6 +121,9 @@ function mapPlan(raw: Record<string, unknown>): Plan {
     description: String(p.description ?? ''),
     permanentDiscount: 0,
     isActive: p.isActive !== false,
+    category: p.category === 'cable' || p.category === 'internet' ? p.category : undefined,
+    validityDays: p.validityDays == null ? null : Number(p.validityDays),
+    isAddon: p.isAddon === true,
   };
 }
 
@@ -130,6 +136,8 @@ function planPayload(plan: Partial<Plan>): Record<string, unknown> {
   if (plan.installationAmount !== undefined) payload.installation_amount = plan.installationAmount;
   if (plan.description !== undefined) payload.description = plan.description;
   if (plan.isActive !== undefined) payload.is_active = plan.isActive;
+  if (plan.validityDays !== undefined) payload.validity_days = plan.validityDays;
+  if (plan.isAddon !== undefined) payload.is_addon = plan.isAddon;
   return payload;
 }
 

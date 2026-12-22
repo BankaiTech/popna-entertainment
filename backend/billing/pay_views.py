@@ -12,6 +12,7 @@ Staff: link / remove a sticker on a connection is an action on /api/contacts/<id
 """
 import logging
 
+from django.http import Http404
 from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.decorators import api_view, authentication_classes, permission_classes, throttle_classes
@@ -41,9 +42,38 @@ class OrderThrottle(_IPThrottle):
     scope = "pay_order"
 
 
+class CustomerLink:
+    """A customer's personal pay link (lcodesk.in/p/<pay_code>, sent on WhatsApp): works like a sticker."""
+
+    number = None
+
+    def __init__(self, customer):
+        self.customer, self.customer_id, self.code = customer, customer.id, customer.pay_code
+
+
 def _sticker(code):
-    return get_object_or_404(PaySticker.objects.select_related("customer__organization"),
-                             code=online.parse_code(code), is_void=False)
+    """The QR sticker with this code, else a customer's personal pay link."""
+    from customers.models import Customer
+
+    code = online.parse_code(code)
+    sticker = (PaySticker.objects.select_related("customer__organization").filter(code=code, is_void=False).first()
+               if code else None)
+    if sticker is not None:
+        return sticker
+    customer = (Customer.objects.select_related("organization", "plan").filter(pay_code=code).first()
+                if code else None)
+    if customer is None:
+        raise Http404
+    return CustomerLink(customer)
+
+
+def _packs_param(request):
+    keys = request.data.get("packs") if isinstance(request.data, dict) else None
+    if keys is None:
+        return None
+    if not isinstance(keys, list) or not all(isinstance(k, str) for k in keys):
+        return []
+    return keys[:10]
 
 
 def _order_view(order):
@@ -69,7 +99,7 @@ def pay_page(request, code):
 @throttle_classes([OrderThrottle])
 def pay_order(request, code):
     try:
-        order, session_id = online.start_order(_sticker(code))
+        order, session_id = online.start_order(_sticker(code), keys=_packs_param(request))
     except online.NotPayable as exc:
         return Response({"detail": str(exc)}, status=status.HTTP_409_CONFLICT)
     return Response({"order_id": order.order_id, "payment_session_id": session_id, "amount": str(order.amount),
@@ -81,9 +111,10 @@ def pay_order(request, code):
 @permission_classes([AllowAny])
 @throttle_classes([PageThrottle])
 def pay_order_status(request, code, order_id):
-    sticker = _sticker(code)
-    order = get_object_or_404(OnlineOrder.objects.select_related("payment"), order_id=order_id[:45],
-                              sticker=sticker)
+    payer = _sticker(code)
+    mine = ({"sticker": payer} if isinstance(payer, PaySticker)
+            else {"customer": payer.customer, "sticker__isnull": True})
+    order = get_object_or_404(OnlineOrder.objects.select_related("payment"), order_id=order_id[:45], **mine)
     try:
         order = online.confirm(order)
     except cf.PartnerError:

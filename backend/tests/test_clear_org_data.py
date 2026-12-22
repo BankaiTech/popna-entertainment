@@ -99,6 +99,19 @@ class ClearOrgDataTests(TestCase):
         self.assertEqual(Payment.objects.filter(organization=k).count(), 3)
         self.assertEqual(PaySticker.objects.filter(organization=k, customer__isnull=False).count(), 1)
 
+    def test_refused_while_a_payment_is_open(self):
+        order = OnlineOrder.objects.filter(organization=self.org).first()
+        OnlineOrder.objects.filter(pk=order.pk).update(status="refund_pending")   # a customer is owed money
+        r = self.post(confirm_code="CLR")
+        self.assertContains(r, "Nothing was deleted")
+        self.assertEqual(Customer.objects.filter(organization=self.org).count(), 3)
+        OnlineOrder.objects.filter(pk=order.pk).update(status="refunded")
+        SmsMessage.objects.create(organization=self.org, to_mobile="9000000000", kind="receipt", body="x",
+                                  status="pending")
+        self.post(confirm_code="CLR")
+        self.assertEqual(Customer.objects.filter(organization=self.org).count(), 0)
+        self.assertFalse(SmsMessage.objects.filter(organization=self.org, status="pending").exists())
+
     def test_one_operator_at_a_time(self):
         r = self.client.post("/admin/orgs/organization/", {
             "action": "clear_customer_data", "_selected_action": [self.org.pk, self.keep.pk]}, follow=True)

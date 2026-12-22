@@ -64,7 +64,7 @@ const CollectRoute = () => {
   const due = useMemo(
     () =>
       customers
-        .filter((c) => c.status === 'Active' && c.paymentStatus !== 'paid')
+        .filter((c) => c.status === 'Active' && (c.paymentStatus !== 'paid' || (c.packsDue ?? 0) > 0))
         .sort((a, b) => (a.dueDate ?? '9999').localeCompare(b.dueDate ?? '9999')),
     [customers],
   );
@@ -139,14 +139,15 @@ const CollectRoute = () => {
                   </p>
                 )}
               </div>
-              {c.paymentStatus === 'paid' ? (
+              {c.paymentStatus === 'paid' && !(c.packsDue ?? 0) ? (
                 <span className="shrink-0 px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-200 text-sm font-semibold">
                   {tr('Paid')}
                 </span>
               ) : (
                 <button type="button" onClick={() => startCollect(c)}
                   className="shrink-0 px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold">
-                  {(c.balanceAmount ?? 0) > 0 ? `₹${(c.balanceAmount ?? 0).toLocaleString('en-IN')}` : tr('Mark paid')}
+                  {c.paymentStatus === 'paid' ? tr('Packs')
+                    : (c.balanceAmount ?? 0) > 0 ? `₹${(c.balanceAmount ?? 0).toLocaleString('en-IN')}` : tr('Mark paid')}
                 </button>
               )}
             </li>

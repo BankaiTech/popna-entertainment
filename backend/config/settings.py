@@ -176,7 +176,8 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {"login": "10/min", "ping": "60/min", "signup": env("SIGNUP_RATE", "5/hour"),
                                "customer_login": "10/min", "customer_login_mobile": "20/hour",
                                "receipt_verify": "30/min", "public_pricing": "60/min",
-                               "client_issues": "20/min", "pay_page": "60/min", "pay_order": "20/min"},
+                               "client_issues": "20/min", "pay_page": "60/min", "pay_order": "20/min",
+                               "receipt_pdf": "30/min"},
     # Caddy sits in front of Django and adds the real client IP as the last X-Forwarded-For entry.
     # 0: REMOTE_ADDR already holds the real visitor IP (core.clientip.RealClientIPMiddleware).
     "NUM_PROXIES": int(env("DRF_NUM_PROXIES", "0")),
@@ -236,6 +237,8 @@ LOGGING = {
     "disable_existing_loggers": False,
     "handlers": {"console": {"class": "logging.StreamHandler"}},
     "root": {"handlers": ["console"], "level": env("LOG_LEVEL", "INFO")},
+    # PDF receipts: WeasyPrint / fontTools log every step at INFO.
+    "loggers": {name: {"level": "WARNING"} for name in ("weasyprint", "weasyprint.progress", "fontTools")},
 }
 
 # ── SMS (ping4sms or any HTTP gateway) ──────────────────────────────────────
@@ -353,6 +356,12 @@ WHATSAPP_API_VERSION = env("WHATSAPP_API_VERSION", "v26.0")
 WHATSAPP_SUMMARY_TEMPLATE = env("WHATSAPP_SUMMARY_TEMPLATE", "lco_day_summary")
 # Languages that have an approved version of that template; the first one is the fallback.
 WHATSAPP_SUMMARY_LANGUAGES = env("WHATSAPP_SUMMARY_LANGUAGES", "ta,en")
+# Broadband customers (notifications/customer_whatsapp.py): renewal reminder with pay link, receipt with link.
+WHATSAPP_RENEW_TEMPLATE = env("WHATSAPP_RENEW_TEMPLATE", "lco_renew_reminder")
+WHATSAPP_RECEIPT_TEMPLATE = env("WHATSAPP_RECEIPT_TEMPLATE", "lco_payment_receipt")
+WHATSAPP_CUSTOMER_LANGUAGES = env("WHATSAPP_CUSTOMER_LANGUAGES", "ta,en,hi,te,kn,ml")
+SCHEDULE_CUSTOMER_REMINDERS_AT = env("SCHEDULE_CUSTOMER_REMINDERS_AT", "10:00")
+PUBLIC_SITE_URL = env("PUBLIC_SITE_URL", "https://lcodesk.in").rstrip("/")
 
 # Web Push (phone / browser notifications). Make the pair once: python manage.py vapid_keys
 # The private key goes only in the server .env. Empty = notifications off (the in-app summary still works).

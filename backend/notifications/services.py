@@ -1,4 +1,5 @@
 import logging
+from decimal import Decimal
 from datetime import timedelta
 from django.conf import settings
 from django.db import transaction
@@ -61,11 +62,27 @@ def should_send_for(customer, internet_flag):
     return bool(settings.SMS_INTERNET_ENABLED and internet_flag and customer.sms_opt_in)
 
 
+def _whatsapp_instead(customer):
+    """Broadband reminders go on WhatsApp instead of SMS."""
+    from .customer_whatsapp import wants_whatsapp
+
+    return wants_whatsapp(customer)
+
+
+def _whatsapp_receipt_instead(customer):
+    """Receipts (cable and broadband) go on WhatsApp with the PDF instead of SMS."""
+    from .customer_whatsapp import wants_whatsapp_receipt
+
+    return wants_whatsapp_receipt(customer)
+
+
 def queue_payment_sms(payment):
     customer = payment.customer
     org = payment.organization
     if not should_send_for(customer, org.internet_payment_sms_enabled):
         return []
+    if _whatsapp_receipt_instead(customer):
+        return []  # the WhatsApp receipt (PDF attached) goes instead: one message, one credit
     if payment.amount <= 0:
         return []  # free connection marked paid (or discount only): no "₹0 received" SMS
     msg = enqueue_customer_sms(
@@ -93,6 +110,7 @@ def queue_due_reminders(today=None):
         bills = (
             Bill.objects.filter(
                 organization=org,
+                addon__isnull=True,  # OTT / IPTV packs: WhatsApp reminders (customer_whatsapp.py), not SMS
                 status__in=[Bill.Status.UNPAID, Bill.Status.PARTIAL],
                 due_date__gte=today,
                 due_date__lte=window_end,
@@ -104,6 +122,8 @@ def queue_due_reminders(today=None):
             customer = bill.customer
             if not should_send_for(customer, org.internet_reminders_enabled):
                 continue
+            if _whatsapp_instead(customer):
+                continue  # broadband with WhatsApp on: the WhatsApp renewal reminder (with pay link) instead
             if bill.balance <= 0:
                 continue  # free connection: nothing to ask the customer for
             # One SMS per reminder stage: e.g. 3 days before, then 1 day before. The smallest stage that
@@ -173,7 +193,12 @@ def process_outbox(limit=100, gateway=None):
             msg.save(update_fields=["status", "last_error", "claimed_at", "updated_at"])
             failed += 1
             continue
-        result = gateway.send(msg)
+        if msg.channel == "whatsapp":
+            from .customer_whatsapp import send as send_whatsapp
+
+            result = send_whatsapp(msg)
+        else:
+            result = gateway.send(msg)
         msg.attempts += 1
         if result.ok:
             msg.status = SmsMessage.Status.SENT
@@ -195,3 +220,24 @@ def process_outbox(limit=100, gateway=None):
         msg.claimed_at = None
         msg.save()
     return {"sent": sent, "failed": failed}
+
+
+def queue_group_payment_sms(payments):
+    """Several packs paid together: ONE receipt SMS with the total (same rules as a single receipt)."""
+    payments = [p for p in payments if p.amount > 0]
+    if not payments:
+        return []
+    first = payments[0]
+    customer, org = first.customer, first.organization
+    if not should_send_for(customer, org.internet_payment_sms_enabled):
+        return []
+    if _whatsapp_receipt_instead(customer):
+        return []
+    total = sum((p.amount for p in payments), Decimal(0))
+    msg = enqueue_customer_sms(
+        customer=customer, kind=SmsMessage.Kind.PAYMENT_RECEIPT,
+        body=lambda lang: receipt_body(lang, total, first.receipt_no, Decimal(0),
+                                       timezone.localdate(first.collected_at)),
+        dedupe_key=f"receipt:{first.id}:customer", payment=first,
+    )
+    return [msg] if msg else []

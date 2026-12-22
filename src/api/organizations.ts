@@ -101,6 +101,9 @@ function mapOrganization(raw: Record<string, unknown>): Organization {
         publicPageEnabled: Boolean(o.publicPageEnabled),
         whatsappSummaryEnabled: Boolean(o.whatsappSummaryEnabled),
         smsEnabled: o.smsEnabled !== false,
+        whatsappCustomersEnabled: Boolean(o.whatsappCustomersEnabled),
+        customerWhatsappEnabled: Boolean(o.customerWhatsappEnabled),
+        whatsappReminderDays: o.whatsappReminderDays == null ? 3 : Number(o.whatsappReminderDays),
         legalName: o.legalName == null ? '' : String(o.legalName),
     };
 }

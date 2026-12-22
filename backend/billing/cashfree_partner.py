@@ -9,17 +9,23 @@ real only when get_order() says PAID for the exact amount (billing/online.py).
 """
 import logging
 import uuid
+from datetime import timedelta
 from decimal import Decimal
 
 import requests
 from django.conf import settings
+from django.utils import timezone
 
 log = logging.getLogger(__name__)
 TIMEOUT = 20
+ORDER_EXPIRY = timedelta(minutes=30)  # a checkout left open longer than this can no longer be paid
 
 
 class PartnerError(Exception):
     pass
+
+
+ORDER_EXPIRY = timedelta(minutes=30)  # a checkout left open longer than this can no longer be paid
 
 
 def configured():
@@ -81,11 +87,17 @@ def create_order(*, merchant_id, order_id, amount, customer_ref, customer_name, 
         },
         "order_meta": {"return_url": return_url, "notify_url": settings.PAY_NOTIFY_URL},
         "order_note": note[:200],
+        # Cashfree stops taking money for this order after this time (we keep checking it for 2 days).
+        "order_expiry_time": (timezone.now() + ORDER_EXPIRY).isoformat(timespec="seconds"),
     }
     data = _call("POST", "/orders", merchant_id, json=body, extra={"x-idempotency-key": str(uuid.uuid4())})
     if not data.get("payment_session_id"):
         raise PartnerError("Cashfree did not return a payment session.")
     return data
+
+
+def get_refund(merchant_id, order_id, refund_id):
+    return _call("GET", f"/orders/{order_id}/refunds/{refund_id}", merchant_id)
 
 
 def get_order(merchant_id, order_id):

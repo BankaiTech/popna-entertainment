@@ -5,6 +5,7 @@ from rest_framework import mixins, status, viewsets
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.decorators import action
 from rest_framework.response import Response
+from rest_framework.throttling import UserRateThrottle
 
 from core.audit import audit
 from core.mixins import CappedListMixin, require_org
@@ -51,6 +52,10 @@ class BillViewSet(CappedListMixin, viewsets.ReadOnlyModelViewSet):
 MAX_CHECK_LIST = 200
 
 
+class ReceiptPdfThrottle(UserRateThrottle):
+    scope = "receipt_pdf"
+
+
 class PaymentViewSet(CappedListMixin, mixins.CreateModelMixin, mixins.ListModelMixin, mixins.RetrieveModelMixin,
                      viewsets.GenericViewSet):
     """Payments are never edited or deleted — only cancelled by the owner, with a reason."""
@@ -67,7 +72,7 @@ class PaymentViewSet(CappedListMixin, mixins.CreateModelMixin, mixins.ListModelM
         user = self.request.user
         org = require_org(user)
         qs = Payment.objects.filter(organization=org).select_related(
-            "customer", "customer__plan", "bill", "collected_by", "organization")
+            "customer", "customer__plan", "bill__addon__plan", "collected_by", "organization")
         if user.role in Roles.FIELD:
             qs = qs.filter(collected_by=user)  # field staff only see their own collections
         return qs
@@ -114,6 +119,14 @@ class PaymentViewSet(CappedListMixin, mixins.CreateModelMixin, mixins.ListModelM
         if payment.collected_by_id != self.request.user.id:
             raise ValidationError({"client_ref": "This receipt was saved by someone else."})
         return Response(self.get_serializer(payment).data, status=status.HTTP_200_OK)
+
+    @action(detail=True, methods=["get"], url_path="receipt-pdf", throttle_classes=[ReceiptPdfThrottle])
+    def receipt_pdf(self, request, pk=None):
+        """The PDF receipt (all packs paid together), in the customer's language or ?lang=."""
+        from . import receipt_pdf
+
+        payment = self.get_object()  # same scope as the list: own operator; field staff only their own
+        return receipt_pdf.response(payment, request.query_params.get("lang"))
 
     @action(detail=True, methods=["post"], permission_classes=[role_in(Roles.OWNER)])
     def cancel(self, request, pk=None):

@@ -120,6 +120,12 @@ export interface Organization {
   whatsappSummaryEnabled?: boolean;
   /** Superadmin's switch: false = no SMS sent or charged for this operator */
   smsEnabled?: boolean;
+  /** Superadmin ALLOWS WhatsApp to broadband customers (renewal reminder with pay link, receipt link) */
+  whatsappCustomersEnabled?: boolean;
+  /** The operator switched it on (only counts when allowed) */
+  customerWhatsappEnabled?: boolean;
+  /** Reminder this many days before a plan / pack ends (1-4) */
+  whatsappReminderDays?: number;
   /** Owner / legal name as on PAN or GST */
   legalName?: string;
   /** Owner's mobile (also the business phone unless the operator changes it) */
@@ -147,6 +153,12 @@ export interface Plan {
   permanentDiscount?: number;
   /** Real backend: inactive plans stay on existing customers but are not offered for new ones */
   isActive?: boolean;
+  /** 'cable' | 'internet' (from the provider) */
+  category?: 'cable' | 'internet';
+  /** Broadband: how many days one payment gives (30, 90 for 3 months, 180...). Empty = the provider's / 30. */
+  validityDays?: number | null;
+  /** OTT / IPTV add-on pack: added on a broadband customer next to the main plan, never the main plan itself */
+  isAddon?: boolean;
 }
 
 export interface Address {
@@ -190,6 +202,8 @@ export interface Customer {
   dueDate?: string | null;
   /** Internet plan expiry (YYYY-MM-DD) */
   validUntil?: string | null;
+  /** Broadband: OTT / IPTV add-on packs that can be paid now (even when the main plan is paid) */
+  packsDue?: number;
   /** 'cable' | 'internet' (from the plan's provider) */
   category?: 'cable' | 'internet';
   /** Optional GSTIN field for GST invoice support */
@@ -206,6 +220,8 @@ export interface Customer {
   cin?: string;
   /** SMS language: 'en' | 'ta'; empty = operator default */
   smsLanguage?: '' | 'en' | 'ta';
+  /** Broadband WhatsApp messages only (owner / manager picks). Empty = SMS / operator language */
+  whatsappLanguage?: '' | 'ta' | 'en' | 'hi' | 'te' | 'kn' | 'ml';
   /** Area - Customer's service area */
   area?: string;
   /** Permanent discount percentage (0–100) applied to plan amount */

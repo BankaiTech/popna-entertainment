@@ -86,6 +86,9 @@ export const paymentsApi = {
     });
     return toCamelCase<PaymentReceipt>(unwrapApiData(res));
   },
+  /** The PDF receipt (every pack paid together on one page), in the customer's language. */
+  receiptPdf: async (paymentId: number): Promise<Blob> =>
+    (await apiClient.get(`${endpoints.payments}/${paymentId}/receipt-pdf`, { responseType: 'blob', fresh: true } as object)).data as Blob,
   forCustomer: async (customerId: number): Promise<PaymentReceipt[]> => {
     const res = await apiClient.get(endpoints.payments, { params: { customer: customerId } });
     const list = unwrapApiData<unknown[]>(res);

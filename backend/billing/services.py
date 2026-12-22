@@ -80,7 +80,38 @@ def _renew_internet(customer, bill, today=None):
     bill.previous_valid_until = customer.valid_until
     start = max(bill.period, today)
     customer.valid_until = start + timedelta(days=customer.validity_days())
+    bill.renewed_to = customer.valid_until
     customer.save(update_fields=["valid_until", "updated_at"])
+
+
+def _renew_addon(addon, bill, today=None):
+    """Add-on pack bill fully paid -> extend that pack from its old expiry (paid early) or from today."""
+    today = today or timezone.localdate()
+    bill.previous_valid_until = addon.valid_until
+    start = max(bill.period, today)
+    addon.valid_until = start + timedelta(days=addon.validity_days())
+    bill.renewed_to = addon.valid_until
+    addon.save(update_fields=["valid_until", "updated_at"])
+
+
+def addon_bill(addon, today=None):
+    """The bill a payment for this pack goes against: its open renewal bill, or a new one starting at the
+    pack's expiry (or today if it already ended)."""
+    from customers.models import CustomerAddon  # noqa: F401  (documents the relation)
+
+    today = today or timezone.localdate()
+    open_bill = (Bill.objects.filter(addon=addon, status__in=[Bill.Status.UNPAID, Bill.Status.PARTIAL])
+                 .order_by("-period").first())
+    if open_bill:
+        return open_bill
+    start = addon.valid_until if addon.valid_until and addon.valid_until >= today else today
+    amount = addon.price()
+    bill, _ = Bill.objects.get_or_create(
+        addon=addon, period=start,
+        defaults={"organization_id": addon.organization_id, "customer_id": addon.customer_id,
+                  "amount_due": amount, "due_date": start, "status": opening_status(amount)},
+    )
+    return bill
 
 
 def get_or_create_bill(customer, period):
@@ -88,6 +119,7 @@ def get_or_create_bill(customer, period):
     bill, _ = Bill.objects.get_or_create(
         customer=customer,
         period=period,
+        addon=None,
         defaults={
             "organization_id": customer.organization_id,
             "amount_due": amount,
@@ -107,7 +139,7 @@ def reprice_open_bills(customer, today=None):
     """
     today = today or timezone.localdate()
     bills = Bill.objects.select_for_update().filter(
-        customer=customer, status__in=[Bill.Status.UNPAID, Bill.Status.PARTIAL]
+        customer=customer, addon__isnull=True, status__in=[Bill.Status.UNPAID, Bill.Status.PARTIAL]
     )
     if customer.is_cable:
         bills = bills.filter(period__gte=month_start(today))
@@ -121,7 +153,7 @@ def reprice_open_bills(customer, today=None):
         fields = ["amount_due", "status", "updated_at"]
         if bill.status == Bill.Status.PAID and not customer.is_cable:
             _renew_internet(customer, bill, today)
-            fields.append("previous_valid_until")
+            fields += ["previous_valid_until", "renewed_to"]
         bill.save(update_fields=fields)
         changed += 1
     return changed
@@ -146,7 +178,7 @@ def current_bill(customer, today=None):
     if customer.is_cable:
         return get_or_create_bill(customer, month_start(today))
     open_bill = (
-        Bill.objects.filter(customer=customer, status__in=[Bill.Status.UNPAID, Bill.Status.PARTIAL])
+        Bill.objects.filter(customer=customer, addon__isnull=True, status__in=[Bill.Status.UNPAID, Bill.Status.PARTIAL])
         .order_by("-period").first()
     )
     if open_bill:
@@ -154,7 +186,7 @@ def current_bill(customer, today=None):
     start = customer.valid_until if customer.valid_until and customer.valid_until >= today else today
     amount = customer.monthly_amount()
     bill, _ = Bill.objects.get_or_create(
-        customer=customer, period=start,
+        customer=customer, period=start, addon=None,
         defaults={"organization_id": customer.organization_id, "amount_due": amount,
                   "due_date": start, "status": opening_status(amount)},
     )
@@ -175,11 +207,11 @@ def generate_internet_renewals(today=None, organization=None):
         window = max(c.organization.reminder_days_before, c.organization.second_reminder_days_before or 0)
         if (c.valid_until - today).days > window:
             continue
-        if Bill.objects.filter(customer=c, status__in=[Bill.Status.UNPAID, Bill.Status.PARTIAL]).exists():
+        if Bill.objects.filter(customer=c, addon__isnull=True, status__in=[Bill.Status.UNPAID, Bill.Status.PARTIAL]).exists():
             continue
         amount = c.monthly_amount()
         bill, made = Bill.objects.get_or_create(
-            customer=c, period=c.valid_until,
+            customer=c, period=c.valid_until, addon=None,
             defaults={"organization_id": c.organization_id, "amount_due": amount,
                       "due_date": c.valid_until, "status": opening_status(amount)},
         )
@@ -249,7 +281,9 @@ def find_client_ref(org, client_ref):
 
 @transaction.atomic
 def record_payment(*, user, customer, amount, method, bill=None, latitude=None, longitude=None,
-                   accuracy=None, note="", discount=0, client_ref=None, offline_collected_at=None):
+                   accuracy=None, note="", discount=0, client_ref=None, offline_collected_at=None,
+                   group_ref="", notify=True):
+    from notifications.customer_whatsapp import queue_customer_whatsapp_receipt
     from notifications.services import queue_payment_sms
     from tracking.models import DutySession, LocationPing
 
@@ -328,6 +362,7 @@ def record_payment(*, user, customer, amount, method, bill=None, latitude=None, 
         note=note,
         client_ref=client_ref or None,
         offline_collected_at=offline_collected_at,
+        group_ref=group_ref,
         verify_code=_unique_verify_code(),
         # Field staff saying "UPI" / "card" / "other": the owner checks it reached the account.
         office_check=(Payment.OfficeCheck.PENDING if is_field_staff and method != Payment.Method.CASH and amount > 0
@@ -341,8 +376,11 @@ def record_payment(*, user, customer, amount, method, bill=None, latitude=None, 
     fields = ["amount_paid", "discount", "status", "updated_at"]
     if not was_paid and bill.status == Bill.Status.PAID and not customer.is_cable:
         # Internet: renew validity — from the old expiry if paid in advance, else from today.
-        _renew_internet(customer, bill)
-        fields.append("previous_valid_until")
+        if bill.addon_id:
+            _renew_addon(bill.addon, bill)
+        else:
+            _renew_internet(customer, bill)
+        fields += ["previous_valid_until", "renewed_to"]
     bill.save(update_fields=fields)
 
     if latitude is not None and longitude is not None and session is not None:
@@ -353,7 +391,10 @@ def record_payment(*, user, customer, amount, method, bill=None, latitude=None, 
         )
 
     # Outbox pattern: SMS rows are written in the SAME transaction, then sent by the scheduler.
-    queue_payment_sms(payment)
+    # Several packs paid together: the caller sends ONE message for the whole group (notify=False here).
+    if notify:
+        queue_payment_sms(payment)
+        queue_customer_whatsapp_receipt([payment])
     audit(user, "payment_recorded", payment, receipt=payment.receipt_no, amount=amount, method=method)
     return payment
 
@@ -376,8 +417,12 @@ def cancel_payment(*, user, payment, reason):
     bill.save(update_fields=["amount_paid", "discount", "status", "updated_at"])
     customer = payment.customer
     if was_paid and bill.status != Bill.Status.PAID and not customer.is_cable:
-        customer.valid_until = bill.previous_valid_until  # undo the renewal
-        customer.save(update_fields=["valid_until", "updated_at"])
+        if bill.addon_id:  # undo the pack's renewal
+            bill.addon.valid_until = bill.previous_valid_until
+            bill.addon.save(update_fields=["valid_until", "updated_at"])
+        else:
+            customer.valid_until = bill.previous_valid_until  # undo the renewal
+            customer.save(update_fields=["valid_until", "updated_at"])
     payment.status = Payment.Status.CANCELLED
     payment.cancelled_by = user
     payment.cancelled_at = timezone.now()

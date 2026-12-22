@@ -1,8 +1,10 @@
 // Receipt after a collection (or a reprint): picture preview, Print, WhatsApp, and printer setup.
 import { useCallback, useEffect, useState } from 'react';
-import { Bluetooth, Loader2, MessageCircle, Printer, Settings2, Check } from 'lucide-react';
+import { Bluetooth, Loader2, MessageCircle, Printer, Settings2, Check, FileDown } from 'lucide-react';
 import { useLt } from '@/lib/lt';
-import { drawReceipt, whatsappUrl, type ReceiptData } from '@/lib/receipt/receipt';
+import { drawReceipt, whatsappText, whatsappUrl, type ReceiptData } from '@/lib/receipt/receipt';
+import { canSharePdf, pdfName, savePdf, sharePdf } from '@/lib/receipt/pdfShare';
+import { paymentsApi } from '@/api/collections';
 import {
   bluetoothSupported, choosePrinter, disconnectPrinter, dotsFor, isAndroid, loadPrefs, printCanvas, savePrefs,
   type PrinterPrefs, type PrintMode,
@@ -16,6 +18,26 @@ export default function ReceiptPanel({ receipt, compact = false }: { receipt: Re
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
   const [printing, setPrinting] = useState(false);
   const [setup, setSetup] = useState(false);
+  // PDF receipt of a saved payment, fetched ahead so the share screen opens straight from the tap
+  // (phones only allow sharing right after a tap, not after a slow download).
+  const [pdf, setPdf] = useState<File | null>(null);
+  const [pdfLoading, setPdfLoading] = useState(false);
+  useEffect(() => {
+    if (!receipt.paymentId || receipt.pending || (typeof navigator !== 'undefined' && navigator.onLine === false)) return undefined;
+    let alive = true;
+    setPdfLoading(true);
+    paymentsApi.receiptPdf(receipt.paymentId)
+      .then((b) => { if (alive) setPdf(new File([b], pdfName(receipt.receiptNo), { type: 'application/pdf' })); })
+      .catch(() => undefined)  // no PDF: WhatsApp falls back to the text receipt
+      .finally(() => { if (alive) setPdfLoading(false); });
+    return () => { alive = false; };
+  }, [receipt.paymentId, receipt.pending, receipt.receiptNo]);
+
+  const shareWhatsApp = async (e: React.MouseEvent) => {
+    if (!canSharePdf(pdf)) return;  // let the link open WhatsApp with the text receipt
+    e.preventDefault();
+    if (!(await sharePdf(pdf, whatsappText(receipt)))) window.open(whatsappUrl(receipt), '_blank', 'noopener');
+  };
 
   useEffect(() => {
     let alive = true;
@@ -81,11 +103,18 @@ export default function ReceiptPanel({ receipt, compact = false }: { receipt: Re
           {printing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Printer className="w-4 h-4" />}
           {printing ? tr('Printing…') : tr('Print')}
         </button>
-        <a href={whatsappUrl(receipt)} target="_blank" rel="noopener noreferrer"
+        <a href={whatsappUrl(receipt)} target="_blank" rel="noopener noreferrer" onClick={shareWhatsApp}
           className="inline-flex items-center justify-center gap-2 min-h-[44px] rounded-xl bg-[#1fa855] hover:bg-[#178a45] text-white text-sm font-semibold">
-          <MessageCircle className="w-4 h-4" />{tr('WhatsApp')}
+          <MessageCircle className="w-4 h-4" />{canSharePdf(pdf) ? tr('WhatsApp PDF') : tr('WhatsApp')}
         </a>
       </div>
+      {receipt.paymentId && !receipt.pending && (
+        <button type="button" disabled={!pdf} onClick={() => pdf && savePdf(pdf, pdf.name)}
+          className="w-full inline-flex items-center justify-center gap-2 min-h-[40px] rounded-xl border border-gray-300 dark:border-gray-600 text-sm font-medium disabled:opacity-50">
+          {pdfLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileDown className="w-4 h-4" />}
+          {tr('Download PDF receipt')}
+        </button>
+      )}
 
       <button type="button" onClick={() => setSetup((v) => !v)} aria-expanded={setup}
         className="w-full inline-flex items-center justify-center gap-1.5 text-xs font-medium text-gray-600 dark:text-gray-300">

@@ -9,6 +9,11 @@ from core.validators import normalize_mobile, validate_indian_mobile
 TWO_PLACES = Decimal("0.01")
 
 
+
+# Languages the broadband WhatsApp templates are registered in at Meta (docs/NOTIFICATIONS.md).
+WHATSAPP_LANGUAGES = [("ta", "Tamil"), ("en", "English"), ("hi", "Hindi"), ("te", "Telugu"), ("kn", "Kannada"),
+                      ("ml", "Malayalam")]
+
 class ServiceCategory(models.TextChoices):
     CABLE = "cable", "Cable TV"
     INTERNET = "internet", "Internet"
@@ -61,6 +66,10 @@ class Plan(OrgOwnedModel):
     # This is the amount shown everywhere and billed every month.
     price_with_gst = models.DecimalField(max_digits=10, decimal_places=2, default=0, editable=False)
     installation_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    # Internet packs: how long one payment lasts (30 / 90 / 180 / 365...). Empty = the provider's length (30).
+    validity_days = models.PositiveSmallIntegerField(null=True, blank=True)
+    # OTT / IPTV pack sold on top of a customer's main internet plan; each has its own expiry (CustomerAddon).
+    is_addon = models.BooleanField(default=False)
     description = models.TextField(blank=True)
     is_active = models.BooleanField(default=True)
 
@@ -114,6 +123,8 @@ class Customer(OrgOwnedModel):
     sms_opt_in = models.BooleanField(default=True, help_text="Internet only. Cable SMS are always sent.")
     # Blank = use the operator's default SMS language.
     sms_language = models.CharField(max_length=2, blank=True, choices=[("en", "English"), ("ta", "Tamil")])
+    # WhatsApp messages only (broadband): chosen by the owner / manager. Empty = SMS language, else the operator's.
+    whatsapp_language = models.CharField(max_length=2, blank=True, choices=WHATSAPP_LANGUAGES)
     valid_until = models.DateField(
         null=True, blank=True,
         help_text="Internet: plan expiry date (rolling validity). Cable uses the monthly cut-off day instead.",
@@ -128,6 +139,8 @@ class Customer(OrgOwnedModel):
     pincode = models.CharField(max_length=10, blank=True)
     notes = models.TextField(blank=True)
     # Field staff who collect from this customer. Empty = every agent / technician sees the customer.
+    # Personal pay link lcodesk.in/p/<pay_code> (WhatsApp reminders) for customers without a QR sticker.
+    pay_code = models.CharField(max_length=16, null=True, blank=True, unique=True)
     collectors = models.ManyToManyField("accounts.User", blank=True, related_name="assigned_customers")
 
     class Meta:
@@ -164,7 +177,9 @@ class Customer(OrgOwnedModel):
         return self.organization.default_due_day
 
     def validity_days(self):
-        """Internet plan length in days: provider's cutoff_days, default 30."""
+        """Internet plan length in days: the plan's own pack length, else the provider's, default 30."""
+        if self.plan.validity_days:
+            return self.plan.validity_days
         provider = Provider.objects.filter(
             organization_id=self.organization_id, name__iexact=self.plan.provider
         ).only("cutoff_days").first()
@@ -213,3 +228,27 @@ def visible_customer_ids(user, organization):
         .values("id")
     )
 
+
+
+class CustomerAddon(OrgOwnedModel):
+    """An OTT / IPTV pack on top of a broadband customer's main plan (Plan.is_addon). Each pack has its own
+    expiry and its own renewal bills (Bill.addon); paying extends it from its old expiry, like the main plan."""
+
+    customer = models.ForeignKey(Customer, on_delete=models.CASCADE, related_name="addons")
+    plan = models.ForeignKey(Plan, on_delete=models.PROTECT, related_name="addon_subscriptions")
+    valid_until = models.DateField(null=True, blank=True)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["valid_until", "id"]
+        constraints = [models.UniqueConstraint(fields=["customer", "plan"], condition=models.Q(is_active=True),
+                                               name="uniq_active_addon_per_customer")]
+
+    def __str__(self):
+        return f"{self.customer} + {self.plan}"
+
+    def validity_days(self):
+        return self.plan.validity_days or 30
+
+    def price(self):
+        return self.plan.final_price

@@ -6,6 +6,8 @@ import { CheckCircle2, Clock, Loader2, RotateCcw, XCircle } from 'lucide-react';
 import { customerPortalApi, type PortalPayInfo } from '@/api/customerPortal';
 import type { OrderView } from '@/api/onlinePay';
 import { startCheckout } from '@/lib/payHandoff';
+import PackPicker, { defaultPicks, packsTotal } from '@/components/PackPicker';
+import ReceiptButton from './ReceiptButton';
 import { useLt } from '@/lib/lt';
 import { fmtDate, rupees } from './portalShared';
 
@@ -23,10 +25,15 @@ export default function PayOnline({ unpaid, internet = false, onPaid }: { unpaid
   const [result, setResult] = useState<OrderView | null>(null);
   const [checking, setChecking] = useState(!!returnedOrder);
   const pollStart = useRef(0);
+  const [picked, setPicked] = useState<string[]>([]);
+  const hasPacks = !!info?.packs && info.packs.length > 1;
+  const amount = hasPacks ? String(packsTotal(info!.packs!, picked)) : info?.amount || '0';
 
   useEffect(() => {
     if (!unpaid && !internet) { setInfo(null); return; }
-    customerPortalApi.payInfo().then(setInfo).catch(() => setInfo({ state: 'unavailable' }));
+    customerPortalApi.payInfo()
+      .then((d) => { setInfo(d); setPicked(defaultPicks(d.packs)); })
+      .catch(() => setInfo({ state: 'unavailable' }));
   }, [unpaid, internet]);
 
   // Back from Cashfree: ask until LCO Desk (which asks Cashfree) has an answer.
@@ -63,7 +70,7 @@ export default function PayOnline({ unpaid, internet = false, onPaid }: { unpaid
     setStarting(true);
     setStartError('');
     try {
-      const o = await customerPortalApi.startPay();
+      const o = await customerPortalApi.startPay(hasPacks ? picked : undefined);
       const out = await startCheckout(o.paymentSessionId, o.mode);
       if (out.how === 'closed') {  // installed app: Cashfree's popup closed
         if (!out.finished) {
@@ -107,8 +114,13 @@ export default function PayOnline({ unpaid, internet = false, onPaid }: { unpaid
           <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0" />
           <div className="text-sm">
             <p className="font-semibold text-emerald-800 dark:text-emerald-200">{tr('Payment received')} · {rupees(result!.amount)}</p>
-            <p className="text-gray-700 dark:text-gray-300 mt-1">{tr('Receipt')}: {result!.receiptNo} · {tr('You will also get the receipt by SMS.')}</p>
-            <button type="button" onClick={dismiss} className="mt-2 text-emerald-700 dark:text-emerald-300 font-medium">{tr('Back')}</button>
+            <p className="text-gray-700 dark:text-gray-300 mt-1">
+              {tr('Receipt')}: {result!.receiptNo} · {tr('You will also get the receipt on WhatsApp or SMS.')}
+            </p>
+            <div className="mt-2 flex items-center gap-4">
+              {result!.paymentId && result!.receiptNo && <ReceiptButton paymentId={result!.paymentId} receiptNo={result!.receiptNo} />}
+              <button type="button" onClick={dismiss} className="text-emerald-700 dark:text-emerald-300 font-medium">{tr('Back')}</button>
+            </div>
           </div>
         </div>
       );
@@ -147,18 +159,25 @@ export default function PayOnline({ unpaid, internet = false, onPaid }: { unpaid
   }
   return (
     <div className="space-y-2">
+      {hasPacks && (
+        <div className="space-y-2">
+          <p className="text-sm font-medium px-1">{tr('Choose what to pay')}</p>
+          <PackPicker packs={info.packs!} picked={picked} onChange={setPicked} disabled={starting} />
+        </div>
+      )}
       <button
         type="button"
         onClick={pay}
-        disabled={starting}
+        disabled={starting || (hasPacks && picked.length === 0)}
         className="w-full h-12 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-semibold text-base inline-flex items-center justify-center gap-2"
       >
         {starting && <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />}
         {starting ? tr('Opening payment…')
-          : internet ? tr('Renew online · {{amount}}', { amount: rupees(info.amount || '0') })
-            : tr('Pay {{amount}} online', { amount: rupees(info.amount || '0') })}
+          : hasPacks && picked.length === 0 ? tr('Choose at least one pack')
+            : internet ? tr('Renew online · {{amount}}', { amount: rupees(amount) })
+              : tr('Pay {{amount}} online', { amount: rupees(amount) })}
       </button>
-      {internet && info.renewsTo && (
+      {internet && info.renewsTo && !hasPacks && (
         <p className="text-sm text-gray-700 dark:text-gray-200 px-1">
           {tr('After paying: valid till {{date}}', { date: fmtDate(info.renewsTo) })}
         </p>

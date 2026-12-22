@@ -110,8 +110,9 @@ def _profile(customer):
     if customer.is_cable:
         bill = current_bill(customer)  # this month's bill, same as the collector sees (made now if missing)
     else:
-        bill = (customer.bills.filter(status__in=[Bill.Status.UNPAID, Bill.Status.PARTIAL]).order_by("-period").first()
-                or customer.bills.exclude(status=Bill.Status.CANCELLED).order_by("-period").first())
+        main = customer.bills.filter(addon__isnull=True)
+        bill = (main.filter(status__in=[Bill.Status.UNPAID, Bill.Status.PARTIAL]).order_by("-period").first()
+                or main.exclude(status=Bill.Status.CANCELLED).order_by("-period").first())
     return {
         "id": customer.id,
         "name": customer.name,
@@ -142,6 +143,8 @@ def _bill(bill):
         "id": bill.id, "period": bill.period, "due_date": bill.due_date, "amount_due": str(bill.amount_due),
         "amount_paid": str(bill.amount_paid), "discount": str(bill.discount), "balance": str(bill.balance),
         "status": bill.status,
+        # OTT / IPTV add-on pack bill: its name (empty = the main plan)
+        "pack": bill.addon.plan.name if bill.addon_id else "",
     }
 
 
@@ -152,11 +155,34 @@ def me(request):
     return Response(_profile(customer))
 
 
+class CustomerReceiptThrottle(SimpleRateThrottle):
+    scope = "receipt_pdf"
+
+    def get_cache_key(self, request, view):
+        return self.cache_format % {"scope": self.scope, "ident": f"cust-{request.user.customer.id}"}
+
+
+@customer_view(["GET"])
+@throttle_classes([CustomerReceiptThrottle])
+def receipt_pdf(request, payment_id):
+    """The customer's own receipt as a PDF (Download receipt in their app)."""
+    from billing import receipt_pdf as pdf
+
+    customer = request.user.customer
+    require_service(customer)
+    payment = (Payment.objects.select_related("customer__organization", "customer__plan", "bill__addon__plan",
+                                              "collected_by", "organization")
+               .filter(customer=customer, pk=payment_id).first())
+    if payment is None:
+        raise NotFound("Receipt not found.")
+    return pdf.response(payment)
+
+
 @customer_view(["GET"])
 def bills(request):
     customer = request.user.customer
     require_service(customer)
-    rows = (customer.bills.exclude(status=Bill.Status.CANCELLED).order_by("-period")
+    rows = (customer.bills.exclude(status=Bill.Status.CANCELLED).select_related("addon__plan").order_by("-period")
             .prefetch_related(Prefetch("payments", queryset=Payment.objects.filter(status=Payment.Status.VALID)
                                        .order_by("collected_at"), to_attr="valid_payments"))[:24])
     return Response([
@@ -245,7 +271,10 @@ def pay(request):
     if not throttle.allow_request(request, None):
         return Response({"detail": "Too many tries. Please wait a minute."}, status=429)
     try:
-        order, session_id = online.start_customer_order(customer)
+        keys = request.data.get("packs") if isinstance(request.data, dict) else None
+        if keys is not None and (not isinstance(keys, list) or not all(isinstance(k, str) for k in keys)):
+            keys = []
+        order, session_id = online.start_customer_order(customer, keys=keys[:10] if keys else keys)
     except online.NotPayable as exc:
         return Response({"detail": str(exc)}, status=409)
     return Response({"order_id": order.order_id, "payment_session_id": session_id, "amount": str(order.amount),
@@ -269,4 +298,7 @@ def pay_order_status(request, order_id):
     except cf.PartnerError:
         pass
     order.refresh_from_db()
-    return Response(_order_view(order))
+    data = _order_view(order)
+    if order.status == OnlineOrder.Status.PAID and order.payment_id:
+        data["payment_id"] = order.payment_id  # their own receipt: Download receipt (PDF)
+    return Response(data)

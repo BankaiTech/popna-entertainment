@@ -6,9 +6,23 @@ import { toCamelCase, unwrapApiData } from '@/lib/apiHelpers';
 
 // ── Public pay page (no login: plain axios, not the app's client) ──
 export type PayState = 'unlinked' | 'unavailable' | 'nothing_due' | 'due';
+/** Broadband: the main plan and each OTT / IPTV add-on pack, each with its own end date (billing/packs.py) */
+export interface PackItem {
+  key: string;
+  name: string;
+  validUntil: string | null;
+  amount: string;
+  renewsTo: string;
+  /** can be paid now (open bill, ends within 15 days, or ended) */
+  payable: boolean;
+  /** ticked by default */
+  selected: boolean;
+  expired: boolean;
+}
 export interface PayInfo {
   state: PayState;
-  number: number;
+  /** sticker number; null for a personal pay link sent on WhatsApp */
+  number: number | null;
   operator?: string;
   operatorPhone?: string;
   customer?: string;
@@ -21,6 +35,7 @@ export interface PayInfo {
   /** Internet: expiry now, and after this payment */
   validUntil?: string | null;
   renewsTo?: string;
+  packs?: PackItem[];
 }
 export type OrderStatus = 'created' | 'paid' | 'refund_pending' | 'refunded' | 'expired';
 export interface OrderView {
@@ -29,6 +44,8 @@ export interface OrderView {
   amount: string;
   receiptNo?: string;
   verifyCode?: string;
+  /** Customer app only: the payment, for Download receipt */
+  paymentId?: number;
   paidAt?: string;
   balanceAfter?: string;
 }
@@ -38,8 +55,9 @@ const pub = (path: string) => `${env.API_BASE_URL}/pay/${path}`;
 export const payApi = {
   info: async (code: string): Promise<PayInfo> =>
     toCamelCase((await axios.get(pub(encodeURIComponent(code)), { timeout: 15_000 })).data),
-  start: async (code: string): Promise<{ orderId: string; paymentSessionId: string; amount: string; mode: 'sandbox' | 'production' }> =>
-    toCamelCase((await axios.post(pub(`${encodeURIComponent(code)}/order`), {}, { timeout: 30_000 })).data),
+  /** packs: the ticked pack keys (broadband); leave out for cable / the default ticks */
+  start: async (code: string, packs?: string[]): Promise<{ orderId: string; paymentSessionId: string; amount: string; mode: 'sandbox' | 'production' }> =>
+    toCamelCase((await axios.post(pub(`${encodeURIComponent(code)}/order`), packs ? { packs } : {}, { timeout: 30_000 })).data),
   order: async (code: string, orderId: string): Promise<OrderView> =>
     toCamelCase((await axios.get(pub(`${encodeURIComponent(code)}/orders/${encodeURIComponent(orderId)}`), { timeout: 30_000 })).data),
 };

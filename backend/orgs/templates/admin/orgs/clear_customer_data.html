@@ -14,6 +14,9 @@ Take a database backup first (<code>backup_db.sh</code>).</p>
   <li>{{ c.complaints }} complaints</li>
   <li>{{ c.day_summaries }} day summaries</li>
 </ul>
+{% if c.open_online_orders %}
+<p style="color:#b91c1c;font-weight:bold">{{ c.open_online_orders }} online payment(s) are still open or being refunded. Clearing will be refused until they finish.</p>
+{% endif %}
 {% if c.paid_online_orders %}
 <p style="color:#b91c1c;font-weight:bold">Warning: {{ c.paid_online_orders }} of the online payments were really paid
 through Cashfree. That money is with the operator; only clear this if it was test money.</p>

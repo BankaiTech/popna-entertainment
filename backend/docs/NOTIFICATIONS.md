@@ -114,5 +114,232 @@ UPI: ₹{{6}}
 Sample values for Meta's review: `Om Muruga Cable Network`, `16 Dec 2026`, `12,450`, `48`, `8,200`, `3,250`,
 `1,000`, `2,300`, `65`, `15,600`, `3`.
 
+## WhatsApp to customers
+
+Register these two templates in Meta before switching any operator on. Both go in WhatsApp Manager → Message templates → Create template.
+
+### Settings for both templates
+
+- **Category:** Utility (not Marketing). If Meta changes it to Marketing, edit the wording slightly and submit again.
+- **Type:** Default. `lco_renew_reminder`: no header. `lco_payment_receipt`: **Header = Document** (the PDF receipt). No footer, no buttons.
+- **Names (exactly, lowercase):** `lco_renew_reminder` and `lco_payment_receipt`.
+- **Languages:** add all 6, each as the same template name with a different language: Tamil, English, Hindi, Telugu, Kannada, Malayalam. For English choose **English** (code `en`), not English (US) or English (UK).
+- **Variable type:** Number ({{1}}, {{2}} ...). Copy the body exactly, including the ₹ sign before {{3}} and {{2}}.
+- Wait until every language shows **Active** before switching an operator on.
+
+### Template 1: `lco_renew_reminder` (renewal reminder)
+
+Sent at 10 AM, 1 to 4 days before a plan or OTT / IPTV pack ends (the operator picks the day).
+
+| Variable | Filled with | Sample value |
+|---|---|---|
+| {{1}} | Customer name | Kavitha |
+| {{2}} | Packs ending, with end dates | see each language |
+| {{3}} | Amount (without ₹) | 799 |
+| {{4}} | Operator name | Om Muruga Cable Network |
+| {{5}} | Customer's pay link | https://lcodesk.in/p/abcd1234ef |
+
+#### Tamil (`ta`)
+
+```
+வணக்கம் {{1}}, நாங்கள் {{4}}.
+
+உங்கள் திட்டம் விரைவில் முடிகிறது: {{2}}
+
+ரீசார்ஜ் தொகை: ₹{{3}}
+ஆன்லைனில் செலுத்த: {{5}}
+
+சேவை தடையின்றி தொடர, நேரத்தில் ரீசார்ஜ் செய்யுங்கள். நன்றி!
+```
+
+Sample for {{2}}: `Sun NXT (24 Dec 2026 அன்று முடிகிறது)`
+
+#### English (`en`)
+
+```
+Hello {{1}}, this is {{4}}.
+
+Your plan is ending soon: {{2}}
+
+Renewal amount: ₹{{3}}
+Pay online here: {{5}}
+
+Please renew on time so your service continues without a break. Thank you!
+```
+
+Sample for {{2}}: `Sun NXT (ends 24 Dec 2026)`
+
+#### Hindi (`hi`)
+
+```
+नमस्ते {{1}}, हम {{4}} से बोल रहे हैं।
+
+आपका प्लान जल्द खत्म हो रहा है: {{2}}
+
+रिन्यू राशि: ₹{{3}}
+ऑनलाइन भुगतान करें: {{5}}
+
+सेवा बिना रुकावट चलती रहे, इसके लिए समय पर रिन्यू करें। धन्यवाद!
+```
+
+Sample for {{2}}: `Sun NXT (24 Dec 2026 को खत्म)`
+
+#### Telugu (`te`)
+
+```
+నమస్కారం {{1}}, మేము {{4}} నుండి.
+
+మీ ప్లాన్ త్వరలో ముగుస్తోంది: {{2}}
+
+రిన్యూ మొత్తం: ₹{{3}}
+ఆన్‌లైన్‌లో చెల్లించండి: {{5}}
+
+సేవ అంతరాయం లేకుండా కొనసాగడానికి సమయానికి రిన్యూ చేయండి. ధన్యవాదాలు!
+```
+
+Sample for {{2}}: `Sun NXT (24 Dec 2026న ముగుస్తుంది)`
+
+#### Kannada (`kn`)
+
+```
+ನಮಸ್ಕಾರ {{1}}, ನಾವು {{4}} ಇಂದ.
+
+ನಿಮ್ಮ ಪ್ಲಾನ್ ಶೀಘ್ರದಲ್ಲೇ ಮುಗಿಯುತ್ತಿದೆ: {{2}}
+
+ನವೀಕರಣ ಮೊತ್ತ: ₹{{3}}
+ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಪಾವತಿಸಿ: {{5}}
+
+ಸೇವೆ ನಿರಂತರವಾಗಿ ಮುಂದುವರಿಯಲು ಸಮಯಕ್ಕೆ ಸರಿಯಾಗಿ ನವೀಕರಿಸಿ. ಧನ್ಯವಾದಗಳು!
+```
+
+Sample for {{2}}: `Sun NXT (24 Dec 2026 ರಂದು ಮುಗಿಯುತ್ತದೆ)`
+
+#### Malayalam (`ml`)
+
+```
+നമസ്കാരം {{1}}, ഞങ്ങൾ {{4}} ആണ്.
+
+നിങ്ങളുടെ പ്ലാൻ ഉടൻ അവസാനിക്കുന്നു: {{2}}
+
+പുതുക്കൽ തുക: ₹{{3}}
+ഓൺലൈനായി അടയ്ക്കാൻ: {{5}}
+
+സേവനം തടസ്സമില്ലാതെ തുടരാൻ സമയത്ത് പുതുക്കുക. നന്ദി!
+```
+
+Sample for {{2}}: `Sun NXT (24 Dec 2026-ന് അവസാനിക്കും)`
+
+### Template 2: `lco_payment_receipt` (payment receipt, PDF attached)
+
+Sent when any customer pays (cable or broadband; online, or cash / UPI to an agent), instead of the SMS receipt. Several packs paid together = one message with one PDF.
+
+**This template has a header:** in Meta choose **Header → Document** (not Text, not Image). Meta asks for a sample document: upload the file **sample-receipt.pdf** I sent you. Every real message attaches that customer's own PDF receipt there.
+
+| Variable | Filled with | Sample value |
+|---|---|---|
+| {{1}} | Customer name | Kavitha |
+| {{2}} | Amount paid (without ₹) | 799 |
+| {{3}} | What was paid for (cable: month; broadband: packs with new end dates) | see each language |
+| {{4}} | Operator name | Om Muruga Cable Network |
+
+#### Tamil (`ta`)
+
+```
+வணக்கம் {{1}}, நாங்கள் {{4}}.
+
+{{3}} க்கான ₹{{2}} பெற்றுக்கொண்டோம்.
+
+உங்கள் ரசீது PDF ஆக இணைக்கப்பட்டுள்ளது. பணம் செலுத்தியதற்கு நன்றி!
+```
+
+Sample for {{3}}: `RailWire 40 Mbps (25 Jan 2027 வரை), Sun NXT (24 Mar 2027 வரை)`
+
+#### English (`en`)
+
+```
+Hello {{1}}, this is {{4}}.
+
+We have received ₹{{2}} for {{3}}.
+
+Your receipt is attached as a PDF. Thank you for your payment!
+```
+
+Sample for {{3}}: `RailWire 40 Mbps (till 25 Jan 2027), Sun NXT (till 24 Mar 2027)`
+
+#### Hindi (`hi`)
+
+```
+नमस्ते {{1}}, हम {{4}} से बोल रहे हैं।
+
+हमें {{3}} के लिए ₹{{2}} प्राप्त हुए हैं।
+
+आपकी रसीद PDF के रूप में संलग्न है। भुगतान के लिए धन्यवाद!
+```
+
+Sample for {{3}}: `RailWire 40 Mbps (25 Jan 2027 तक), Sun NXT (24 Mar 2027 तक)`
+
+#### Telugu (`te`)
+
+```
+నమస్కారం {{1}}, మేము {{4}} నుండి.
+
+{{3}} కోసం ₹{{2}} అందింది.
+
+మీ రసీదు PDF గా జతచేయబడింది. చెల్లించినందుకు ధన్యవాదాలు!
+```
+
+Sample for {{3}}: `RailWire 40 Mbps (25 Jan 2027 వరకు), Sun NXT (24 Mar 2027 వరకు)`
+
+#### Kannada (`kn`)
+
+```
+ನಮಸ್ಕಾರ {{1}}, ನಾವು {{4}} ಇಂದ.
+
+{{3}} ಗಾಗಿ ₹{{2}} ಸ್ವೀಕರಿಸಲಾಗಿದೆ.
+
+ನಿಮ್ಮ ರಸೀದಿಯನ್ನು PDF ಆಗಿ ಲಗತ್ತಿಸಲಾಗಿದೆ. ಪಾವತಿಸಿದ್ದಕ್ಕೆ ಧನ್ಯವಾದಗಳು!
+```
+
+Sample for {{3}}: `RailWire 40 Mbps (25 Jan 2027 ವರೆಗೆ), Sun NXT (24 Mar 2027 ವರೆಗೆ)`
+
+#### Malayalam (`ml`)
+
+```
+നമസ്കാരം {{1}}, ഞങ്ങൾ {{4}} ആണ്.
+
+{{3}} എന്നതിനായി ₹{{2}} ലഭിച്ചു.
+
+നിങ്ങളുടെ രസീത് PDF ആയി ചേർത്തിട്ടുണ്ട്. പണമടച്ചതിന് നന്ദി!
+```
+
+Sample for {{3}}: `RailWire 40 Mbps (25 Jan 2027 വരെ), Sun NXT (24 Mar 2027 വരെ)`
+
+### After approval
+
+1. Superadmin → Organizations → Edit operator → Messages to customers → switch on **WhatsApp to customers**.
+2. The operator opens Settings → Billing & Reminders → switches on **Send customer messages on WhatsApp** and picks the broadband reminder day (1–4 days before; default 3).
+3. Optional per customer: Customers → Edit → Connection → **WhatsApp language**. Empty = the customer's SMS language, else the operator's language.
+4. Each WhatsApp uses 1 SMS credit from the operator (free SMS first). Cable customers get the PDF receipt on WhatsApp instead of the SMS receipt; cable reminders stay SMS. The 8 PM owner day summary (`lco_day_summary`) stays free: it never uses the operator's SMS.
+
+How it works (code: `notifications/customer_whatsapp.py`, PDF: `billing/receipt_pdf.py`): messages go through
+the SMS outbox (`channel="whatsapp"`), use 1 SMS credit each (free SMS first), stop when the operator's SMS is
+switched off, are never sent twice (`dedupe_key`) and show in the SMS log. Sent only when the superadmin allowed
+it (`whatsapp_customers_enabled`) AND the operator switched it on (`customer_whatsapp_enabled`).
+- Receipts (cable + broadband): the scheduler makes the PDF in the customer's language, uploads it to Meta
+  (`/media`, private, kept 30 days) and sends `lco_payment_receipt` with it as the Document header. It replaces
+  the SMS receipt. A payment cancelled before sending is not sent.
+- Broadband reminders: `whatsapp_reminder_days` (1-4, default 3) before a plan / pack ends; cable reminders stay SMS.
+- Language: `Customer.whatsapp_language`, else SMS language, else the operator's app language.
+- The same PDF: staff `GET /api/payments/<id>/receipt-pdf` (agent's WhatsApp share / download), customer
+  `GET /api/customer/payments/<id>/receipt.pdf` (Download receipt in their app). Tax Invoice with CGST / SGST
+  when the operator has a GSTIN.
+
+Optional `.env`: `WHATSAPP_RENEW_TEMPLATE`, `WHATSAPP_RECEIPT_TEMPLATE`, `WHATSAPP_CUSTOMER_LANGUAGES=ta,en,hi,te,kn,ml`,
+`PUBLIC_SITE_URL=https://lcodesk.in`.
+
+Check PDFs work on the server after a deploy:
+`docker compose -f docker-compose.aws.yml exec web python -c "from weasyprint import HTML; print(len(HTML(string='<p>வணக்கம்</p>').write_pdf()))"`
+(prints a number of bytes).
+
 ## Later: SMS
 When the new DLT template is approved, the same numbers can go by SMS too (`notification_text()` is the text).

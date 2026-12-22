@@ -125,6 +125,16 @@ class Organization(TimeStampedModel):
     sms_credits = models.PositiveIntegerField(default=0, help_text="Paid SMS left (bought, not yet used)")
     # Superadmin's switch: off = no SMS at all for this operator (not sent, not charged), e.g. unpaid or misuse.
     sms_enabled = models.BooleanField(default=True)
+    # WhatsApp to broadband customers (renewal reminder with pay link, receipt link; Meta templates; each message
+    # uses one SMS credit). The superadmin ALLOWS it (whatsapp_customers_enabled); the operator then switches it on
+    # (customer_whatsapp_enabled) and picks how many days before a plan / pack ends the reminder goes.
+    whatsapp_customers_enabled = models.BooleanField(default=False)
+    customer_whatsapp_enabled = models.BooleanField(default=False)
+    whatsapp_reminder_days = models.PositiveSmallIntegerField(
+        default=3, validators=[MinValueValidator(1), MaxValueValidator(4)])
+
+    def customer_whatsapp_on(self):
+        return bool(self.whatsapp_customers_enabled and self.customer_whatsapp_enabled)
 
     tracking_enabled = models.BooleanField(default=True)
     require_gps_for_collection = models.BooleanField(default=True)

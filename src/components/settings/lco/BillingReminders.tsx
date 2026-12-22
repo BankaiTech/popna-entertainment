@@ -8,7 +8,7 @@ import { tr } from '@/lib/lt';
 
 const FIELDS: (keyof OperatorSettings)[] = [
   'reminderDaysBefore', 'secondReminderDaysBefore', 'internetRemindersEnabled',
-  'internetPaymentSmsEnabled',
+  'internetPaymentSmsEnabled', 'customerWhatsappEnabled', 'whatsappReminderDays',
   'trackingEnabled', 'requireGpsForCollection', 'requireCheckinForCollection',
 ];
 const days = (n: number) => (n === 0 ? tr('On the due date') : n === 1 ? tr('1 day before') : tr('{{n}} days before', { n }));
@@ -79,6 +79,24 @@ const BillingReminders = () => {
           )}
         </div>
       </Section>
+
+      {s.whatsappCustomersEnabled && (
+        <Section title={tr('WhatsApp to customers')}
+          hint={tr('PDF receipt after every payment (cable and broadband), and a renewal reminder with their pay link (broadband). Sent on WhatsApp instead of SMS. Each message uses 1 SMS credit.')}>
+          <div className="divide-y divide-border">
+            <Toggle label={tr('Send customer messages on WhatsApp')}
+              hint={tr('Cable reminders stay SMS. Set each customer\'s WhatsApp language in Customers → Edit → Connection.')}
+              checked={s.customerWhatsappEnabled} onChange={(v) => set('customerWhatsappEnabled', v)} />
+          </div>
+          <Field label={tr('Broadband renewal reminder')} error={errors.whatsappReminderDays}
+            hint={tr('One WhatsApp at 10 AM, before the plan or OTT / IPTV pack ends.')}>
+            <select className={inputClass} value={s.whatsappReminderDays} disabled={!s.customerWhatsappEnabled}
+              onChange={(e) => set('whatsappReminderDays', Number(e.target.value))}>
+              {[1, 2, 3, 4].map((d) => <option key={d} value={d}>{days(d)}</option>)}
+            </select>
+          </Field>
+        </Section>
+      )}
 
       <Section title={tr('Field staff')} hint={tr('Location is recorded only between Start duty and End duty.')}>
         <div className="divide-y divide-border">

@@ -13,6 +13,7 @@ would use is payable (cable: this month's bill; internet: the open renewal bill)
 import logging
 import secrets
 from datetime import timedelta
+from decimal import Decimal
 
 from django.conf import settings
 from django.db import connection, transaction
@@ -28,7 +29,8 @@ from .services import month_start, record_payment
 log = logging.getLogger(__name__)
 
 CONFIRM_AFTER = timedelta(minutes=2)   # reconcile: give the return page / webhook a head start
-GIVE_UP_AFTER = timedelta(days=2)      # Cashfree orders expire long before this
+GIVE_UP_AFTER = timedelta(days=2)      # Cashfree orders expire long before this (30 min, cashfree_partner.py)
+NO_ANSWER_LIMIT = timedelta(days=7)    # an order Cashfree never answered about is closed after this
 MAX_OPEN_ORDERS_PER_BILL = 10          # per hour: someone tapping "Pay" again and again
 
 
@@ -55,7 +57,7 @@ def last4(value):
 def due_bill(customer, today=None):
     """The bill an online payment goes against, or None. Read-only: never creates a bill."""
     today = today or timezone.localdate()
-    open_bills = Bill.objects.filter(customer=customer, status__in=[Bill.Status.UNPAID, Bill.Status.PARTIAL])
+    open_bills = Bill.objects.filter(customer=customer, addon__isnull=True, status__in=[Bill.Status.UNPAID, Bill.Status.PARTIAL])
     if customer.is_cable:
         bill = open_bills.filter(period=month_start(today)).first()
     else:
@@ -93,86 +95,108 @@ def _order_id(org):
     return f"lcp-{org.id}-{secrets.token_hex(8)}"
 
 
-EARLY_RENEW_DAYS = 15   # internet: may renew online this many days before expiry (not months ahead by mistake)
+from .packs import EARLY_RENEW_DAYS  # noqa: E402,F401 (re-exported)  internet: pay this many days before expiry, not months ahead
 
 
 def online_state(customer, today=None):
     """(state, bill) for paying online: unavailable | nothing_due | due | renew.
-    renew = internet with no open bill yet, inside the early-renewal window: the bill is made when they pay."""
+    Cable: this month's bill. Internet: any pack (main plan or add-on) that can be paid now (billing/packs.py);
+    renew = nothing billed yet, the bill is made when they pay."""
+    from . import packs as packs_mod
+
     today = today or timezone.localdate()
     org = customer.organization
     if not operator_ready(org) or customer.status != customer.Status.ACTIVE:
         return "unavailable", None
     bill = due_bill(customer, today)
+    if customer.is_cable:
+        return ("due", bill) if bill is not None else ("nothing_due", None)
     if bill is not None:
         return "due", bill
-    if not customer.is_cable and customer.monthly_amount() > 0 and (
-            customer.valid_until is None or (customer.valid_until - today).days <= EARLY_RENEW_DAYS):
+    if any(i["payable"] for i in packs_mod.packs(customer, today)):
         return "renew", None
     return "nothing_due", None
 
 
 def quote(customer, today=None):
     """What paying online now would be: {'state': ...} plus amount and dates when payable.
-    Internet also gets valid_until (now) and renews_to (after paying), same rule as a cash renewal."""
+    Internet: 'packs' lists the main plan and add-on packs (ticked = payable now); amount = the ticked ones.
+    valid_until / renews_to describe the main plan when it is one of them."""
+    from . import packs as packs_mod
+
     today = today or timezone.localdate()
     state, bill = online_state(customer, today)
     if state not in ("due", "renew"):
         return {"state": state}
-    if bill is not None:
-        amount, period, due = bill.balance, bill.period, bill.due_date
-    else:
-        amount = customer.monthly_amount()
-        period = customer.valid_until if customer.valid_until and customer.valid_until >= today else today
-        due = period
-    out = {"state": "due", "amount": str(amount), "period": period.isoformat(), "due_date": due.isoformat(),
-           "mode": cf.mode()}
-    if not customer.is_cable:
-        out["valid_until"] = customer.valid_until.isoformat() if customer.valid_until else None
-        out["renews_to"] = (max(period, today) + timedelta(days=customer.validity_days())).isoformat()
+    if customer.is_cable:
+        return {"state": "due", "amount": str(bill.balance), "period": bill.period.isoformat(),
+                "due_date": bill.due_date.isoformat(), "mode": cf.mode()}
+    items = packs_mod.packs(customer, today)
+    ticked = [i for i in items if i["selected"]]
+    first = ticked[0]
+    out = {"state": "due", "amount": str(sum((i["amount"] for i in ticked), Decimal(0))),
+           "period": (first["valid_until"] or today).isoformat(),
+           "due_date": (first["valid_until"] or today).isoformat(), "mode": cf.mode(),
+           "packs": packs_mod.serialize(items)}
+    main = items[0]
+    if main["selected"]:
+        out["valid_until"] = main["valid_until"].isoformat() if main["valid_until"] else None
+        out["renews_to"] = main["renews_to"].isoformat()
     return out
 
 
-def start_order(sticker):
-    """Sticker page: Cashfree order for the full balance. Returns (OnlineOrder, payment_session_id)."""
+def start_order(sticker, keys=None):
+    """Sticker page (or a customer's personal pay link): Cashfree order for the full balance of the ticked
+    packs. Returns (OnlineOrder, payment_session_id)."""
     if sticker.customer_id is None:
         raise NotPayable("This sticker is not linked to a connection yet.")
-    return _start(sticker.customer, sticker=sticker,
+    real_sticker = sticker if isinstance(sticker, PaySticker) else None
+    return _start(sticker.customer, sticker=real_sticker, keys=keys,
                   return_url=lambda oid: f"{settings.PAY_PAGE_BASE_URL.rstrip('/')}/{sticker.code}?order_id={oid}")
 
 
-def start_customer_order(customer):
+def start_customer_order(customer, keys=None):
     """Customer app (logged in): same order, back to the customer's home screen afterwards."""
-    return _start(customer, sticker=None,
+    return _start(customer, sticker=None, keys=keys,
                   return_url=lambda oid: f"{settings.CUSTOMER_PAY_RETURN_URL}?order_id={oid}")
 
 
-def _start(customer, *, sticker, return_url):
+def _start(customer, *, sticker, return_url, keys=None):
+    from . import packs as packs_mod
+
     org = customer.organization
     state, bill = online_state(customer)
     if state == "unavailable":
         raise NotPayable("Online payment is not available. Please pay your operator.")
-    if state == "renew":
-        # Internet renewing early: the renewal bill the daily job would make anyway (starts at expiry).
-        from .services import current_bill
-        bill = current_bill(customer)
-    if bill is None or bill.balance <= 0:
+    if state == "nothing_due":
         raise NotPayable("Nothing is due right now.")
-    recent = OnlineOrder.objects.filter(bill=bill, created_at__gte=timezone.now() - timedelta(hours=1)).count()
+    if customer.is_cable:
+        bills = [bill]
+    else:
+        try:
+            bills = packs_mod.bills_for(customer, keys)
+        except packs_mod.NotPayable as exc:
+            raise NotPayable(str(exc)) from None
+    if not bills or any(b.balance <= 0 for b in bills):
+        raise NotPayable("Nothing is due right now.")
+    recent = OnlineOrder.objects.filter(bill=bills[0], created_at__gte=timezone.now() - timedelta(hours=1)).count()
     if recent >= MAX_OPEN_ORDERS_PER_BILL:
         raise NotPayable("Too many tries. Please wait a while and try again.")
 
     order = OnlineOrder.objects.create(
-        organization=org, order_id=_order_id(org), customer=customer, bill=bill, sticker=sticker,
-        amount=bill.balance, merchant_id=org.cashfree_merchant_id,
+        organization=org, order_id=_order_id(org), customer=customer, bill=bills[0], sticker=sticker,
+        amount=sum((b.balance for b in bills), Decimal(0)), merchant_id=org.cashfree_merchant_id,
     )
+    if len(bills) > 1:
+        order.extra_bills.set(bills[1:])
+    what = bills[0].period.strftime("%b %Y") if customer.is_cable else f"{len(bills)} pack(s)"
     try:
         data = cf.create_order(
             merchant_id=order.merchant_id, order_id=order.order_id, amount=order.amount,
             customer_ref=f"c{customer.id}", customer_name=customer.name,
             phone=customer.mobile or org.contact_phone or org.owner_mobile,
             return_url=return_url(order.order_id),
-            note=f"{org.name} - {bill.period:%b %Y}",
+            note=f"{org.name} - {what}",
         )
     except cf.PartnerError as exc:
         order.status = OnlineOrder.Status.EXPIRED
@@ -204,10 +228,24 @@ def confirm(order):
 def _record(order):
     """Inside confirm()'s transaction, order row locked. PAID at Cashfree -> Payment, or refund if not due."""
     order.paid_at = timezone.now()
+    extra = list(order.extra_bills.all())
     try:
         with transaction.atomic():  # savepoint: a refused payment must not undo the order update below
-            payment = record_payment(user=None, customer=order.customer, amount=order.amount,
-                                     method=Payment.Method.ONLINE, bill=order.bill, note=f"Online {order.order_id}")
+            if not extra:
+                payment = record_payment(user=None, customer=order.customer, amount=order.amount,
+                                         method=Payment.Method.ONLINE, bill=order.bill,
+                                         note=f"Online {order.order_id}")
+            else:
+                # Several packs in one payment: every pack must still owe exactly what this order collected,
+                # else (one was paid in cash meanwhile) the whole payment is refunded, like a single bill.
+                from . import packs as packs_mod
+
+                bills = [Bill.objects.select_for_update().get(pk=b.pk) for b in [order.bill, *extra]]
+                if sum((b.balance for b in bills), Decimal(0)) != order.amount or any(b.balance <= 0 for b in bills):
+                    raise ValidationError({"amount": "A pack in this payment was already paid."})
+                payment = packs_mod.pay_bills_together(
+                    user=None, customer=order.customer, bills=bills, method=Payment.Method.ONLINE,
+                    group_ref=order.order_id, note=f"Online {order.order_id}")[0]
     except ValidationError as exc:
         # Most often: staff collected cash for this bill after the customer opened the pay page.
         order.status = OnlineOrder.Status.REFUND_PENDING
@@ -236,17 +274,21 @@ def _start_refund(order):
     if order.status != OnlineOrder.Status.REFUND_PENDING:
         return order
     refund_id = order.refund_id or f"rf-{order.order_id}"[:40]
+    refund_status = "PENDING"
     try:
-        cf.refund(order.merchant_id, order.order_id, refund_id=refund_id, amount=order.amount,
-                  note="Bill already paid")
+        data = cf.refund(order.merchant_id, order.order_id, refund_id=refund_id, amount=order.amount,
+                         note="Bill already paid")
+        refund_status = str(data.get("refund_status") or "PENDING")[:20]
     except cf.PartnerError as exc:
-        if "already" not in str(exc).lower():  # a refund with this id exists = done before
+        if "already" not in str(exc).lower():  # this refund id exists / already refunded = asked before
             log.warning("online refund %s not started yet: %s", order.order_id, exc)
             OnlineOrder.objects.filter(pk=order.pk).update(refund_id=refund_id)
             order.refresh_from_db()
             return order
+    # REFUNDED = Cashfree accepted the refund; reconcile() keeps checking refund_status until SUCCESS.
     OnlineOrder.objects.filter(pk=order.pk, status=OnlineOrder.Status.REFUND_PENDING).update(
-        status=OnlineOrder.Status.REFUNDED, refund_id=refund_id, updated_at=timezone.now())
+        status=OnlineOrder.Status.REFUNDED, refund_id=refund_id, refund_status=refund_status,
+        updated_at=timezone.now())
     order.refresh_from_db()
     return order
 
@@ -256,11 +298,16 @@ def reconcile(now=None, limit=50):
     now = now or timezone.now()
     done = {"checked": 0, "paid": 0, "refunded": 0, "expired": 0}
     old = OnlineOrder.objects.filter(status=OnlineOrder.Status.CREATED, created_at__lt=now - GIVE_UP_AFTER)
-    for order in old[:limit]:
+    for order in old.order_by("created_at")[:limit]:
         try:
             order = confirm(order)  # one last look before giving up
-        except cf.PartnerError:
-            pass
+        except cf.PartnerError as exc:
+            # Never close an order Cashfree has not answered about (it may be paid): ask again next time,
+            # for up to a week.
+            if order.created_at >= now - NO_ANSWER_LIMIT:
+                log.warning("online order %s not checked: %s", order.order_id, exc)
+                continue
+            log.error("online order %s: no answer from Cashfree for a week; closing it", order.order_id)
         if order.status == OnlineOrder.Status.CREATED:
             OnlineOrder.objects.filter(pk=order.pk, status=OnlineOrder.Status.CREATED).update(
                 status=OnlineOrder.Status.EXPIRED, note="No answer from Cashfree", updated_at=now)
@@ -280,7 +327,39 @@ def reconcile(now=None, limit=50):
             done["paid"] += 1
         elif order.status == OnlineOrder.Status.REFUNDED:
             done["refunded"] += 1
+    # Refunds Cashfree has not accepted yet: keep asking, however old (the customer is owed this money).
+    for order in OnlineOrder.objects.filter(status=OnlineOrder.Status.REFUND_PENDING,
+                                            created_at__lt=now - GIVE_UP_AFTER).order_by("updated_at")[:limit]:
+        if _start_refund(order).status == OnlineOrder.Status.REFUNDED:
+            done["refunded"] += 1
+        elif order.created_at < now - timedelta(days=3):
+            log.error("online refund %s still not accepted by Cashfree", order.order_id)  # reaches Sentry
+    done["refund_checked"] = _check_refunds(now, limit)
     return done
+
+
+def _check_refunds(now, limit):
+    """Refunds Cashfree accepted: follow them to SUCCESS. Cancelled by Cashfree = ask again with a new id."""
+    checked = 0
+    todo = (OnlineOrder.objects.filter(status=OnlineOrder.Status.REFUNDED, updated_at__gte=now - timedelta(days=30))
+            .exclude(refund_status="SUCCESS").exclude(refund_id="").order_by("updated_at")[:limit])
+    for order in todo:
+        try:
+            data = cf.get_refund(order.merchant_id, order.order_id, order.refund_id)
+        except cf.PartnerError as exc:
+            log.warning("refund %s not checked: %s", order.refund_id, exc)
+            continue
+        checked += 1
+        state = str(data.get("refund_status") or "")[:20]
+        if state == "CANCELLED":
+            tries = order.refund_id.count("-r") + 2
+            log.error("refund %s cancelled by Cashfree; asking again", order.refund_id)
+            OnlineOrder.objects.filter(pk=order.pk, status=OnlineOrder.Status.REFUNDED).update(
+                status=OnlineOrder.Status.REFUND_PENDING, refund_status=state,
+                refund_id=f"rf-{order.order_id}-r{tries}"[:40], updated_at=now)
+        elif state and state != order.refund_status:
+            OnlineOrder.objects.filter(pk=order.pk).update(refund_status=state)
+    return checked
 
 
 # ── Stickers (staff) ───────────────────────────────────────────────────────────────────────────────────────

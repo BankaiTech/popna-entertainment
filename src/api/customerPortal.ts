@@ -2,7 +2,7 @@
  * Customer app (cable / internet subscriber). Login with mobile + box number.
  * Uses its own customer token: the server refuses it everywhere except /customer/*.
  */
-import type { OrderView } from '@/api/onlinePay';
+import type { OrderView, PackItem } from '@/api/onlinePay';
 import apiClient from '@/lib/apiClient';
 import { isMockMode, toCamelCase } from '@/lib/apiHelpers';
 
@@ -15,6 +15,8 @@ export interface PortalBill {
   discount: string;
   balance: string;
   status: 'unpaid' | 'partial' | 'paid' | 'cancelled';
+  /** OTT / IPTV pack bill: the pack's name (empty = main plan) */
+  pack?: string;
 }
 
 export interface PortalPayment {
@@ -34,6 +36,8 @@ export interface PortalPayInfo {
   /** Internet: expiry now, and after this payment */
   validUntil?: string | null;
   renewsTo?: string;
+  /** Broadband: main plan + OTT / IPTV packs to tick */
+  packs?: PackItem[];
 }
 
 export interface PortalProfile {
@@ -131,11 +135,15 @@ export const customerPortalApi = {
   /** Pay online to the operator's own Cashfree merchant (full balance only). */
   payInfo: async (): Promise<PortalPayInfo> => {
     if (isMockMode()) return { state: 'unavailable' };
-    return toCamelCase<PortalPayInfo>((await apiClient.get('/customer/pay')).data);
+    return toCamelCase<PortalPayInfo>((await apiClient.get('/customer/pay', { fresh: true } as object)).data);
   },
 
-  startPay: async (): Promise<{ orderId: string; paymentSessionId: string; amount: string; mode: 'sandbox' | 'production' }> =>
-    toCamelCase((await apiClient.post('/customer/pay')).data),
+  startPay: async (packs?: string[]): Promise<{ orderId: string; paymentSessionId: string; amount: string; mode: 'sandbox' | 'production' }> =>
+    toCamelCase((await apiClient.post('/customer/pay', packs ? { packs } : undefined)).data),
+
+  /** Their own PDF receipt (Download receipt). */
+  receiptPdf: async (paymentId: number): Promise<Blob> =>
+    (await apiClient.get(`/customer/payments/${paymentId}/receipt.pdf`, { responseType: 'blob', fresh: true } as object)).data as Blob,
 
   payStatus: async (orderId: string): Promise<OrderView> =>
     toCamelCase<OrderView>((await apiClient.get(`/customer/pay/orders/${encodeURIComponent(orderId)}`)).data),

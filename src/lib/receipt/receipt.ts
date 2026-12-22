@@ -26,6 +26,8 @@ export interface ReceiptData {
   collectedBy: string;
   at: Date;
   verifyCode?: string | null;
+  /** Saved payment (not a pending offline one): its PDF receipt can be fetched and shared */
+  paymentId?: number;
   cancelled?: boolean;
   /** A reprint: marked "Copy" so it is not mistaken for a second payment. */
   copy?: boolean;
@@ -96,6 +98,7 @@ export function fromPayment(p: PaymentReceipt, opts: { mobile?: string; lang?: s
     collectedBy: p.collectedByName,
     at: new Date(p.offlineCollectedAt || p.collectedAt),
     verifyCode: p.verifyCode,
+    paymentId: p.id,
     cancelled: p.status === 'cancelled',
     copy: opts.copy,
     lang: receiptLanguage(opts.lang),

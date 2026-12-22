@@ -7,7 +7,7 @@ import {
   LayoutDashboard, Package, FileText, ShoppingCart,
   UserCog, Settings, LogOut, Menu, Contact2,
   GitBranch, Store, ChevronDown, ChevronLeft,
-  Calendar, Wrench, UserPlus, BarChart3, Activity, MapPin, Map as MapIcon, Wallet, ScissorsLineDashed,
+  Calendar, Wrench, UserPlus, BarChart3, Activity, MapPin, Map as MapIcon, Wallet, ScissorsLineDashed, PhoneCall,
   MessageSquare, MessageSquareWarning,
   Banknote, QrCode,
 } from 'lucide-react';
@@ -86,6 +86,7 @@ const AdminLayout = () => {
         { path: '/admin/cash', labelKey: 'nav.cashWithStaff', icon: Banknote, moduleKey: 'collect', color: 'text-emerald-600', adminOnly: true },
         { path: '/admin/pay-stickers', labelKey: 'nav.payStickers', icon: QrCode, moduleKey: 'collect', color: 'text-teal-600', adminOnly: true, onlinePayOnly: true },
         { path: '/admin/live-map', labelKey: 'nav.liveMap', icon: MapIcon, moduleKey: 'live-map', color: 'text-emerald-500', adminOnly: true },
+        { path: '/admin/follow-ups', labelKey: 'nav.followUps', icon: PhoneCall, moduleKey: 'cutoff', color: 'text-amber-600', adminOnly: true },
         { path: '/admin/cutoff', labelKey: 'nav.cutoff', icon: ScissorsLineDashed, moduleKey: 'cutoff', color: 'text-red-500', adminOnly: true },
       ],
     },

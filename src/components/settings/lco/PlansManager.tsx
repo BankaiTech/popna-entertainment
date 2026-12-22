@@ -10,7 +10,7 @@ import { Dialog, DialogHeader, DialogBody, DialogFooter } from '@/components/ui/
 import { plansApi, planMonthly, planPriceWithGst } from '@/api/api';
 import type { Plan, Product } from '@/models/types';
 import { showError, showSuccess } from '@/utils/toast';
-import { useLt } from '@/lib/lt';
+import { useLt, type Lt } from '@/lib/lt';
 import { useToastSetter } from '@/lib/useToastMessage';
 
 const input = 'w-full h-10 rounded-lg border border-border bg-background px-3 text-sm';
@@ -24,6 +24,10 @@ interface Row {
   gstRate: string;
   installationAmount: string;
   description: string;
+  /** Broadband: days one payment gives ('' = 30 days) */
+  validityDays: string;
+  /** Broadband: OTT / IPTV add-on pack */
+  isAddon: boolean;
 }
 
 interface Draft {
@@ -35,7 +39,18 @@ interface Draft {
 let rowKey = 0;
 const emptyRow = (gstRate = '0'): Row => ({
   key: ++rowKey, planName: '', price: '', gstRate, installationAmount: '0', description: '',
+  validityDays: '', isAddon: false,
 });
+
+/** Pack lengths offered in the form. Any other value saved earlier still shows as its days. */
+const PACK_DAYS = ['', '90', '180', '365'];
+const packLabel = (tr: Lt, days?: number | null) => {
+  if (!days || days === 30) return tr('1 month');
+  if (days === 90) return tr('3 months');
+  if (days === 180) return tr('6 months');
+  if (days === 365) return tr('1 year');
+  return tr('{{n}} days', { n: days });
+};
 
 const rupees = (n: number) => `₹${n.toLocaleString('en-IN', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
 
@@ -59,6 +74,8 @@ export default function PlansManager({ providers }: { providers: Product[] }) {
   useEffect(() => { load(); }, [load]);
 
   const activeProviders = providers.filter((p) => p.isActive);
+  const isBroadband = (name: string) =>
+    providers.find((p) => p.name.toLowerCase() === name.toLowerCase())?.productType === 'internet';
   const groups = useMemo(() => {
     const names = Array.from(new Set([...providers.map((p) => p.name), ...plans.map((p) => p.provider)]));
     return names
@@ -87,9 +104,11 @@ export default function PlansManager({ providers }: { providers: Product[] }) {
       const k = name.toLowerCase();
       if (seen.has(k)) return setFormError(label + tr('This plan name is used twice.'));
       seen.add(k);
+      const broadband = isBroadband(draft.provider);
       bodies.push({
         planName: name, price, gstRate: Number(r.gstRate) || 0,
         installationAmount: Number(r.installationAmount) || 0, description: r.description.trim(),
+        ...(broadband ? { validityDays: r.validityDays ? Number(r.validityDays) : null, isAddon: r.isAddon } : {}),
       });
     }
     setSaving(true);
@@ -168,9 +187,19 @@ export default function PlansManager({ providers }: { providers: Product[] }) {
                   return (
                     <li key={p.id} className={`px-4 py-3 flex flex-wrap items-center gap-x-4 gap-y-2 ${active ? '' : 'opacity-60'}`}>
                       <div className="min-w-0 flex-1 basis-40">
-                        <p className="font-medium text-sm truncate">{p.planName}</p>
+                        <p className="font-medium text-sm truncate">
+                          {p.planName}
+                          {p.isAddon && (
+                            <span className="ml-2 align-middle text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300">
+                              {tr('Add-on pack')}
+                            </span>
+                          )}
+                        </p>
                         <p className="text-sm font-semibold">
-                          {rupees(total)}<span className="text-xs font-normal text-muted-foreground"> {tr('per month')}</span>
+                          {rupees(total)}
+                          <span className="text-xs font-normal text-muted-foreground">
+                            {' '}{p.category === 'internet' || p.isAddon ? `/ ${packLabel(tr, p.validityDays)}` : tr('per month')}
+                          </span>
                         </p>
                         <p className="text-xs text-muted-foreground">
                           {p.gstRate ? tr('{{price}} + {{gst}}% GST', { price: rupees(p.price), gst: p.gstRate }) : tr('No GST')}
@@ -192,6 +221,8 @@ export default function PlansManager({ providers }: { providers: Product[] }) {
                               key: ++rowKey, planName: p.planName, price: String(p.price),
                               gstRate: String(p.gstRate || 0), installationAmount: String(p.installationAmount || 0),
                               description: p.description || '',
+                              validityDays: p.validityDays && p.validityDays !== 30 ? String(p.validityDays) : '',
+                              isAddon: !!p.isAddon,
                             }],
                           })}
                         >
@@ -248,8 +279,32 @@ export default function PlansManager({ providers }: { providers: Product[] }) {
                           {GST_RATES.map((g) => <option key={g} value={g}>{g}%</option>)}
                         </select></label>
                     </div>
+                    {isBroadband(draft.provider) && (
+                      <div className="grid grid-cols-2 gap-3 items-end">
+                        <label><span className="block font-medium mb-1">{tr('Pack length')}</span>
+                          <select className={input} value={r.validityDays} onChange={(e) => setRow(r.key, 'validityDays', e.target.value)}>
+                            {[...PACK_DAYS, ...(PACK_DAYS.includes(r.validityDays) ? [] : [r.validityDays])].map((d) => (
+                              <option key={d} value={d}>{packLabel(tr, d ? Number(d) : null)}</option>
+                            ))}
+                          </select></label>
+                        <label className="flex items-center gap-2 h-10 rounded-lg border border-border px-3 cursor-pointer">
+                          <input type="checkbox" className="w-4 h-4 accent-primary" checked={r.isAddon}
+                            onChange={(e) => setDraft((d) => (d ? { ...d, rows: d.rows.map((x) => (x.key === r.key ? { ...x, isAddon: e.target.checked } : x)) } : d))} />
+                          <span className="text-sm">{tr('Add-on pack (OTT / IPTV)')}</span>
+                        </label>
+                      </div>
+                    )}
+                    {isBroadband(draft.provider) && r.isAddon && (
+                      <p className="text-xs text-muted-foreground -mt-1">
+                        {tr('Add-on packs are added on a broadband customer next to the main plan. Each has its own end date.')}
+                      </p>
+                    )}
                     <div className="flex items-center justify-between rounded-lg bg-primary/5 border border-primary/20 px-3 py-2">
-                      <span className="text-muted-foreground">{tr('Customer pays per month (after GST)')}</span>
+                      <span className="text-muted-foreground">
+                        {isBroadband(draft.provider)
+                          ? tr('Customer pays for {{pack}} (after GST)', { pack: packLabel(tr, r.validityDays ? Number(r.validityDays) : null) })
+                          : tr('Customer pays per month (after GST)')}
+                      </span>
                       <span className="text-base font-bold text-primary">{after === null ? '—' : rupees(after)}</span>
                     </div>
                     {draft.id && (

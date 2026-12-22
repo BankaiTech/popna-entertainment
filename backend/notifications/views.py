@@ -22,7 +22,7 @@ class SmsLogSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = SmsMessage
-        fields = ["id", "kind", "customer", "customer_name", "mobile", "language", "template_id", "message",
+        fields = ["id", "kind", "channel", "customer", "customer_name", "mobile", "language", "template_id", "message",
                   "status", "attempts", "sent_at", "created_at", "last_error"]
 
     def get_customer_name(self, obj):
@@ -168,6 +168,8 @@ def requeue_failed(qs):
     stale_reminder = qs.filter(kind=SmsMessage.Kind.DUE_REMINDER).filter(
         Q(bill__isnull=False) & ~Q(bill__status__in=[Bill.Status.UNPAID, Bill.Status.PARTIAL])
         | Q(customer__isnull=False) & ~Q(customer__status=Customer.Status.ACTIVE)
+        # WhatsApp renewal reminders aren't tied to one bill: only today's can be sent again (else maybe paid)
+        | Q(channel="whatsapp", created_at__lt=timezone.now() - timedelta(hours=20))
     )
     skipped_cancelled = cancelled.count()
     skip_ids = set(cancelled.values_list("id", flat=True)) | set(stale_reminder.values_list("id", flat=True))

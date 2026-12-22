@@ -33,6 +33,20 @@ function Counter({ label, value, tone }: { label: string; value: number; tone?: 
   );
 }
 
+const LANG_NAMES: Record<string, string> = {
+  ta: 'தமிழ்', en: 'English', hi: 'हिन्दी', te: 'తెలుగు', kn: 'ಕನ್ನಡ', ml: 'മലയാളം',
+};
+const langName = (code: string) => LANG_NAMES[code] ?? code;
+
+/** Marks a broadband WhatsApp message in the SMS log. */
+function WaBadge() {
+  return (
+    <span className="inline-block align-middle text-[10px] font-semibold px-1.5 py-0.5 rounded bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300">
+      WhatsApp
+    </span>
+  );
+}
+
 const SmsLog = () => {
   const tr = useLt();
   const role = useAuthStore((s) => s.role);
@@ -209,7 +223,7 @@ const SmsLog = () => {
                   <span className={`shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold ${TONE[r.status]}`}>{tr(STATUS[r.status])}</span>
                 </div>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  {r.mobile} · {tr(KIND[r.kind] ?? r.kind)} · {r.language === 'ta' ? 'தமிழ்' : 'English'} · {when(r.sentAt ?? r.createdAt)}
+                  {r.mobile} · {r.channel === 'whatsapp' && <><WaBadge /> </>}{tr(KIND[r.kind] ?? r.kind)} · {langName(r.language)} · {when(r.sentAt ?? r.createdAt)}
                 </p>
               </button>
             </li>
@@ -235,8 +249,8 @@ const SmsLog = () => {
                   {canResend && failedOnPage.length > 0 && <td className="p-3">{pickBox(r)}</td>}
                   <td className="p-3 font-medium">{r.customerName || '—'}</td>
                   <td className="p-3 font-mono text-xs">{r.mobile}</td>
-                  <td className="p-3">{tr(KIND[r.kind] ?? r.kind)}</td>
-                  <td className="p-3">{r.language === 'ta' ? 'தமிழ்' : 'English'}</td>
+                  <td className="p-3">{r.channel === 'whatsapp' && <><WaBadge /> </>}{tr(KIND[r.kind] ?? r.kind)}</td>
+                  <td className="p-3">{langName(r.language)}</td>
                   <td className="p-3 whitespace-nowrap">{when(r.sentAt ?? r.createdAt)}</td>
                   <td className="p-3"><span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${TONE[r.status]}`}>{tr(STATUS[r.status])}</span></td>
                   <td className="p-3 text-right text-blue-600 text-xs">{tr('View')}</td>

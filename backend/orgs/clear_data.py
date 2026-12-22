@@ -35,7 +35,14 @@ def counts(org):
         "stickers_unlinked": m["PaySticker"].objects.filter(organization=org, customer__isnull=False).count(),
         "sales_unlinked": m["Sale"].objects.filter(organization=org, customer__isnull=False).count(),
         "sms_kept": m["SmsMessage"].objects.filter(organization=org).count(),
+        # Online payments still open or owed back to a customer: clearing is refused until they finish.
+        "open_online_orders": m["OnlineOrder"].objects.filter(
+            organization=org, status__in=["created", "refund_pending"]).count(),
     }
+
+
+class OpenOnlineOrders(Exception):
+    pass
 
 
 @transaction.atomic
@@ -45,6 +52,13 @@ def clear(org, *, user):
 
     m = _models()
     before = counts(org)
+    if before["open_online_orders"]:
+        # A customer may still be paying, or is owed a refund: deleting the order would lose that money.
+        raise OpenOnlineOrders(f"{before['open_online_orders']} online payment(s) are still open or being "
+                               "refunded. Try again after they finish (usually within a few minutes).")
+    # Messages not sent yet must not go to customers who no longer exist (and must not use credits).
+    m["SmsMessage"].objects.filter(organization=org, status__in=["pending", "sending"]).update(
+        status="failed", last_error="Customer data was cleared.")
     # Keep, but forget the customer / bill / receipt.
     m["PaySticker"].objects.filter(organization=org, customer__isnull=False).update(
         customer=None, linked_by=None, linked_at=None)

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<title>{{ title }} {{ receipt_nos }}</title>
+<style>
+  @page { size: A5; margin: 12mm 11mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Noto Sans", "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Malayalam",
+         "Noto Sans Devanagari", sans-serif; font-size: 9.5pt; color: #111827; margin: 0; }
+  .head { display: flex; justify-content: space-between; gap: 10pt; border-bottom: 2pt solid #1d4ed8; padding-bottom: 6pt; }
+  .org { font-size: 13pt; font-weight: 700; }
+  .muted { color: #4b5563; font-size: 8pt; line-height: 1.35; }
+  .title { text-align: right; }
+  .title b { display: block; font-size: 11pt; color: #1d4ed8; }
+  table.info { width: 100%; margin: 8pt 0; border-collapse: collapse; }
+  table.info td { padding: 2pt 0; vertical-align: top; }
+  table.info td.k { color: #4b5563; width: 36%; }
+  table.items { width: 100%; border-collapse: collapse; margin-top: 4pt; }
+  table.items th { text-align: left; font-size: 8pt; color: #374151; border-bottom: 1pt solid #9ca3af; padding: 3pt 0; }
+  table.items td { padding: 4pt 0; border-bottom: 0.5pt solid #e5e7eb; vertical-align: top; }
+  .r { text-align: right; }
+  .sub { color: #4b5563; font-size: 8pt; }
+  table.sum { margin-left: auto; margin-top: 6pt; border-collapse: collapse; min-width: 55%; }
+  table.sum td { padding: 2pt 0 2pt 10pt; }
+  .total td { font-size: 11pt; font-weight: 700; border-top: 1pt solid #111827; padding-top: 4pt; }
+  .foot { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 12pt; gap: 10pt; }
+  .thanks { font-weight: 700; color: #047857; font-size: 10pt; }
+  .qr { text-align: center; font-size: 7pt; color: #4b5563; width: 30mm; }
+  .qr svg { width: 26mm; height: 26mm; }
+  .void { color: #b91c1c; font-size: 16pt; font-weight: 800; border: 2pt solid #b91c1c; text-align: center; padding: 4pt; margin: 6pt 0; }
+</style>
+</head>
+<body>
+  <div class="head">
+    <div>
+      <div class="org">{{ org.name }}</div>
+      {% if org.business_address %}<div class="muted">{{ org.business_address|linebreaksbr }}</div>{% endif %}
+      {% if org.contact_phone %}<div class="muted">{{ t.phone }}: {{ org.contact_phone }}</div>{% endif %}
+      {% if gstin %}<div class="muted">GSTIN: {{ gstin }}</div>{% endif %}
+    </div>
+    <div class="title"><b>{{ title }}</b><span class="muted">{{ t.no }}: {{ receipt_nos }}</span></div>
+  </div>
+
+  {% if cancelled %}<div class="void">{{ t.cancelled }}</div>{% endif %}
+
+  <table class="info">
+    <tr><td class="k">{{ t.date }}</td><td>{{ date }}</td></tr>
+    <tr><td class="k">{{ t.customer }}</td><td><b>{{ customer_name }}</b></td></tr>
+    {% if mobile %}<tr><td class="k">{{ t.mobile }}</td><td>{{ mobile }}</td></tr>{% endif %}
+    {% if box %}<tr><td class="k">{{ t.box }}</td><td>{{ box }}</td></tr>{% endif %}
+  </table>
+
+  <table class="items">
+    <tr><th>{{ t.item }}</th><th class="r">{{ t.amount }} (₹)</th></tr>
+    {% for ln in lines %}
+    <tr>
+      <td>{{ ln.name }}{% if ln.detail_label %}<div class="sub">{{ ln.detail_label }}: {{ ln.detail_value }}</div>{% endif %}
+        {% if ln.discount %}<div class="sub">{{ t.discount }}: ₹{{ ln.discount }}</div>{% endif %}</td>
+      <td class="r">{{ ln.amount }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+
+  <table class="sum">
+    {% if tax %}
+    <tr><td>{{ t.taxable }}</td><td class="r">₹{{ tax.taxable }}</td></tr>
+    <tr><td>{{ t.cgst }} ({{ tax.half_rate }})</td><td class="r">₹{{ tax.cgst }}</td></tr>
+    <tr><td>{{ t.sgst }} ({{ tax.half_rate }})</td><td class="r">₹{{ tax.sgst }}</td></tr>
+    {% endif %}
+    <tr class="total"><td>{{ t.total }}</td><td class="r">₹{{ total }}</td></tr>
+    {% if balance %}<tr><td>{{ t.balance }}</td><td class="r">₹{{ balance }}</td></tr>{% endif %}
+  </table>
+
+  <table class="info">
+    <tr><td class="k">{{ t.paid_by }}</td><td>{{ method }}</td></tr>
+    {% if collected_by %}<tr><td class="k">{{ t.collected_by }}</td><td>{{ collected_by }}</td></tr>{% endif %}
+  </table>
+
+  <div class="foot">
+    <div><div class="thanks">{{ t.thanks }}</div><div class="muted">LCO Desk · lcodesk.in</div></div>
+    {% if qr %}<div class="qr">{{ qr }}<div>{{ t.check }}</div></div>{% endif %}
+  </div>
+</body>
+</html>

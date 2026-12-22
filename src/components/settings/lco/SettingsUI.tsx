@@ -4,6 +4,7 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { operatorSettingsApi, fieldErrors, type OperatorSettings } from '@/api/operatorSettings';
 import { showError, showSuccess } from '@/utils/toast';
 import { tr } from '@/lib/lt';
+import { useOrganizationStore } from '@/store/useOrganizationStore';
 
 export function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
@@ -86,6 +87,13 @@ export function useOperatorSettings() {
       const updated = await operatorSettingsApi.update(orgId, subset);
       setSaved(updated);
       setDraft((d) => (d ? { ...d, ...Object.fromEntries(fields.map((f) => [f, updated[f]])) } : updated));
+      // The rest of the app reads the operator from the store: show the new settings without a reload.
+      const cur = useOrganizationStore.getState().currentOrganization;
+      if (cur) {
+        useOrganizationStore.setState({
+          currentOrganization: { ...cur, customerWhatsappEnabled: updated.customerWhatsappEnabled, whatsappReminderDays: updated.whatsappReminderDays },
+        });
+      }
       showSuccess(tr('Saved'));
     } catch (err) {
       setErrors(fieldErrors(err));

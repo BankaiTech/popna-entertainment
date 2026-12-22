@@ -31,6 +31,7 @@ import LcoSales from './pages/admin/lco/Sales';
 import { isMockMode } from './lib/apiHelpers';
 import LiveMap from './pages/admin/LiveMap';
 import CutoffList from './pages/admin/CutoffList';
+import FollowUps from './pages/admin/FollowUps';
 import CollectRoute from './pages/admin/CollectRoute';
 import CashWithStaff from './pages/admin/CashWithStaff';
 import MyStickers from './pages/admin/MyStickers';
@@ -368,6 +369,14 @@ function App() {
             element={
               <ProtectedRoute allowedRoles={['admin']}>
                 <CutoffList />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="follow-ups"
+            element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <FollowUps />
               </ProtectedRoute>
             }
           />

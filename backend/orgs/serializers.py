@@ -19,6 +19,7 @@ OWNER_EDITABLE = [
     "second_reminder_days_before",
     "internet_reminders_enabled", "internet_payment_sms_enabled", "owner_alert_mode", "tracking_enabled",
     "require_gps_for_collection", "require_checkin_for_collection",
+    "customer_whatsapp_enabled", "whatsapp_reminder_days",
 ]
 # Only the platform admin (app owner) may change these.
 PLATFORM_CONTROLLED = [
@@ -26,7 +27,7 @@ PLATFORM_CONTROLLED = [
     "allowed_settings_tabs", "max_providers", "max_plans",
     "monthly_fee", "plan_customers", "sms_free_per_month", "sms_rate", "sms_credits", "app_language",
     "online_pay_enabled", "cashfree_merchant_id", "public_page_enabled", "legal_name",
-    "whatsapp_summary_enabled", "sms_enabled",
+    "whatsapp_summary_enabled", "sms_enabled", "whatsapp_customers_enabled",
 ]
 COMPUTED = [
     "industry_type", "subscription_state", "days_left", "providers_used", "plans_used", "internet_sms_available",

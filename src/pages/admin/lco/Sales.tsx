@@ -1,6 +1,7 @@
 // Sales: sell / install stock with a GST invoice. Scan any STB serial or product barcode to add it.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FileText, Plus, Printer } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import Button from '@/components/ui/Button';
 import ScanBox from '@/components/ScanBox';
 import { stockApi, rupees, type Sale, type StockItem } from '@/api/stock';
@@ -197,9 +198,13 @@ const Sales = () => {
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-end gap-2">
-        <h1 className="text-lg sm:text-xl font-bold flex items-center gap-2"><FileText className="w-5 h-5" /> {tr('Sales')}</h1>
+        <h1 className="text-lg sm:text-xl font-bold flex items-center gap-2"><FileText className="w-5 h-5" /> {tr('Stock sales')}</h1>
         <Button onClick={() => setCreating(true)}><Plus className="w-4 h-4 mr-1" /> {tr('New sale')}</Button>
       </div>
+      <p className="text-sm text-muted-foreground -mt-2">
+        {tr('Bills for set-top boxes, routers and other stock you sell. Monthly cable and broadband collections are in Customers → Receipts.')}{' '}
+        <Link to="/admin/contacts?tab=receipts" className="font-medium text-primary whitespace-nowrap">{tr('Open Receipts')} →</Link>
+      </p>
       <ul className="divide-y divide-border rounded-xl border border-border text-sm">
         {list.map((s) => (
           <li key={s.id} className="p-3 flex justify-between gap-3 cursor-pointer hover:bg-muted/20" onClick={() => setViewing(s)}>

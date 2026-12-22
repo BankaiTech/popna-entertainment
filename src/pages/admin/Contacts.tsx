@@ -51,7 +51,9 @@ const Contacts = () => {
     );
     const contactConfig = useMemo(() => getContactConfig(template), [template]);
     const listColumns = contactConfig.listColumns;
-    const [activeTab, setActiveTab] = useState<ContactTab>('customers');
+    // ?tab=receipts (link from Stock sales) opens straight on that tab.
+    const [activeTab, setActiveTab] = useState<ContactTab>(() =>
+        new URLSearchParams(window.location.search).get('tab') === 'receipts' ? 'receipts' : 'customers');
 
     // Auth
     const { role } = useAuthStore();

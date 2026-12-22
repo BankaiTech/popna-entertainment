@@ -35,7 +35,7 @@ const emptyForm = () => {
         name: '', code: '', ownerName: '', ownerUsername: '', ownerPassword: '', ownerMobile: '',
         subscriptionStart: today, subscriptionEnd: addDays(today, 364), maxProviders: '', maxPlans: '',
         monthlyFee: '', planCustomers: '', smsFreePerMonth: '70', smsRate: '0.35', smsCredits: '0',
-        appLanguage: 'ta', onlinePayEnabled: false, cashfreeMerchantId: '', publicPageEnabled: false, legalName: '', whatsappSummaryEnabled: false, smsEnabled: true,
+        appLanguage: 'ta', onlinePayEnabled: false, cashfreeMerchantId: '', publicPageEnabled: false, legalName: '', whatsappSummaryEnabled: false, smsEnabled: true, whatsappCustomersEnabled: false,
     };
 };
 type FormState = ReturnType<typeof emptyForm>;
@@ -198,6 +198,7 @@ const Organizations = () => {
             publicPageEnabled: Boolean(org.publicPageEnabled),
             whatsappSummaryEnabled: Boolean(org.whatsappSummaryEnabled),
             smsEnabled: org.smsEnabled !== false,
+            whatsappCustomersEnabled: Boolean(org.whatsappCustomersEnabled),
             legalName: org.legalName ?? '',
         });
         setFormOpen(true);
@@ -228,6 +229,7 @@ const Organizations = () => {
             publicPageEnabled: form.publicPageEnabled,
             whatsappSummaryEnabled: form.whatsappSummaryEnabled,
             smsEnabled: form.smsEnabled,
+            whatsappCustomersEnabled: form.whatsappCustomersEnabled,
             legalName: form.legalName.trim(),
         };
         const ok = editing
@@ -557,14 +559,34 @@ const Organizations = () => {
                                         </a>
                                     </p>
                                 )}
-                                <label className="flex items-center gap-2 text-sm">
-                                    <input type="checkbox" className="h-4 w-4" checked={form.smsEnabled}
-                                        onChange={(e) => setForm({ ...form, smsEnabled: e.target.checked })} />
-                                    <span>{tr('SMS sending')}</span>
-                                </label>
-                                {!form.smsEnabled && (
-                                    <p className="text-xs text-amber-600">{tr('Off: no SMS is sent or charged for this operator. The owner sees a note.')}</p>
-                                )}
+                                <fieldset className="rounded-lg border border-border p-3 space-y-3">
+                                    <legend className="px-1 text-sm font-semibold">{tr('Messages to customers')}</legend>
+                                    <label className="flex items-start justify-between gap-3 text-sm cursor-pointer">
+                                        <span>
+                                            <span className="block font-medium">{tr('SMS')}</span>
+                                            <span className={`block text-xs ${form.smsEnabled ? 'text-muted-foreground' : 'text-amber-600'}`}>
+                                                {form.smsEnabled
+                                                    ? tr('Reminders and receipts by SMS (cable reminders always; receipts when WhatsApp is off).')
+                                                    : tr('Off: no SMS is sent or charged for this operator. The owner sees a note.')}
+                                            </span>
+                                        </span>
+                                        <input type="checkbox" role="switch" className="h-5 w-5 mt-0.5 shrink-0 accent-primary" checked={form.smsEnabled}
+                                            onChange={(e) => setForm({ ...form, smsEnabled: e.target.checked })} aria-label={tr('SMS')} />
+                                    </label>
+                                    <label className="flex items-start justify-between gap-3 text-sm cursor-pointer border-t border-border pt-3">
+                                        <span>
+                                            <span className="block font-medium">{tr('WhatsApp to customers')}</span>
+                                            <span className="block text-xs text-muted-foreground">
+                                                {form.whatsappCustomersEnabled
+                                                    ? tr('Allowed: the operator can switch on PDF receipts (cable and broadband) and broadband reminders in Settings → Billing & Reminders. Each message uses 1 SMS credit.')
+                                                    : tr('Not allowed: the operator does not see the WhatsApp option.')}
+                                            </span>
+                                        </span>
+                                        <input type="checkbox" role="switch" className="h-5 w-5 mt-0.5 shrink-0 accent-primary" checked={form.whatsappCustomersEnabled}
+                                            onChange={(e) => setForm({ ...form, whatsappCustomersEnabled: e.target.checked })}
+                                            aria-label={tr('WhatsApp to customers')} />
+                                    </label>
+                                </fieldset>
                                 <label className="flex items-center gap-2 text-sm">
                                     <input type="checkbox" className="h-4 w-4" checked={form.whatsappSummaryEnabled}
                                         onChange={(e) => setForm({ ...form, whatsappSummaryEnabled: e.target.checked })} />

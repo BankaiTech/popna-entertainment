@@ -31,6 +31,12 @@ export interface OperatorSettings {
   ownerAlertMode: 'per_payment' | 'daily_summary';
   ownerMobile: string;
   extraAlertMobiles: string;
+  /** Read-only: the superadmin allowed WhatsApp to broadband customers */
+  whatsappCustomersEnabled: boolean;
+  /** The operator's switch: broadband reminders and receipts on WhatsApp instead of SMS */
+  customerWhatsappEnabled: boolean;
+  /** 1-4 days before a plan / pack ends */
+  whatsappReminderDays: number;
   // Field staff
   trackingEnabled: boolean;
   requireGpsForCollection: boolean;

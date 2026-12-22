@@ -45,8 +45,34 @@ def _mask(number):
     return f"{number[:4]}******{number[-2:]}" if len(number) > 6 else "***"
 
 
-def send_template(mobile, template, language, params):
+def upload_pdf(data, filename):
+    """Upload a PDF to Meta (private to our WhatsApp number, kept 30 days). Returns its media id."""
+    if settings.WHATSAPP_BACKEND != "meta":
+        log.info("WhatsApp (console) PDF %s, %d bytes", filename, len(data))
+        return "console-media"
+    if not enabled():
+        raise WhatsAppError("WHATSAPP_ACCESS_TOKEN / WHATSAPP_PHONE_NUMBER_ID not set")
+    url = f"https://graph.facebook.com/{settings.WHATSAPP_API_VERSION}/{settings.WHATSAPP_PHONE_NUMBER_ID}/media"
+    try:
+        r = requests.post(url, timeout=30, headers={"Authorization": f"Bearer {settings.WHATSAPP_ACCESS_TOKEN}"},
+                          data={"messaging_product": "whatsapp", "type": "application/pdf"},
+                          files={"file": (filename, data, "application/pdf")})
+    except requests.RequestException as e:
+        raise WhatsAppError(f"could not reach Meta: {type(e).__name__}") from None
+    try:
+        body = r.json()
+    except ValueError:
+        body = {}
+    if r.status_code >= 400 or not body.get("id"):
+        err = body.get("error") or {}
+        raise WhatsAppError(f"Meta refused the PDF ({err.get('code', r.status_code)}): "
+                            f"{str(err.get('message') or 'no media id')[:200]}")
+    return body["id"]
+
+
+def send_template(mobile, template, language, params, document=None):
     """Send one template message. Returns Meta's message id ('console' when not really sending).
+    document=(media_id, filename): the template's Document header (PDF receipt).
     Raises WhatsAppError with Meta's reason (never the token) when it is refused."""
     to = wa_number(mobile)
     if not to:
@@ -54,7 +80,8 @@ def send_template(mobile, template, language, params):
     values = [clean_param(p) for p in params]
 
     if settings.WHATSAPP_BACKEND != "meta":
-        log.info("WhatsApp (console) to %s template=%s/%s params=%s", _mask(to), template, language, values)
+        log.info("WhatsApp (console) to %s template=%s/%s params=%s document=%s", _mask(to), template, language,
+                 values, document[1] if document else None)
         return "console"
     if not enabled():
         raise WhatsAppError("WHATSAPP_ACCESS_TOKEN / WHATSAPP_PHONE_NUMBER_ID not set")
@@ -69,7 +96,11 @@ def send_template(mobile, template, language, params):
         "template": {
             "name": template,
             "language": {"code": language},
-            "components": [{"type": "body", "parameters": [{"type": "text", "text": v} for v in values]}],
+            "components": [
+                *([{"type": "header", "parameters": [{"type": "document", "document": {
+                    "id": document[0], "filename": document[1]}}]}] if document else []),
+                {"type": "body", "parameters": [{"type": "text", "text": v} for v in values]},
+            ],
         },
     }
     try:

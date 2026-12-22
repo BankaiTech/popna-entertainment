@@ -30,6 +30,10 @@ class SmsMessage(OrgOwnedModel):
     recipient_name = models.CharField(max_length=150, blank=True)
     language = models.CharField(max_length=2, choices=Language.choices, default=Language.ENGLISH)
     template_id = models.CharField(max_length=40, blank=True)
+    # "whatsapp": sent as a Meta WhatsApp template (template_id + params) instead of an SMS. Same outbox, same
+    # billing: one WhatsApp message uses one SMS from the operator's free SMS or credits.
+    channel = models.CharField(max_length=10, default="sms", choices=[("sms", "SMS"), ("whatsapp", "WhatsApp")])
+    params = models.JSONField(default=list, blank=True)
     body = models.TextField()
     dedupe_key = models.CharField(max_length=150, unique=True)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)

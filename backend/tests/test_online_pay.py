@@ -33,6 +33,8 @@ class FakeCashfree:
     def __init__(self):
         self.orders, self.refunds, self.calls = {}, [], []
         self.down = False
+        self.refuse_refunds = False        # Cashfree refuses refunds (e.g. low merchant balance)
+        self.refund_state = {}             # refund_id -> PENDING / SUCCESS / CANCELLED
 
     def __call__(self, method, url, headers=None, json=None, timeout=None):  # noqa: A002 - same as requests
         self.calls.append((method, url, dict(headers or {}), json))
@@ -44,10 +46,15 @@ class FakeCashfree:
             self.orders[json["order_id"]] = {"order_id": json["order_id"], "order_amount": json["order_amount"],
                                              "order_status": "ACTIVE"}
             return _resp(200, {**self.orders[json["order_id"]], "payment_session_id": "session_" + json["order_id"]})
+        if method == "GET" and "/refunds/" in path:
+            rid = path.rsplit("/", 1)[1]
+            return _resp(200, {"refund_id": rid, "refund_status": self.refund_state.get(rid, "PENDING")})
         if method == "GET" and path.startswith("/orders/"):
             order = self.orders.get(path.split("/")[2])
             return _resp(200, order) if order else _resp(404, {"message": "order not found"})
         if method == "POST" and path.endswith("/refunds"):
+            if self.refuse_refunds:
+                return _resp(400, {"message": "insufficient balance in merchant account"})
             self.refunds.append((path.split("/")[2], json))
             return _resp(200, {"refund_id": json["refund_id"], "refund_status": "PENDING"})
         return _resp(404, {"message": "unknown"})
@@ -214,6 +221,72 @@ class OnlinePayTests(TestCase):
         online.reconcile()
         order.refresh_from_db()
         self.assertEqual(order.status, OnlineOrder.Status.REFUNDED)
+
+    def _owed_refund(self):
+        order_id = self.start().json()["order_id"]
+        record_payment(user=self.owner, customer=self.customer, amount=self.bill.balance, method="cash", bill=self.bill)
+        self.cf.pay(order_id)
+        return OnlineOrder.objects.get(order_id=order_id)
+
+    def test_refund_retried_even_when_days_old(self):
+        order = self._owed_refund()
+        self.cf.refuse_refunds = True
+        with self.captureOnCommitCallbacks(execute=True):
+            online.confirm(order)
+        order.refresh_from_db()
+        self.assertEqual(order.status, OnlineOrder.Status.REFUND_PENDING)
+        OnlineOrder.objects.filter(pk=order.pk).update(created_at=timezone.now() - timedelta(days=5))
+        online.reconcile()                                     # still refused: stays owed, not forgotten
+        order.refresh_from_db()
+        self.assertEqual(order.status, OnlineOrder.Status.REFUND_PENDING)
+        self.cf.refuse_refunds = False
+        online.reconcile()
+        order.refresh_from_db()
+        self.assertEqual(order.status, OnlineOrder.Status.REFUNDED)
+
+    def test_refund_followed_to_success_and_asked_again_if_cancelled(self):
+        order = self._owed_refund()
+        with self.captureOnCommitCallbacks(execute=True):
+            online.confirm(order)
+        order.refresh_from_db()
+        self.assertEqual((order.status, order.refund_status), (OnlineOrder.Status.REFUNDED, "PENDING"))
+        first_id = order.refund_id
+        self.cf.refund_state[first_id] = "CANCELLED"
+        online.reconcile()                                     # Cashfree cancelled it: owed again, new id
+        order.refresh_from_db()
+        self.assertEqual(order.status, OnlineOrder.Status.REFUND_PENDING)
+        self.assertNotEqual(order.refund_id, first_id)
+        OnlineOrder.objects.filter(pk=order.pk).update(created_at=timezone.now() - timedelta(minutes=10))
+        online.reconcile()
+        order.refresh_from_db()
+        self.assertEqual(order.status, OnlineOrder.Status.REFUNDED)
+        self.cf.refund_state[order.refund_id] = "SUCCESS"
+        online.reconcile()
+        order.refresh_from_db()
+        self.assertEqual(order.refund_status, "SUCCESS")
+        self.assertEqual(len(self.cf.refunds), 2)
+
+    def test_unanswered_order_not_closed_while_cashfree_down(self):
+        order_id = self.start().json()["order_id"]
+        order = OnlineOrder.objects.get(order_id=order_id)
+        OnlineOrder.objects.filter(pk=order.pk).update(created_at=timezone.now() - timedelta(days=3))
+        self.cf.down = True
+        online.reconcile()
+        order.refresh_from_db()
+        self.assertEqual(order.status, OnlineOrder.Status.CREATED)          # maybe paid: keep asking
+        self.cf.down = False
+        self.cf.pay(order_id)
+        online.reconcile()
+        order.refresh_from_db()
+        self.assertEqual(order.status, OnlineOrder.Status.PAID)
+
+    def test_order_expires_at_cashfree_in_30_minutes(self):
+        self.start()
+        body = [c[3] for c in self.cf.calls if c[0] == "POST" and c[1].endswith("/orders")][0]
+        from datetime import datetime
+
+        expiry = datetime.fromisoformat(body["order_expiry_time"])
+        self.assertLess(abs((expiry - timezone.now()).total_seconds() - 1800), 60)
 
     def test_fake_webhook_cannot_mark_paid(self):
         order_id = self.start().json()["order_id"]

@@ -8,6 +8,7 @@ import { BadgeCheck, AlertCircle, Clock, Loader2, Phone, QrCode, RotateCcw, Sear
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import Logo from '@/components/Logo';
 import Button from '@/components/ui/Button';
+import PackPicker, { defaultPicks, packsTotal } from '@/components/PackPicker';
 import { payApi, stickerLabel, type OrderView, type PayInfo } from '@/api/onlinePay';
 import { startCheckout } from '@/lib/payHandoff';
 import { useLt } from '@/lib/lt';
@@ -27,6 +28,9 @@ export default function PayPage() {
   const [order, setOrder] = useState<OrderView | null>(null);
   const [paying, setPaying] = useState(false);
   const [problem, setProblem] = useState('');
+  const [picked, setPicked] = useState<string[]>([]);
+  const hasPacks = !!info?.packs && info.packs.length > 1;
+  const amount = hasPacks ? String(packsTotal(info!.packs!, picked)) : info?.amount;
   const pollStarted = useRef(0);
 
   const locale = `${(i18n.language || 'en').slice(0, 2)}-IN`;
@@ -37,7 +41,7 @@ export default function PayPage() {
   const loadInfo = useCallback(() => {
     setView('loading');
     payApi.info(code)
-      .then((d) => { setInfo(d); setView('info'); })
+      .then((d) => { setInfo(d); setPicked(defaultPicks(d.packs)); setView('info'); })
       .catch((e) => setView(axios.isAxiosError(e) && e.response?.status === 404 ? 'missing' : 'error'));
   }, [code]);
 
@@ -57,6 +61,12 @@ export default function PayPage() {
       } catch (e) {
         if (stop) return;
         if (axios.isAxiosError(e) && e.response?.status === 404) { setView('missing'); return; }
+        // Server busy / no signal: stop after the same time limit and show "still confirming".
+        if (Date.now() - pollStarted.current > POLL_FOR_MS) {
+          setOrder((o) => o ?? { orderId, status: 'created', amount: '0' });
+          setView('result');
+          return;
+        }
       }
       timer = setTimeout(ask, POLL_MS);
     };
@@ -68,7 +78,7 @@ export default function PayPage() {
     setPaying(true);
     setProblem('');
     try {
-      const o = await payApi.start(code);
+      const o = await payApi.start(code, hasPacks ? picked : undefined);
       const out = await startCheckout(o.paymentSessionId, o.mode);
       if (out.how === 'closed') await afterPopup(o.orderId, out.finished);  // installed app: popup closed
     } catch (e) {
@@ -131,9 +141,11 @@ export default function PayPage() {
 
           {view === 'info' && info && (
             <div className="space-y-4">
-              <p className="text-xs text-gray-500 inline-flex items-center gap-1">
-                <QrCode className="w-3.5 h-3.5" aria-hidden="true" />{tr('Sticker {{n}}', { n: stickerLabel(info.number) })}
-              </p>
+              {info.number != null && (
+                <p className="text-xs text-gray-500 inline-flex items-center gap-1">
+                  <QrCode className="w-3.5 h-3.5" aria-hidden="true" />{tr('Sticker {{n}}', { n: stickerLabel(info.number) })}
+                </p>
+              )}
               {info.state === 'unlinked' && (
                 <>
                   <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">{tr('This sticker is not set up yet')}</h1>
@@ -164,17 +176,24 @@ export default function PayPage() {
                     <p className="text-sm text-gray-600 dark:text-gray-300">
                       {info.service === 'internet' ? tr('Internet renewal') : tr('Cable bill for {{month}}', { month: month(info.period) })}
                     </p>
-                    <p className="text-4xl font-extrabold text-gray-900 dark:text-gray-50 mt-1">{rupees(info.amount)}</p>
-                    {info.service === 'internet' && info.renewsTo && (
+                    <p className="text-4xl font-extrabold text-gray-900 dark:text-gray-50 mt-1">{rupees(amount)}</p>
+                    {info.service === 'internet' && info.renewsTo && !hasPacks && (
                       <p className="text-sm text-gray-700 dark:text-gray-200 mt-2">
                         {info.validUntil && <>{tr('Valid till {{date}}', { date: day(info.validUntil) })}<br /></>}
                         <b>{tr('After paying: valid till {{date}}', { date: day(info.renewsTo) })}</b>
                       </p>
                     )}
                   </div>
-                  <Button onClick={pay} disabled={paying} className="w-full min-h-[52px] text-base">
+                  {hasPacks && (
+                    <div className="space-y-2">
+                      <p className="text-sm font-medium text-gray-700 dark:text-gray-200 text-left">{tr('Choose what to pay')}</p>
+                      <PackPicker packs={info.packs!} picked={picked} onChange={setPicked} disabled={paying} />
+                    </div>
+                  )}
+                  <Button onClick={pay} disabled={paying || (hasPacks && picked.length === 0)} className="w-full min-h-[52px] text-base">
                     {paying ? <><Loader2 className="w-5 h-5 mr-2 animate-spin" aria-hidden="true" />{tr('Opening payment…')}</>
-                      : tr('Pay {{amount}}', { amount: rupees(info.amount) })}
+                      : hasPacks && picked.length === 0 ? tr('Choose at least one pack')
+                        : tr('Pay {{amount}}', { amount: rupees(amount) })}
                   </Button>
                   <p className="text-xs text-gray-500">{tr('GPay, PhonePe, Paytm, any UPI app, or card. Secured by Cashfree.')}</p>
                   {problem && <p role="alert" className="text-sm text-red-700 dark:text-red-400">{problem}</p>}
@@ -201,7 +220,9 @@ export default function PayPage() {
                   {order.verifyCode && (
                     <Link to={`/r/${order.verifyCode}`} className="block text-sm font-medium text-blue-700 dark:text-blue-300">{tr('View receipt')}</Link>
                   )}
-                  <p className="text-xs text-gray-500">{tr('You will also get the receipt by SMS.')}</p>
+                  <p className="text-xs text-gray-500">
+                    {tr('You will also get the receipt on WhatsApp or SMS.')}
+                  </p>
                 </>
               )}
               {(order.status === 'refund_pending' || order.status === 'refunded') && (

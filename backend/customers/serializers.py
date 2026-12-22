@@ -80,9 +80,15 @@ class PlanSerializer(serializers.ModelSerializer):
         model = Plan
         fields = [
             "id", "provider", "name", "plan_name", "category", "price", "gst_rate", "price_with_gst", "final_price",
-            "installation_amount", "description", "is_active", "created_at",
+            "installation_amount", "description", "is_active", "created_at", "validity_days", "is_addon",
         ]
         extra_kwargs = {"category": {"required": False}}
+
+    def validate_validity_days(self, value):
+        # At least 28 days: a pack is payable in its last 15 days, so a shorter one could be paid twice in a row.
+        if value is not None and not 28 <= value <= 730:
+            raise serializers.ValidationError("Pack length must be 28 to 730 days.")
+        return value
 
     def to_internal_value(self, data):
         data = data.copy() if hasattr(data, "copy") else dict(data)
@@ -111,6 +117,9 @@ class PlanSerializer(serializers.ModelSerializer):
             qs = qs.exclude(pk=self.instance.pk)
         if qs.exists():
             raise serializers.ValidationError("This provider already has a plan with this name.")
+        category = attrs.get("category", getattr(self.instance, "category", None))
+        if attrs.get("is_addon", getattr(self.instance, "is_addon", False)) and category == "cable":
+            raise serializers.ValidationError({"is_addon": "Add-on packs (OTT / IPTV) are for broadband."})
         return attrs
 
 
@@ -131,6 +140,8 @@ class CustomerSerializer(serializers.ModelSerializer):
     address = serializers.SerializerMethodField()
     organization_id = serializers.CharField(read_only=True)
     payment_status = serializers.SerializerMethodField()
+    # Broadband: OTT / IPTV add-on packs payable now (list only; 0 elsewhere)
+    packs_due = serializers.SerializerMethodField()
     balance_amount = serializers.SerializerMethodField()
     collected_amount = serializers.SerializerMethodField()
     payment_method = serializers.SerializerMethodField()
@@ -152,10 +163,10 @@ class CustomerSerializer(serializers.ModelSerializer):
         fields = [
             "id", "organization_id", "customer_code", "name", "mobile", "email", "plan_id", "connection_type",
             "package", "category", "area_id", "area", "area_name", "status", "due_day", "permanent_discount",
-            "monthly_amount", "sms_opt_in", "sms_language", "box_number", "stb_number", "can_caf_id", "address",
+            "monthly_amount", "sms_opt_in", "sms_language", "whatsapp_language", "box_number", "stb_number", "can_caf_id", "address",
             "address_line1", "address_line2", "city", "state", "pincode", "notes", "created_at",
             "payment_status", "balance_amount", "collected_amount", "payment_method", "payment_updated_at",
-            "collected_by_username", "service_status", "valid_until", "due_date",
+            "collected_by_username", "service_status", "valid_until", "due_date", "packs_due",
             "collector_ids", "collector_names", "sticker_number",
         ]
         read_only_fields = ["valid_until"]
@@ -195,6 +206,9 @@ class CustomerSerializer(serializers.ModelSerializer):
         if self.instance is None and "plan" not in attrs:
             raise serializers.ValidationError({"plan_id": "Choose a plan (or send connection_type + package)."})
         plan = attrs.get("plan", getattr(self.instance, "plan", None))
+        if "plan" in attrs and plan is not None and plan.is_addon:
+            raise serializers.ValidationError(
+                {"plan_id": "This is an add-on pack (OTT / IPTV). Choose the main plan; add packs on the customer."})
         bulk = self.context.get("bulk_import", False)  # CSV import keeps its own, lighter rules
         if not bulk:
             # Area is needed to list and filter customers by area.
@@ -241,7 +255,7 @@ class CustomerSerializer(serializers.ModelSerializer):
         if bills is None:
             # Not prefetched (the answer to a create / edit): read it, or the app would show a paid
             # customer as unpaid right after saving.
-            bills = list(obj.bills.exclude(status="cancelled").order_by("-period")[:1])
+            bills = list(obj.bills.filter(addon__isnull=True).exclude(status="cancelled").order_by("-period")[:1])
             obj.current_bills = bills
         bill = bills[0] if bills else None
         # Cable: only THIS month's bill is current. Last month's paid bill must not make this month look paid.
@@ -258,6 +272,9 @@ class CustomerSerializer(serializers.ModelSerializer):
             obj.current_payments = payments
         payments = [p for p in payments if bill and p.bill_id == bill.id]
         return payments[0] if payments else None
+
+    def get_packs_due(self, obj):
+        return int(getattr(obj, "packs_due", 0) or 0)
 
     def get_service_status(self, obj):
         return obj.service_status(self._bill(obj))

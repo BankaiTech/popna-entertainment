@@ -4,6 +4,7 @@ from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
 from billing.cash import CashHandoverViewSet, cash_summary
+from billing.followups import follow_ups
 from billing.verify import verify_receipt
 from billing import pay_views
 from core import summary_views
@@ -74,6 +75,7 @@ api = [
     path("customer/complaints/<int:pk>/cancel", portal.cancel_complaint),
     path("customer/pay", portal.pay),
     path("customer/pay/orders/<str:order_id>", portal.pay_order_status),
+    path("customer/payments/<int:payment_id>/receipt.pdf", portal.receipt_pdf),
     path("cash/summary", cash_summary),
     path("receipts/verify/<str:code>", verify_receipt),  # public: QR on printed receipts
     # Customers pay their operator by the QR sticker on the box (billing/pay_views.py). Public, rate limited.
@@ -83,6 +85,7 @@ api = [
     path("pay/<str:code>/orders/<str:order_id>", pay_views.pay_order_status),
     path("stickers", pay_views.sticker_list),
     path("stickers/batch", pay_views.sticker_batch),
+    path("follow-ups", follow_ups),
     path("my-stickers", pay_views.my_stickers),
     path("my-stickers/batches", pay_views.my_sticker_batches),
     path("my-stickers/batch", pay_views.my_sticker_batch),

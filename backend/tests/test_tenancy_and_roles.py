@@ -80,6 +80,9 @@ class TenantIsolationTests(TestCase):
 
 class RoleTests(TestCase):
     def setUp(self):
+        from django.core.cache import cache
+
+        cache.clear()  # the login throttle lives in the shared cache: other tests' logins must not count here
         self.org = make_org("ORG1")
         self.cable, _ = make_plans(self.org)
         self.cust = make_customer(self.org, self.cable)

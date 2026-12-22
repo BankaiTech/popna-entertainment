@@ -183,13 +183,15 @@ export const useStore = create<AppState>((set, get) => ({
       // Sync with API (which has the same mock data initially, but will have updates)
       // Multi-tenant ready - backend will isolate by organization
       try {
-        const [apiPlans, apiCustomers, apiComplaints, apiProducts, apiCompanyProfile] = await Promise.all([
+        const [allPlans, apiCustomers, apiComplaints, apiProducts, apiCompanyProfile] = await Promise.all([
           plansApi.getAll(),
           customersApi.getAll(),
           complaintsApi.getAll(),
           productsApi.getAll().catch(() => getOrgMockProducts()),
           companyProfileApi.get().catch(() => mockCompanyProfile),
         ]);
+        // Add-on packs (OTT / IPTV) are not main plans: never offered in the customer's plan picker.
+        const apiPlans = allPlans.filter((p) => !p.isAddon);
         set({
           plans: apiPlans,
           customers: apiCustomers,
@@ -224,7 +226,7 @@ export const useStore = create<AppState>((set, get) => ({
       return single('fetchPlans', async () => {
         set({ loading: true });
         try {
-          const plans = await plansApi.getAll();
+          const plans = (await plansApi.getAll()).filter((p) => !p.isAddon);
           set({ plans, error: null, loading: false });
         } catch {
           set({ error: 'Failed to fetch plans', loading: false });
@@ -237,7 +239,7 @@ export const useStore = create<AppState>((set, get) => ({
     }
     set({ loading: true, error: null });
     try {
-      const plans = await plansApi.getAll();
+      const plans = (await plansApi.getAll()).filter((p) => !p.isAddon);
       set({ plans, loading: false });
     } catch (error) {
       set({ error: 'Failed to fetch plans', loading: false });
@@ -247,7 +249,7 @@ export const useStore = create<AppState>((set, get) => ({
   fetchPlansByProvider: async (provider: string) => {
     set({ loading: true, error: null });
     try {
-      const plans = await plansApi.getByProvider(provider as any);
+      const plans = (await plansApi.getByProvider(provider as any)).filter((p) => !p.isAddon);
       set({ plans, loading: false });
     } catch (error) {
       set({ error: 'Failed to fetch plans', loading: false });

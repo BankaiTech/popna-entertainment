@@ -7,6 +7,7 @@ import {
   billStatusClass, billStatusLabel, fmtDate, fmtMonth, methodLabel, rupees,
 } from './portalShared';
 import { useToastMessage } from '@/lib/useToastMessage';
+import ReceiptButton from './ReceiptButton';
 
 type Row = PortalBill & { payments: PortalPayment[] };
 
@@ -38,7 +39,7 @@ const CustomerHistory = () => {
       {rows?.map((b) => (
         <article key={b.id} className="rounded-2xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700 p-4">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="font-semibold">{fmtMonth(b.period)}</h2>
+            <h2 className="font-semibold">{b.pack ? `${b.pack} · ${fmtDate(b.period)}` : fmtMonth(b.period)}</h2>
             <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${billStatusClass(b.status)}`}>
               {billStatusLabel(b.status, b.balance)}
             </span>
@@ -68,8 +69,9 @@ const CustomerHistory = () => {
                     <p className="font-mono text-xs text-gray-500 break-all">{tr('Receipt')} {p.receiptNo}</p>
                     <p className="text-xs text-gray-500">{fmtDate(p.collectedAt)} · {methodLabel(p.method)}</p>
                   </div>
-                  <span className="font-semibold shrink-0">
-                    {Number(p.amount) > 0 ? rupees(p.amount) : tr('Marked paid')}
+                  <span className="shrink-0 flex flex-col items-end gap-1">
+                    <span className="font-semibold">{Number(p.amount) > 0 ? rupees(p.amount) : tr('Marked paid')}</span>
+                    {Number(p.amount) > 0 && <ReceiptButton paymentId={p.id} receiptNo={p.receiptNo} />}
                   </span>
                 </li>
               ))}

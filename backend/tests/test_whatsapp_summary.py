@@ -148,3 +148,19 @@ class SummaryWhatsAppTests(TestCase):
         r = api.patch(f"/api/organizations/{self.org.id}", {"whatsapp_summary_enabled": True}, format="json")
         self.org.refresh_from_db()
         self.assertFalse(self.org.whatsapp_summary_enabled, r.status_code)
+
+
+class SummaryIsFreeTests(TestCase):
+    """The 8 PM WhatsApp to the owner is LCO Desk's cost: never the operator's free SMS or credits."""
+
+    @override_settings(WHATSAPP_BACKEND="console")
+    def test_no_sms_used(self):
+        from django.utils import timezone
+
+        from notifications.models import SmsMessage
+
+        org = make_org("FREE1", owner_mobile="9876512345", whatsapp_summary_enabled=True, sms_credits=5)
+        self.assertGreaterEqual(daily_summary.send_nightly(timezone.localdate())["whatsapp"], 1)
+        org.refresh_from_db()
+        self.assertEqual(org.sms_credits, 5)
+        self.assertFalse(SmsMessage.objects.filter(organization=org).exists())

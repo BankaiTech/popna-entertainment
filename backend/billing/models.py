@@ -22,10 +22,20 @@ class Bill(OrgOwnedModel):
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.UNPAID)
     # Internet: the customer's expiry before this bill renewed it (restored if the payment is cancelled)
     previous_valid_until = models.DateField(null=True, blank=True, editable=False)
+    # Internet: the end date this bill's payment renewed the plan / pack to (shown on the receipt).
+    renewed_to = models.DateField(null=True, blank=True, editable=False)
+    # Set for an add-on pack's renewal bill (OTT / IPTV); empty = the customer's main plan.
+    addon = models.ForeignKey("customers.CustomerAddon", null=True, blank=True, on_delete=models.PROTECT,
+                              related_name="bills")
 
     class Meta:
         ordering = ["-period", "customer__name"]
-        constraints = [models.UniqueConstraint(fields=["customer", "period"], name="uniq_bill_per_month")]
+        constraints = [
+            models.UniqueConstraint(fields=["customer", "period"], condition=models.Q(addon__isnull=True),
+                                    name="uniq_bill_per_month"),
+            models.UniqueConstraint(fields=["addon", "period"], condition=models.Q(addon__isnull=False),
+                                    name="uniq_addon_bill_per_period"),
+        ]
         indexes = [
             models.Index(fields=["organization", "period", "status"]),
             models.Index(fields=["organization", "due_date", "status"]),
@@ -84,6 +94,8 @@ class Payment(OrgOwnedModel):
     longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
     location_accuracy_m = models.FloatField(null=True, blank=True)
     receipt_no = models.CharField(max_length=40)
+    # Several packs paid together (one UPI payment / one collection): their receipts share this reference.
+    group_ref = models.CharField(max_length=45, blank=True, db_index=True)
     note = models.CharField(max_length=200, blank=True)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.VALID)
     cancelled_by = models.ForeignKey(
@@ -234,9 +246,13 @@ class OnlineOrder(OrgOwnedModel):
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     merchant_id = models.CharField(max_length=64)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.CREATED, db_index=True)
+    # Several packs in one payment: bill is the first, extra_bills the rest (amount = all their balances).
+    extra_bills = models.ManyToManyField(Bill, blank=True, related_name="+")
     payment = models.OneToOneField(Payment, null=True, blank=True, on_delete=models.PROTECT, related_name="online_order")
     paid_at = models.DateTimeField(null=True, blank=True)
     refund_id = models.CharField(max_length=45, blank=True)
+    # Cashfree's refund state once asked (PENDING / SUCCESS / CANCELLED / ONHOLD): checked until SUCCESS.
+    refund_status = models.CharField(max_length=20, blank=True)
     note = models.CharField(max_length=300, blank=True)
 
     class Meta:

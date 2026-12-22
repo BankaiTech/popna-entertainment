@@ -1,6 +1,7 @@
 from datetime import timedelta
 
-from django.db.models import OuterRef, Prefetch, Subquery
+from django.db.models import Count, OuterRef, Prefetch, Q, Subquery
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 from decimal import Decimal, InvalidOperation
 
@@ -133,11 +134,22 @@ class CustomerViewSet(OrgScopedViewSet):
             qs = qs.filter(collectors__id=int(collector))
         from billing.models import PaySticker
 
+        from billing.packs import EARLY_RENEW_DAYS
+
+        from .models import CustomerAddon
+
         qs = qs.annotate(sticker_number=Subquery(
             PaySticker.objects.filter(customer=OuterRef("pk"), is_void=False).values("number")[:1]))
+        # OTT / IPTV packs that can be paid now (ending within 15 days, ended, or not started): Collect lists them
+        # even when the main plan is paid.
+        soon = timezone.localdate() + timedelta(days=EARLY_RENEW_DAYS)
+        qs = qs.annotate(packs_due=Coalesce(Subquery(
+            CustomerAddon.objects.filter(customer=OuterRef("pk"), is_active=True)
+            .filter(Q(valid_until__isnull=True) | Q(valid_until__lte=soon))
+            .values("customer").annotate(n=Count("id")).values("n")[:1]), 0))
         return qs.prefetch_related(
             "collectors",
-            Prefetch("bills", queryset=Bill.objects.filter(period__gte=since).exclude(status="cancelled")
+            Prefetch("bills", queryset=Bill.objects.filter(period__gte=since, addon__isnull=True).exclude(status="cancelled")
                      .order_by("-period"), to_attr="current_bills"),
             Prefetch(
                 "payments",
@@ -163,6 +175,93 @@ class CustomerViewSet(OrgScopedViewSet):
         online.unlink_sticker(user=request.user, customer=customer,
                               void=str(request.query_params.get("void", "")).lower() in ("1", "true"))
         return Response({"sticker_number": None})
+
+    # ── Broadband packs: main plan + OTT / IPTV add-ons, each with its own expiry (billing/packs.py) ──
+
+    @action(detail=True, methods=["get", "post"], url_path="packs",
+            permission_classes=[role_in(Roles.OWNER, Roles.MANAGER, Roles.AGENT)])
+    def packs(self, request, pk=None):
+        """GET: the packs with expiry, amount and whether they can be paid now (ticked).
+        POST {packs: [keys], method, latitude, longitude, location_accuracy_m, note}: collect them together,
+        one receipt per pack sharing one group (full amounts; needs internet)."""
+        from billing import packs as packs_mod
+        from billing.models import Payment
+        from billing.serializers import PaymentSerializer
+        from core.modules import has_module
+
+        customer = self.get_object()
+        if customer.is_cable:
+            return Response({"packs": []})
+        if request.method == "GET":
+            return Response({"packs": packs_mod.serialize(packs_mod.packs(customer))})
+        if request.user.role in Roles.FIELD and not has_module(request.user, "collect"):
+            raise PermissionDenied("You don't have access to collections. Ask the owner.")
+        keys = request.data.get("packs")
+        if not isinstance(keys, list) or not all(isinstance(k, str) for k in keys):
+            raise ValidationError({"packs": "Choose the packs to collect."})
+        method = request.data.get("method", Payment.Method.CASH)
+        if method not in (Payment.Method.CASH, Payment.Method.UPI, Payment.Method.CARD, Payment.Method.OTHER):
+            raise ValidationError({"method": "Choose cash, UPI, card or other."})
+        lat = _coord(request.data.get("latitude"), 90, "latitude")
+        lng = _coord(request.data.get("longitude"), 180, "longitude")
+        acc = request.data.get("location_accuracy_m", request.data.get("accuracy"))
+        try:
+            acc = None if acc in (None, "") else max(0.0, min(float(acc), 100000.0))
+        except (TypeError, ValueError):
+            acc = None
+        payments = packs_mod.collect(
+            user=request.user, customer=customer, keys=keys[:10], method=method,
+            latitude=lat, longitude=lng, accuracy=acc, note=str(request.data.get("note", ""))[:200])
+        data = PaymentSerializer(payments, many=True, context={"request": request}).data
+        return Response({"payments": data, "total": str(sum(p.amount for p in payments)),
+                         "group_ref": payments[0].group_ref}, status=201)
+
+    @action(detail=True, methods=["get", "post"], url_path="addons",
+            permission_classes=[role_in(Roles.OWNER, Roles.MANAGER)])
+    def addons(self, request, pk=None):
+        """GET: this connection's OTT / IPTV packs. POST {plan, valid_until}: add a pack (an add-on plan).
+        valid_until = when the pack the customer already has ends (empty: not started, paid from today)."""
+        from .models import CustomerAddon, Plan
+
+        customer = self.get_object()
+        if request.method == "POST":
+            if customer.is_cable:
+                raise ValidationError({"plan": "Add-on packs are for broadband connections."})
+            plan_id = str(request.data.get("plan", ""))
+            plan = (Plan.objects.filter(organization=customer.organization, pk=int(plan_id), is_addon=True,
+                                        is_active=True).first() if plan_id.isdigit() else None)
+            if plan is None:
+                raise ValidationError({"plan": "Choose an add-on pack (OTT / IPTV plan)."})
+            if customer.addons.filter(plan=plan, is_active=True).exists():
+                raise ValidationError({"plan": "This connection already has this pack."})
+            CustomerAddon.objects.create(organization=customer.organization, customer=customer, plan=plan,
+                                                 valid_until=_date_or_none(request.data.get("valid_until")))
+            audit(request.user, "addon_added", customer, pack=str(plan))
+        return Response(_addons(customer), status=201 if request.method == "POST" else 200)
+
+    @action(detail=True, methods=["patch", "delete"], url_path=r"addons/(?P<addon_id>\d+)",
+            permission_classes=[role_in(Roles.OWNER, Roles.MANAGER)])
+    def addon(self, request, pk=None, addon_id=None):
+        """PATCH {valid_until}: correct a pack's end date. DELETE: stop the pack (its history stays)."""
+        customer = self.get_object()
+        addon = customer.addons.filter(pk=addon_id, is_active=True).first()
+        if addon is None:
+            raise ValidationError({"detail": "Pack not found."})
+        if request.method == "DELETE":
+            from billing.models import Bill
+
+            addon.is_active = False
+            addon.save(update_fields=["is_active", "updated_at"])
+            # Its renewal bill nobody paid towards goes too (part-paid bills stay, to settle or cancel).
+            Bill.objects.filter(addon=addon, status=Bill.Status.UNPAID, amount_paid=0).update(
+                status=Bill.Status.CANCELLED)
+            audit(request.user, "addon_removed", customer, pack=str(addon.plan))
+        else:
+            addon.valid_until = _date_or_none(request.data.get("valid_until"))
+            addon.save(update_fields=["valid_until", "updated_at"])
+            audit(request.user, "addon_date_changed", customer, pack=str(addon.plan),
+                  valid_until=str(addon.valid_until))
+        return Response(_addons(customer))
 
     def perform_create(self, serializer):
         super().perform_create(serializer)
@@ -348,3 +447,37 @@ def cutoff_list(request):
                      "category": "internet", "area": c.area.name if c.area else None, "box_number": c.box_number,
                      "since": c.valid_until, "balance": None})
     return Response({"date": today, "count": len(rows), "customers": rows})
+
+
+def _date_or_none(value):
+    from datetime import date
+
+    if value in (None, ""):
+        return None
+    try:
+        return date.fromisoformat(str(value)[:10])
+    except ValueError:
+        raise ValidationError({"valid_until": "Enter a date like 2026-12-31."}) from None
+
+
+def _addons(customer):
+    from billing.packs import plan_label
+
+    return [{"id": a.id, "plan": a.plan_id, "name": plan_label(a.plan), "price": str(a.price()),
+             "validity_days": a.validity_days(),
+             "valid_until": a.valid_until.isoformat() if a.valid_until else None}
+            for a in customer.addons.filter(is_active=True).select_related("plan")]
+
+
+def _coord(value, limit, field):
+    from decimal import Decimal, InvalidOperation
+
+    if value in (None, ""):
+        return None
+    try:
+        d = Decimal(str(value)).quantize(Decimal("0.000001"))
+    except (InvalidOperation, ValueError):
+        raise ValidationError({field: "Invalid location."}) from None
+    if not -limit <= d <= limit:
+        raise ValidationError({field: "Invalid location."})
+    return d

@@ -11,3 +11,6 @@ sentry-sdk==2.77.0
 # Phone / browser notifications (core/push.py). Only active when the VAPID keys are set.
 pywebpush==2.5.0
 psycopg[binary]>=3.2,<3.4
+# PDF receipts (billing/receipt_pdf.py): HTML -> PDF with proper Indian-language shaping, and the QR code.
+weasyprint==70.0
+segno==1.6.6

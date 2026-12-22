@@ -24,7 +24,11 @@ def clear_customer_data(modeladmin, request, queryset):
         if typed.strip().upper() != org.code.upper():
             modeladmin.message_user(request, "The code did not match. Nothing was deleted.", messages.ERROR)
             return None
-        done = clear_data.clear(org, user=request.user)
+        try:
+            done = clear_data.clear(org, user=request.user)
+        except clear_data.OpenOnlineOrders as exc:
+            modeladmin.message_user(request, f"Nothing was deleted: {exc}", messages.ERROR)
+            return None
         modeladmin.message_user(
             request, f"{org.name}: deleted {done['customers']} customers, {done['bills']} bills and "
                      f"{done['receipts']} receipts.", messages.SUCCESS)

@@ -21,6 +21,9 @@ interface Verified {
   operator: string;
   operatorPhone: string;
   operatorGstin?: string;
+  /** Several packs paid together (broadband): every pack with its amount, and the total */
+  packs?: { name: string; amount: string; receiptNo: string; cancelled: boolean }[];
+  total?: string;
 }
 
 export default function VerifyReceipt() {
@@ -37,6 +40,11 @@ export default function VerifyReceipt() {
         setData({
           status: d.status, receiptNo: d.receipt_no, amount: d.amount, method: d.method, collectedAt: d.collected_at,
           period: d.period, customer: d.customer, operator: d.operator, operatorPhone: d.operator_phone, operatorGstin: d.operator_gstin || '',
+          packs: Array.isArray(d.packs) && d.packs.length > 1
+            ? d.packs.map((x: { name: string; amount: string; receipt_no: string; cancelled: boolean }) =>
+              ({ name: x.name, amount: x.amount, receiptNo: x.receipt_no, cancelled: x.cancelled }))
+            : undefined,
+          total: d.total,
         });
         setState('ok');
       })
@@ -79,13 +87,25 @@ export default function VerifyReceipt() {
                 {data.operatorGstin && <p className="text-xs text-gray-500">GSTIN: {data.operatorGstin}</p>}
               </div>
               <p className={`text-4xl font-extrabold text-gray-900 ${valid ? '' : 'line-through'}`}>
-                ₹{Number(data.amount).toLocaleString('en-IN')}
+                ₹{Number(data.packs ? data.total : data.amount).toLocaleString('en-IN')}
               </p>
+              {data.packs && (
+                <ul className="text-sm text-left border-t border-gray-100 dark:border-slate-800 pt-3 space-y-1.5">
+                  {data.packs.map((x) => (
+                    <li key={x.receiptNo} className={`flex justify-between gap-3 ${x.cancelled ? 'line-through text-gray-400' : 'text-gray-900'}`}>
+                      <span className="min-w-0">{x.name} <span className="font-mono text-xs text-gray-500">{x.receiptNo}</span></span>
+                      <span className="shrink-0 font-semibold">₹{Number(x.amount).toLocaleString('en-IN')}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
               <dl className="text-sm text-left grid grid-cols-2 gap-y-2 border-t border-gray-100 dark:border-slate-800 pt-4">
                 <dt className="text-gray-500">{tr('Receipt')}</dt><dd className="font-mono text-right text-gray-900">{data.receiptNo}</dd>
                 <dt className="text-gray-500">{tr('Customer')}</dt><dd className="text-right text-gray-900">{data.customer}</dd>
-                <dt className="text-gray-500">{tr('For month')}</dt>
-                <dd className="text-right text-gray-900">{new Date(`${data.period}-01T00:00:00`).toLocaleDateString(locale, { month: 'long', year: 'numeric' })}</dd>
+                {!data.packs && (<>
+                  <dt className="text-gray-500">{tr('For month')}</dt>
+                  <dd className="text-right text-gray-900">{new Date(`${data.period}-01T00:00:00`).toLocaleDateString(locale, { month: 'long', year: 'numeric' })}</dd>
+                </>)}
                 <dt className="text-gray-500">{tr('Date')}</dt>
                 <dd className="text-right text-gray-900">{new Date(data.collectedAt).toLocaleString(locale, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })}</dd>
                 <dt className="text-gray-500">{tr('Mode')}</dt><dd className="text-right text-gray-900">{data.method === 'cash' ? tr('Cash') : data.method === 'online' ? tr('Online') : data.method.toUpperCase()}</dd>

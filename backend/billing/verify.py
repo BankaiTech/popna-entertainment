@@ -3,6 +3,7 @@ genuine: operator, receipt number, amount, date, and a masked customer name. Nev
 Codes are 10 random characters (31^10), and the endpoint is rate limited, so they cannot be guessed.
 """
 import re
+from decimal import Decimal
 
 from rest_framework.decorators import api_view, authentication_classes, permission_classes, throttle_classes
 from rest_framework.permissions import AllowAny
@@ -39,7 +40,7 @@ def verify_receipt(request, code):
     if p is None:
         return Response({"detail": "Receipt not found."}, status=404)
     org = p.organization
-    return Response({
+    data = {
         "status": p.status,
         "receipt_no": p.receipt_no,
         "amount": p.amount,
@@ -51,7 +52,18 @@ def verify_receipt(request, code):
         "operator_phone": org.contact_phone,
         "operator_gstin": (org.gstin or "").strip(),
         "cancelled_at": p.cancelled_at,
-    })
+    }
+    if p.group_ref:
+        # Several packs paid together: show every pack and the total on the same receipt.
+        from .packs import plan_label
+
+        group = list(Payment.objects.filter(organization=org, group_ref=p.group_ref)
+                     .select_related("bill__addon__plan", "customer__plan").order_by("id"))
+        data["packs"] = [{"name": plan_label(g.bill.addon.plan if g.bill.addon_id else g.customer.plan),
+                          "amount": str(g.amount), "receipt_no": g.receipt_no,
+                          "cancelled": g.status == Payment.Status.CANCELLED} for g in group]
+        data["total"] = str(sum((g.amount for g in group if g.status == Payment.Status.VALID), Decimal(0)))
+    return Response(data)
 
 
 verify_receipt.cls.throttle_scope = "receipt_verify"

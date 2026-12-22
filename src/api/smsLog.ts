@@ -8,10 +8,12 @@ export type SmsKind = 'payment_receipt' | 'due_reminder' | 'owner_payment_alert'
 export interface SmsLogRow {
   id: number;
   kind: SmsKind;
+  /** 'whatsapp' = broadband WhatsApp message (uses 1 SMS credit like an SMS) */
+  channel?: 'sms' | 'whatsapp';
   customer: number | null;
   customerName: string;
   mobile: string;
-  language: 'en' | 'ta';
+  language: string;
   templateId: string;
   message: string;
   status: SmsStatus;
