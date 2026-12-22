@@ -114,3 +114,35 @@ class PushSubscription(models.Model):
     user_agent = models.CharField(max_length=200, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     last_sent_at = models.DateTimeField(null=True, blank=True)
+
+
+class WhatsAppDelivery(models.Model):
+    """What Meta says happened to one WhatsApp message after it accepted it (core/whatsapp_webhook.py).
+
+    Meta's "200 OK" only means queued: a message can still fail later (no payment method on the WhatsApp
+    account, the number is not on WhatsApp, a paused template ...). Meta reports that on the webhook, so every
+    message we send gets a row here and the webhook moves it on: accepted → sent → delivered → read, or failed
+    with Meta's reason. Only the last 4 digits of the number are kept. Rows older than 90 days are deleted."""
+
+    class Status(models.TextChoices):
+        ACCEPTED = "accepted", "Accepted by Meta"
+        SENT = "sent", "Sent"
+        DELIVERED = "delivered", "Delivered"
+        READ = "read", "Read"
+        FAILED = "failed", "Not delivered"
+
+    message_id = models.CharField(max_length=100, unique=True)
+    organization = models.ForeignKey("orgs.Organization", null=True, blank=True, on_delete=models.SET_NULL,
+                                     related_name="+")
+    kind = models.CharField(max_length=30, blank=True)  # day_summary, test, payment_receipt, due_reminder
+    template = models.CharField(max_length=60, blank=True)
+    language = models.CharField(max_length=10, blank=True)
+    to_last4 = models.CharField(max_length=4, blank=True)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.ACCEPTED)
+    error_code = models.IntegerField(null=True, blank=True)
+    error = models.CharField(max_length=300, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]

@@ -157,7 +157,8 @@ def send_whatsapp(org, day, data, force=False):
             return False
     try:
         msg_id = send_template(org.owner_mobile, settings.WHATSAPP_SUMMARY_TEMPLATE,
-                               whatsapp_language(org), whatsapp_params(org, data))
+                               whatsapp_language(org), whatsapp_params(org, data),
+                               track=(org.id, "test" if force else "day_summary"))
     except WhatsAppError as e:
         # log.error reaches Sentry, so an expired token or a paused template is noticed the same night.
         log.error("WhatsApp day summary failed for org %s: %s", org.id, e)

@@ -3512,5 +3512,16 @@
   "Allowed: the operator can switch on PDF receipts (cable and broadband) and broadband reminders in Settings → Billing & Reminders. Each message uses 1 SMS credit.": "அனுமதிக்கப்பட்டது: ஆபரேட்டர் அமைப்புகள் → பில்லிங் & நினைவூட்டல்கள் பகுதியில் PDF ரசீதுகள் (கேபிள், பிராட்பேண்ட்) மற்றும் பிராட்பேண்ட் நினைவூட்டல்களை இயக்கலாம். ஒவ்வொரு செய்திக்கும் 1 SMS கிரெடிட்.",
   "WhatsApp receipt (PDF) sent to the customer.": "வாடிக்கையாளருக்கு WhatsApp ரசீது (PDF) அனுப்பப்பட்டது.",
   "Stock sales": "ஸ்டாக் விற்பனை",
-  "Open Receipts": "ரசீதுகளைத் திற"
+  "Open Receipts": "ரசீதுகளைத் திற",
+  "Delivered": "சென்றடைந்தது",
+  "Read": "படிக்கப்பட்டது",
+  "Not delivered": "சென்றடையவில்லை",
+  "WhatsApp messages": "WhatsApp செய்திகள்",
+  "Test message": "சோதனைச் செய்தி",
+  "Day summary (owner)": "நாள் சுருக்கம் (உரிமையாளர்)",
+  "No report yet": "இன்னும் தகவல் இல்லை",
+  "WhatsApp sent": "அனுப்பிய WhatsApp",
+  "Why not delivered": "ஏன் சென்றடையவில்லை",
+  "The WhatsApp webhook is not set up, so Meta cannot tell us if messages were delivered. Add WHATSAPP_APP_SECRET and WHATSAPP_WEBHOOK_VERIFY_TOKEN to the server .env (docs/NOTIFICATIONS.md).": "WhatsApp webhook அமைக்கப்படவில்லை, அதனால் செய்திகள் சென்றடைந்ததா என்று Meta நமக்குச் சொல்ல முடியாது. சர்வர் .env-இல் WHATSAPP_APP_SECRET மற்றும் WHATSAPP_WEBHOOK_VERIFY_TOKEN சேர்க்கவும் (docs/NOTIFICATIONS.md).",
+  "{{n}} messages have had no report from Meta for over 10 minutes. Check the webhook in Meta (callback URL, \"messages\" subscribed).": "{{n}} செய்திகளுக்கு 10 நிமிடங்களுக்கு மேலாக Meta-விடமிருந்து தகவல் இல்லை. Meta-வில் webhook-ஐச் சரிபார்க்கவும் (callback URL, \"messages\" subscribe)."
 }

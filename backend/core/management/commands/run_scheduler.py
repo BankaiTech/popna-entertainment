@@ -27,6 +27,11 @@ def _purge_locations():
     from django.core.management import call_command
 
     call_command("purge_old_locations")
+    from datetime import timedelta
+
+    from core.models import WhatsAppDelivery
+
+    WhatsAppDelivery.objects.filter(created_at__lt=timezone.now() - timedelta(days=90)).delete()
     return "ok"
 
 

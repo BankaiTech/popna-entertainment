@@ -3511,5 +3511,16 @@
   "Allowed: the operator can switch on PDF receipts (cable and broadband) and broadband reminders in Settings → Billing & Reminders. Each message uses 1 SMS credit.": "ಅನುಮತಿ ಇದೆ: ಆಪರೇಟರ್ ಸೆಟ್ಟಿಂಗ್ಸ್ → ಬಿಲ್ಲಿಂಗ್ & ಜ್ಞಾಪನೆಗಳಲ್ಲಿ PDF ರಸೀದಿಗಳು (ಕೇಬಲ್, ಬ್ರಾಡ್‌ಬ್ಯಾಂಡ್) ಮತ್ತು ಬ್ರಾಡ್‌ಬ್ಯಾಂಡ್ ಜ್ಞಾಪನೆಗಳನ್ನು ಆನ್ ಮಾಡಬಹುದು. ಪ್ರತಿ ಸಂದೇಶಕ್ಕೆ 1 SMS ಕ್ರೆಡಿಟ್.",
   "WhatsApp receipt (PDF) sent to the customer.": "ಗ್ರಾಹಕರಿಗೆ WhatsApp ರಸೀದಿ (PDF) ಕಳುಹಿಸಲಾಗಿದೆ.",
   "Stock sales": "ಸ್ಟಾಕ್ ಮಾರಾಟ",
-  "Open Receipts": "ರಸೀದಿಗಳನ್ನು ತೆರೆಯಿರಿ"
+  "Open Receipts": "ರಸೀದಿಗಳನ್ನು ತೆರೆಯಿರಿ",
+  "Delivered": "ತಲುಪಿದೆ",
+  "Read": "ಓದಿದ್ದಾರೆ",
+  "Not delivered": "ತಲುಪಿಲ್ಲ",
+  "WhatsApp messages": "WhatsApp ಸಂದೇಶಗಳು",
+  "Test message": "ಪರೀಕ್ಷಾ ಸಂದೇಶ",
+  "Day summary (owner)": "ದಿನದ ಸಾರಾಂಶ (ಮಾಲೀಕ)",
+  "No report yet": "ಇನ್ನೂ ವರದಿ ಇಲ್ಲ",
+  "WhatsApp sent": "ಕಳುಹಿಸಿದ WhatsApp",
+  "Why not delivered": "ಏಕೆ ತಲುಪಿಲ್ಲ",
+  "The WhatsApp webhook is not set up, so Meta cannot tell us if messages were delivered. Add WHATSAPP_APP_SECRET and WHATSAPP_WEBHOOK_VERIFY_TOKEN to the server .env (docs/NOTIFICATIONS.md).": "WhatsApp webhook ಹೊಂದಿಸಿಲ್ಲ, ಆದ್ದರಿಂದ ಸಂದೇಶಗಳು ತಲುಪಿದವೇ ಎಂದು Meta ನಮಗೆ ಹೇಳಲು ಸಾಧ್ಯವಿಲ್ಲ. ಸರ್ವರ್ .env ನಲ್ಲಿ WHATSAPP_APP_SECRET ಮತ್ತು WHATSAPP_WEBHOOK_VERIFY_TOKEN ಸೇರಿಸಿ (docs/NOTIFICATIONS.md).",
+  "{{n}} messages have had no report from Meta for over 10 minutes. Check the webhook in Meta (callback URL, \"messages\" subscribed).": "{{n}} ಸಂದೇಶಗಳಿಗೆ 10 ನಿಮಿಷಕ್ಕೂ ಹೆಚ್ಚು ಕಾಲ Meta ಯಿಂದ ವರದಿ ಬಂದಿಲ್ಲ. Meta ನಲ್ಲಿ webhook ಪರಿಶೀಲಿಸಿ (callback URL, \"messages\" subscribe)."
 }

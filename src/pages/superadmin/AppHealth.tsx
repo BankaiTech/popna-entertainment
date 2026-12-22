@@ -4,6 +4,7 @@ import { Activity, RefreshCw } from 'lucide-react';
 import { appHealthApi, type AppHealth as Health, type Bucket } from '@/api/appHealth';
 import { useLt } from '@/lib/lt';
 import { showError } from '@/utils/toast';
+import WhatsAppDeliveries from './WhatsAppDeliveries';
 
 const secs = (ms: number | null | undefined) => (ms == null ? '—' : `${(ms / 1000).toFixed(ms < 10_000 ? 1 : 0)} s`);
 const when = (iso: string) => new Date(iso).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -39,6 +40,7 @@ export default function AppHealth() {
   const [kind, setKind] = useState('');
   const [data, setData] = useState<Health | null>(null);
   const [busy, setBusy] = useState(false);
+  const [reload, setReload] = useState(0);
 
   const load = useCallback(async () => {
     setBusy(true);
@@ -72,12 +74,14 @@ export default function AppHealth() {
               <option key={String(o.organization_id)} value={String(o.organization_id)}>{String(o.organization__name)}</option>
             ))}
           </select>
-          <button type="button" onClick={() => void load()} disabled={busy}
+          <button type="button" onClick={() => { setReload((n) => n + 1); void load(); }} disabled={busy}
             className="h-9 px-3 rounded-lg border border-border inline-flex items-center gap-1.5 text-sm disabled:opacity-50">
             <RefreshCw className={`w-4 h-4 ${busy ? 'animate-spin' : ''}`} />{tr('Refresh')}
           </button>
         </div>
       </div>
+
+      <WhatsAppDeliveries days={days} reload={reload} />
 
       {!data ? <p className="py-10 text-center text-muted-foreground">{tr('Loading…')}</p> : data.total === 0 ? (
         <p className="py-10 text-center text-muted-foreground">{tr('No slow or failed requests were reported in this period.')}</p>

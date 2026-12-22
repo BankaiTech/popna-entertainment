@@ -14,12 +14,18 @@ const TONE: Record<string, string> = {
   pending: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
   sending: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
   failed: 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300',
+  delivered: 'bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300',
+  read: 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300',
 };
 const KIND: Record<string, string> = {
   payment_receipt: 'Payment receipt', due_reminder: 'Due reminder',
   owner_payment_alert: 'Owner alert (old)', owner_daily_summary: 'Daily summary (old)',
 };
-const STATUS: Record<string, string> = { sent: 'Sent', pending: 'Waiting', sending: 'Sending', failed: 'Failed' };
+const STATUS: Record<string, string> = {
+  sent: 'Sent', pending: 'Waiting', sending: 'Sending', failed: 'Failed', delivered: 'Delivered', read: 'Read',
+};
+/** A sent WhatsApp shows what Meta said afterwards (delivered / read); everything else its own status. */
+const shown = (r: SmsLogRow) => (r.status === 'sent' && (r.delivery === 'delivered' || r.delivery === 'read') ? r.delivery : r.status);
 
 const when = (iso: string) =>
   new Date(iso).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -220,7 +226,7 @@ const SmsLog = () => {
               <button type="button" onClick={() => setOpen(r)} className="flex-1 min-w-0 text-left p-3 hover:bg-muted/30">
                 <div className="flex justify-between gap-2">
                   <span className="font-medium truncate">{r.customerName || r.mobile}</span>
-                  <span className={`shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold ${TONE[r.status]}`}>{tr(STATUS[r.status])}</span>
+                  <span className={`shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold ${TONE[shown(r)]}`}>{tr(STATUS[shown(r)])}</span>
                 </div>
                 <p className="text-xs text-muted-foreground mt-0.5">
                   {r.mobile} · {r.channel === 'whatsapp' && <><WaBadge /> </>}{tr(KIND[r.kind] ?? r.kind)} · {langName(r.language)} · {when(r.sentAt ?? r.createdAt)}
@@ -252,7 +258,7 @@ const SmsLog = () => {
                   <td className="p-3">{r.channel === 'whatsapp' && <><WaBadge /> </>}{tr(KIND[r.kind] ?? r.kind)}</td>
                   <td className="p-3">{langName(r.language)}</td>
                   <td className="p-3 whitespace-nowrap">{when(r.sentAt ?? r.createdAt)}</td>
-                  <td className="p-3"><span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${TONE[r.status]}`}>{tr(STATUS[r.status])}</span></td>
+                  <td className="p-3"><span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${TONE[shown(r)]}`}>{tr(STATUS[shown(r)])}</span></td>
                   <td className="p-3 text-right text-blue-600 text-xs">{tr('View')}</td>
                 </tr>
               ))}
@@ -288,7 +294,7 @@ const SmsLog = () => {
                 <p className="font-semibold truncate">{open.customerName || open.mobile}</p>
                 <p className="text-xs text-muted-foreground">{open.mobile} · {tr(KIND[open.kind] ?? open.kind)}</p>
               </div>
-              <span className={`self-start shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold ${TONE[open.status]}`}>{tr(STATUS[open.status])}</span>
+              <span className={`self-start shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold ${TONE[shown(open)]}`}>{tr(STATUS[shown(open)])}</span>
             </div>
             <pre className="whitespace-pre-wrap break-words text-sm rounded-lg bg-muted/40 border border-border p-3 font-sans">{open.message}</pre>
             <dl className="grid grid-cols-2 gap-1 text-xs">

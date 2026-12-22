@@ -19,14 +19,26 @@ class SmsLogSerializer(serializers.ModelSerializer):
     mobile = serializers.CharField(source="to_mobile")
     message = serializers.CharField(source="body")
     customer_name = serializers.SerializerMethodField()
+    delivery = serializers.SerializerMethodField()
 
     class Meta:
         model = SmsMessage
         fields = ["id", "kind", "channel", "customer", "customer_name", "mobile", "language", "template_id", "message",
-                  "status", "attempts", "sent_at", "created_at", "last_error"]
+                  "status", "attempts", "sent_at", "created_at", "last_error", "delivery"]
 
     def get_customer_name(self, obj):
         return obj.customer.name if obj.customer_id else obj.recipient_name
+
+    def get_delivery(self, obj):
+        """WhatsApp only: what Meta said after sending (accepted / sent / delivered / read / failed)."""
+        if obj.channel != "whatsapp" or obj.status != SmsMessage.Status.SENT or not obj.provider_ref:
+            return None
+        known = self.context.get("deliveries")
+        if known is None:
+            from core.models import WhatsAppDelivery
+
+            known = dict(WhatsAppDelivery.objects.filter(message_id=obj.provider_ref).values_list("message_id", "status"))
+        return known.get(obj.provider_ref)
 
 
 class SmsPagination(PageNumberPagination):
@@ -79,6 +91,15 @@ class SmsLogViewSet(viewsets.ReadOnlyModelViewSet):
     def get_queryset(self):
         qs = SmsMessage.objects.filter(organization=require_org(self.request.user)).select_related("customer")
         return _filtered(qs, self.request.query_params).order_by("-created_at", "-id")
+
+    def list(self, request, *args, **kwargs):
+        from core.models import WhatsAppDelivery
+
+        page = self.paginate_queryset(self.filter_queryset(self.get_queryset()))
+        refs = [m.provider_ref for m in page if m.channel == "whatsapp" and m.provider_ref]
+        deliveries = dict(WhatsAppDelivery.objects.filter(message_id__in=refs).values_list("message_id", "status"))
+        data = SmsLogSerializer(page, many=True, context={**self.get_serializer_context(), "deliveries": deliveries}).data
+        return self.get_paginated_response(data)
 
     @action(detail=False, methods=["get"])
     def summary(self, request):

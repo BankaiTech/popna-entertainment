@@ -353,6 +353,11 @@ WHATSAPP_BACKEND = env("WHATSAPP_BACKEND", "console")
 WHATSAPP_ACCESS_TOKEN = env("WHATSAPP_ACCESS_TOKEN", "")
 WHATSAPP_PHONE_NUMBER_ID = env("WHATSAPP_PHONE_NUMBER_ID", "")
 WHATSAPP_API_VERSION = env("WHATSAPP_API_VERSION", "v26.0")
+# Webhook (core/whatsapp_webhook.py): Meta tells us if each message was delivered or why not. The app secret
+# (Meta App → Settings → Basic) checks Meta's signature; the verify token is any long random text you also type
+# in Meta. Both only in the server .env. Empty = the webhook refuses everything.
+WHATSAPP_APP_SECRET = env("WHATSAPP_APP_SECRET", "")
+WHATSAPP_WEBHOOK_VERIFY_TOKEN = env("WHATSAPP_WEBHOOK_VERIFY_TOKEN", "")
 WHATSAPP_SUMMARY_TEMPLATE = env("WHATSAPP_SUMMARY_TEMPLATE", "lco_day_summary")
 # Languages that have an approved version of that template; the first one is the fallback.
 WHATSAPP_SUMMARY_LANGUAGES = env("WHATSAPP_SUMMARY_LANGUAGES", "ta,en")

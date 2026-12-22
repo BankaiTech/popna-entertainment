@@ -76,12 +76,13 @@ def _whatsapp_receipt_instead(customer):
     return wants_whatsapp_receipt(customer)
 
 
-def queue_payment_sms(payment):
+def queue_payment_sms(payment, whatsapp_failed=False):
+    """whatsapp_failed=True: the WhatsApp receipt could not be delivered, so send the SMS receipt after all."""
     customer = payment.customer
     org = payment.organization
     if not should_send_for(customer, org.internet_payment_sms_enabled):
         return []
-    if _whatsapp_receipt_instead(customer):
+    if not whatsapp_failed and _whatsapp_receipt_instead(customer):
         return []  # the WhatsApp receipt (PDF attached) goes instead: one message, one credit
     if payment.amount <= 0:
         return []  # free connection marked paid (or discount only): no "₹0 received" SMS
@@ -213,6 +214,9 @@ def process_outbox(limit=100, gateway=None):
             if msg.attempts >= settings.SMS_MAX_ATTEMPTS:
                 msg.status = SmsMessage.Status.FAILED
                 failed += 1
+                if msg.channel == "whatsapp":
+                    msg.save()
+                    sms_receipt_instead(msg)
             else:
                 msg.status = SmsMessage.Status.PENDING
                 msg.next_attempt_at = timezone.now() + timedelta(minutes=2 ** msg.attempts)
@@ -222,7 +226,7 @@ def process_outbox(limit=100, gateway=None):
     return {"sent": sent, "failed": failed}
 
 
-def queue_group_payment_sms(payments):
+def queue_group_payment_sms(payments, whatsapp_failed=False):
     """Several packs paid together: ONE receipt SMS with the total (same rules as a single receipt)."""
     payments = [p for p in payments if p.amount > 0]
     if not payments:
@@ -231,7 +235,7 @@ def queue_group_payment_sms(payments):
     customer, org = first.customer, first.organization
     if not should_send_for(customer, org.internet_payment_sms_enabled):
         return []
-    if _whatsapp_receipt_instead(customer):
+    if not whatsapp_failed and _whatsapp_receipt_instead(customer):
         return []
     total = sum((p.amount for p in payments), Decimal(0))
     msg = enqueue_customer_sms(
@@ -241,3 +245,24 @@ def queue_group_payment_sms(payments):
         dedupe_key=f"receipt:{first.id}:customer", payment=first,
     )
     return [msg] if msg else []
+
+
+def sms_receipt_instead(msg):
+    """A WhatsApp receipt that could not be sent or delivered (customer not on WhatsApp, Meta refused it ...):
+    queue the normal SMS receipt instead, so the customer still gets one. Same rules as any receipt SMS
+    (cable always, broadband only if SMS receipts are on). Never for a cancelled payment."""
+    if msg.channel != "whatsapp" or msg.kind != SmsMessage.Kind.PAYMENT_RECEIPT or msg.payment_id is None:
+        return []
+    payment = msg.payment
+    if payment.status != payment.Status.VALID:
+        return []
+    from billing.receipt_pdf import group_of
+
+    try:
+        group = [p for p in group_of(payment) if p.status == p.Status.VALID]
+        if len(group) > 1:
+            return queue_group_payment_sms(group, whatsapp_failed=True)
+        return queue_payment_sms(payment, whatsapp_failed=True)
+    except Exception:  # the fallback must never break the outbox or the webhook
+        log.exception("SMS receipt fallback failed for message %s", msg.id)
+        return []

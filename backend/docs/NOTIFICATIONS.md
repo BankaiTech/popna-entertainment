@@ -73,6 +73,32 @@ Optional `.env`: `WHATSAPP_SUMMARY_LANGUAGES=ta,en` (languages approved for the 
 fallback), `WHATSAPP_SUMMARY_TEMPLATE`, `WHATSAPP_API_VERSION` (default v26.0).
 Language used: the owner's app language, else the operator's, else Tamil.
 
+### Delivery webhook (was it delivered, or why not)
+
+Meta's "OK" when we send only means *queued*. A message can still fail later (no payment method on the
+WhatsApp account, test number, number not on WhatsApp, paused template). Meta reports that on a webhook:
+`core/whatsapp_webhook.py` saves it, and it shows in **Superadmin → App health → WhatsApp messages** and in each
+operator's **SMS log** (Delivered / Read / Failed with the reason). A customer receipt that fails gets its SMS
+credit back and the SMS receipt is sent instead.
+
+1. **App secret:** developers.facebook.com → your app → App settings → Basic → App secret → Show.
+2. **Verify token:** any long random text you make up, e.g. on the server: `openssl rand -hex 24`.
+3. Server `.env` (nano, never git):
+   ```
+   WHATSAPP_APP_SECRET=<app secret>
+   WHATSAPP_WEBHOOK_VERIFY_TOKEN=<the random text>
+   ```
+   then `docker compose -f docker-compose.aws.yml up -d --force-recreate web scheduler`.
+4. Meta app → WhatsApp → **Configuration** → Webhook → Edit:
+   Callback URL `https://api.lcodesk.in/api/whatsapp/webhook`, Verify token = the same random text →
+   **Verify and save**. Then under Webhook fields → **messages** → Subscribe
+   (optional: **message_template_status_update**, so a paused / rejected template reaches Sentry).
+5. Test: `docker compose -f docker-compose.aws.yml exec web python manage.py whatsapp_test POPNA`
+   — it waits up to 60 s and prints *Delivered* or *Not delivered: <reason>*.
+
+Every POST must be signed by Meta with the app secret; anything else gets 403. Only the last 4 digits of the
+number are kept, and rows are deleted after 90 days.
+
 ### Template text (`lco_day_summary`, Utility)
 
 The 11 values are filled by `core/daily_summary.py: whatsapp_params()` in this order.

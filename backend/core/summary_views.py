@@ -8,6 +8,7 @@ from datetime import date, timedelta
 from urllib.parse import urlparse
 
 from django.conf import settings
+from django.db.models import Q
 from django.utils import timezone
 from rest_framework import serializers, status
 from rest_framework.decorators import api_view, permission_classes
@@ -103,3 +104,35 @@ def push_test(request):
     sent = push.send_to_users([request.user], title="LCO Desk", body="Notifications are on for this phone.",
                               url=home, tag="test")
     return Response({"sent": sent})
+
+
+@api_view(["GET"])
+@permission_classes([role_in(Roles.PLATFORM_ADMIN)])
+def whatsapp_deliveries(request):
+    """Platform admin (App health): what Meta did with our WhatsApp messages. ?days=1|7|30"""
+    from django.db.models import Count
+
+    from .models import WhatsAppDelivery
+
+    try:
+        days = min(max(int(request.query_params.get("days", 7)), 1), 90)
+    except ValueError:
+        days = 7
+    rows = WhatsAppDelivery.objects.filter(created_at__gte=timezone.now() - timedelta(days=days))
+    by_status = {s: 0 for s in WhatsAppDelivery.Status.values}
+    for r in rows.values("status").annotate(n=Count("id")):
+        by_status[r["status"]] = r["n"]
+    by_kind = list(rows.values("kind").annotate(
+        count=Count("id"), failed=Count("id", filter=Q(status="failed"))).order_by("-count"))
+    by_error = list(rows.filter(status="failed").values("error").annotate(count=Count("id")).order_by("-count")[:10])
+    failed = [{
+        "id": r.id, "when": r.created_at, "operator": r.organization.name if r.organization_id else "",
+        "kind": r.kind, "template": r.template, "language": r.language, "to_last4": r.to_last4, "error": r.error,
+    } for r in rows.filter(status="failed").select_related("organization")[:50]]
+    # Accepted for over 10 minutes with no news: the webhook is probably not set up (or not reaching us).
+    silent = rows.filter(status="accepted", created_at__lt=timezone.now() - timedelta(minutes=10)).count()
+    return Response({
+        "days": days, "total": sum(by_status.values()), "by_status": by_status, "by_kind": by_kind,
+        "by_error": by_error, "failed": failed, "no_news": silent,
+        "webhook_ready": bool(settings.WHATSAPP_APP_SECRET and settings.WHATSAPP_WEBHOOK_VERIFY_TOKEN),
+    })

@@ -21,6 +21,8 @@ export interface SmsLogRow {
   sentAt: string | null;
   createdAt: string;
   lastError: string;
+  /** WhatsApp only, after sending: what Meta reported (from the webhook). */
+  delivery?: 'accepted' | 'sent' | 'delivered' | 'read' | 'failed' | null;
 }
 
 export interface SmsLogPage { count: number; next: string | null; results: SmsLogRow[] }

@@ -23,3 +23,18 @@ export const appHealthApi = {
     return r.data as AppHealth;
   },
 };
+
+export type WaStatus = 'accepted' | 'sent' | 'delivered' | 'read' | 'failed';
+export interface WaFailed {
+  id: number; when: string; operator: string; kind: string; template: string; language: string; to_last4: string; error: string;
+}
+export interface WaDeliveries {
+  days: number; total: number; by_status: Record<WaStatus, number>;
+  by_kind: { kind: string; count: number; failed: number }[]; by_error: { error: string; count: number }[];
+  failed: WaFailed[]; no_news: number; webhook_ready: boolean;
+}
+
+export const whatsappDeliveriesApi = {
+  get: async (days: number): Promise<WaDeliveries> =>
+    (await apiClient.get('/whatsapp/deliveries', { params: { days } })).data as WaDeliveries,
+};

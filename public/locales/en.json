@@ -3185,5 +3185,20 @@
   "Allowed: the operator can switch on PDF receipts (cable and broadband) and broadband reminders in Settings → Billing & Reminders. Each message uses 1 SMS credit.": "Allowed: the operator can switch on PDF receipts (cable and broadband) and broadband reminders in Settings → Billing & Reminders. Each message uses 1 SMS credit.",
   "WhatsApp receipt (PDF) sent to the customer.": "WhatsApp receipt (PDF) sent to the customer.",
   "Stock sales": "Stock sales",
-  "Open Receipts": "Open Receipts"
+  "Open Receipts": "Open Receipts",
+  "Delivered": "Delivered",
+  "Read": "Read",
+  "Not delivered": "Not delivered",
+  "WhatsApp messages": "WhatsApp messages",
+  "Test message": "Test message",
+  "Day summary (owner)": "Day summary (owner)",
+  "No report yet": "No report yet",
+  "WhatsApp sent": "WhatsApp sent",
+  "Why not delivered": "Why not delivered",
+  "Mobile": "Mobile",
+  "Type": "Type",
+  "Language": "Language",
+  "Payment receipt": "Payment receipt",
+  "The WhatsApp webhook is not set up, so Meta cannot tell us if messages were delivered. Add WHATSAPP_APP_SECRET and WHATSAPP_WEBHOOK_VERIFY_TOKEN to the server .env (docs/NOTIFICATIONS.md).": "The WhatsApp webhook is not set up, so Meta cannot tell us if messages were delivered. Add WHATSAPP_APP_SECRET and WHATSAPP_WEBHOOK_VERIFY_TOKEN to the server .env (docs/NOTIFICATIONS.md).",
+  "{{n}} messages have had no report from Meta for over 10 minutes. Check the webhook in Meta (callback URL, \"messages\" subscribed).": "{{n}} messages have had no report from Meta for over 10 minutes. Check the webhook in Meta (callback URL, \"messages\" subscribed)."
 }

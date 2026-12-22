@@ -188,7 +188,8 @@ def send(msg):
             pdf = receipt_pdf.render(msg.payment, msg.language)
             name = receipt_pdf.filename(msg.payment)
             document = (upload_pdf(pdf, name), name)
-        ref = send_template(msg.to_mobile, msg.template_id, msg.language, msg.params or [], document=document)
+        ref = send_template(msg.to_mobile, msg.template_id, msg.language, msg.params or [], document=document,
+                            track=(msg.organization_id, msg.kind))
     except receipt_pdf.PdfUnavailable as exc:
         log.error("receipt PDF unavailable: %s", exc)
         return Result(False, "", "Receipt PDF could not be made on the server.")

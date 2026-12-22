@@ -14,6 +14,7 @@ from accounts.views import LoginView, RefreshView, UserViewSet, logout_view, me_
 from complaints.views import ComplaintViewSet
 from portal import views as portal
 from billing.views import BillViewSet, PaymentViewSet
+from core import whatsapp_webhook
 from core.views import dashboard_stats, health
 from core.client_issues import client_issues
 from customers.views import AreaViewSet, CustomerViewSet, PlanViewSet, ProviderViewSet, cutoff_list
@@ -65,6 +66,9 @@ api = [
     path("pricing", public_pricing),
     path("payments/payu/return", payu_return),
     path("payments/payu/webhook", payu_webhook),
+    # Meta WhatsApp: delivered / read / failed for each message (signed by Meta)
+    path("whatsapp/webhook", whatsapp_webhook.webhook),
+    path("whatsapp/deliveries", summary_views.whatsapp_deliveries),
     # Customer app (separate customer token; staff tokens are refused there and vice versa)
     path("customer/auth/login", portal.login),
     path("customer/auth/refresh", portal.refresh),

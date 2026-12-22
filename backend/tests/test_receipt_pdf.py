@@ -132,7 +132,7 @@ class WhatsAppPdfTests(Base, TestCase):
         self.assertEqual(msg.params[2], f"GTPL Basic ({self.bill.period:%b %Y})")
         sent = {}
 
-        def fake_send(to, template, lang, params, document=None):
+        def fake_send(to, template, lang, params, document=None, **kw):
             sent.update(template=template, document=document)
             return "wamid.1"
 

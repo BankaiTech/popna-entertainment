@@ -70,9 +70,10 @@ def upload_pdf(data, filename):
     return body["id"]
 
 
-def send_template(mobile, template, language, params, document=None):
+def send_template(mobile, template, language, params, document=None, track=None):
     """Send one template message. Returns Meta's message id ('console' when not really sending).
     document=(media_id, filename): the template's Document header (PDF receipt).
+    track=(organization_id, kind): saved as a WhatsAppDelivery row, so the webhook can say what happened to it.
     Raises WhatsAppError with Meta's reason (never the token) when it is refused."""
     to = wa_number(mobile)
     if not to:
@@ -117,6 +118,22 @@ def send_template(mobile, template, language, params, document=None):
         detail = (err.get("error_data") or {}).get("details") or err.get("message") or f"HTTP {r.status_code}"
         raise WhatsAppError(f"Meta refused ({err.get('code', r.status_code)}): {str(detail)[:300]}")
     try:
-        return body["messages"][0]["id"]
+        msg_id = str(body["messages"][0]["id"])
     except (KeyError, IndexError, TypeError):
         raise WhatsAppError("Meta's reply had no message id") from None
+    if track:
+        _track(msg_id, track, template, language, to)
+    return msg_id
+
+
+def _track(msg_id, track, template, language, to):
+    """Remember the message so the webhook can record whether it was delivered. Never stops a send."""
+    from .models import WhatsAppDelivery
+
+    org_id, kind = track
+    try:
+        WhatsAppDelivery.objects.get_or_create(message_id=msg_id[:100], defaults={
+            "organization_id": org_id, "kind": kind[:30], "template": template[:60], "language": language[:10],
+            "to_last4": to[-4:]})
+    except Exception:
+        log.exception("could not save WhatsApp delivery row")

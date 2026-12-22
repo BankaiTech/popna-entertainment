@@ -3511,5 +3511,16 @@
   "Allowed: the operator can switch on PDF receipts (cable and broadband) and broadband reminders in Settings → Billing & Reminders. Each message uses 1 SMS credit.": "अनुमति है: ऑपरेटर सेटिंग्स → बिलिंग और रिमाइंडर में PDF रसीदें (केबल और ब्रॉडबैंड) और ब्रॉडबैंड रिमाइंडर चालू कर सकता है। हर संदेश में 1 SMS क्रेडिट लगता है।",
   "WhatsApp receipt (PDF) sent to the customer.": "ग्राहक को WhatsApp रसीद (PDF) भेजी गई।",
   "Stock sales": "स्टॉक बिक्री",
-  "Open Receipts": "रसीदें खोलें"
+  "Open Receipts": "रसीदें खोलें",
+  "Delivered": "पहुँच गया",
+  "Read": "पढ़ लिया",
+  "Not delivered": "नहीं पहुँचा",
+  "WhatsApp messages": "WhatsApp संदेश",
+  "Test message": "टेस्ट संदेश",
+  "Day summary (owner)": "दिन का सारांश (मालिक)",
+  "No report yet": "अभी कोई रिपोर्ट नहीं",
+  "WhatsApp sent": "भेजे गए WhatsApp",
+  "Why not delivered": "क्यों नहीं पहुँचा",
+  "The WhatsApp webhook is not set up, so Meta cannot tell us if messages were delivered. Add WHATSAPP_APP_SECRET and WHATSAPP_WEBHOOK_VERIFY_TOKEN to the server .env (docs/NOTIFICATIONS.md).": "WhatsApp webhook सेट नहीं है, इसलिए Meta हमें नहीं बता सकता कि संदेश पहुँचे या नहीं। सर्वर .env में WHATSAPP_APP_SECRET और WHATSAPP_WEBHOOK_VERIFY_TOKEN जोड़ें (docs/NOTIFICATIONS.md)।",
+  "{{n}} messages have had no report from Meta for over 10 minutes. Check the webhook in Meta (callback URL, \"messages\" subscribed).": "{{n}} संदेशों की 10 मिनट से ज़्यादा समय से Meta से कोई रिपोर्ट नहीं आई। Meta में webhook जाँचें (callback URL, \"messages\" subscribe)।"
 }
