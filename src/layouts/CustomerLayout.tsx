@@ -79,6 +79,10 @@ const CustomerLayout = () => {
         ) : (
           <Outlet context={{ profile, reload } satisfies PortalContext} />
         )}
+        <p className="mt-10 text-center text-xs text-muted-foreground space-x-3">
+          <a href="/privacy/" className="underline">{tr('Privacy policy')}</a>
+          <a href="/delete-account/" className="underline">{tr('Delete my data')}</a>
+        </p>
       </main>
 
       <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white dark:bg-slate-900 border-t border-gray-200 dark:border-slate-800 pb-[env(safe-area-inset-bottom)]">

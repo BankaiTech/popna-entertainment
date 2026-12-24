@@ -9,6 +9,9 @@ import { useAuthStore } from './store/useAuthStore';
 import { useStore } from './store/useStore';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { startAppHealth } from './lib/appHealth';
+import { detectStoreApp } from './lib/storeApp';
+
+detectStoreApp();
 import { ThemeProvider, ThemeRouteSync } from './components/ThemeProvider';
 import { sendErrorToPage } from './utils/errorPage';
 import { env } from './lib/env';

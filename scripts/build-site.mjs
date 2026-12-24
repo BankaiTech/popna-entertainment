@@ -76,6 +76,7 @@ const LEGAL = [
   { id: 'terms', path: 'terms/', file: 'terms.html' },
   { id: 'privacy', path: 'privacy/', file: 'privacy.html' },
   { id: 'refund', path: 'refund-policy/', file: 'refund.html' },
+  { id: 'delete-account', path: 'delete-account/', file: 'delete-account.html' },
 ];
 const signupSize = (n) => (n <= 500 ? 'under_500' : n <= 2000 ? '500_2000' : n <= 5000 ? '2000_5000' : 'over_5000');
 const url = (lang, p) => `${lang === 'en' ? '' : `/${lang}`}/${p}`;
@@ -180,6 +181,7 @@ ${body}
       <li><a href="/terms/">${esc(t.terms)}</a></li>
       <li><a href="/privacy/">${esc(t.privacy)}</a></li>
       <li><a href="/refund-policy/">${esc(t.refund)}</a></li>
+      <li><a href="/delete-account/">${esc(t.delete_account)}</a></li>
     </ul></div>
   </div>
   <div class="wrap langs">${LANGS.map((l) => `<a href="${alternates ? url(l, page.path) : url(l, '')}" lang="${l}" data-lang="${l}">${esc(TEXT[l].lang_name)}</a>`).join(' · ')}</div>

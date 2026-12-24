@@ -7,7 +7,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CalendarClock, MessageSquare, Calculator, Receipt, AlertTriangle, RefreshCw, CheckCircle2, XCircle, Clock, X } from 'lucide-react';
 import { PAYMENTS_CHANGED_EVENT, platformBillingApi, type MyPlan, type PlatformPayment } from '@/api/platformBilling';
-import UpiPayPanel from '@/components/billing/UpiPayPanel';
+import UpiPayPanel, { StoreAppNotice } from '@/components/billing/UpiPayPanel';
+import { isStoreApp } from '@/lib/storeApp';
 import { formatDateIN, formatDateTimeIN } from '@/lib/subscription';
 import { clearPayResult, readPayResult } from '@/lib/paymentResult';
 import { useLt } from '@/lib/lt';
@@ -148,7 +149,9 @@ export function RenewSection({ plan }: { plan: MyPlan; onChanged?: () => void })
         </p>
       )}
 
-      {canRenew ? (
+      {isStoreApp() ? (
+        <StoreAppNotice />
+      ) : canRenew ? (
         <Link to="/renew" className="flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
           <RefreshCw className="w-4 h-4" aria-hidden /> {tr('Renew')}
           <span className="hidden sm:inline font-normal opacity-90">· {tr('Pick a plan and pay')}</span>
@@ -286,6 +289,7 @@ export default function PlanAndSms() {
         </Section>
       </div>
 
+      {!isStoreApp() && (
       <Section icon={MessageSquare} title={tr('Buy SMS')}>
         <div className="flex flex-wrap gap-2">
           {packs.map((n) => (
@@ -313,6 +317,7 @@ export default function PlanAndSms() {
           />
         )}
       </Section>
+      )}
 
       <RenewSection plan={plan} onChanged={load} />
       <PaymentHistory payments={plan.payments} />

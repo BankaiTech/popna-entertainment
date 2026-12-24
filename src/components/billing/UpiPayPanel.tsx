@@ -16,6 +16,7 @@ import { checkOnlinePayment } from '@/lib/cashfreeReturn';
 import { useLt } from '@/lib/lt';
 import { cn } from '@/lib/utils';
 import { useToastSetter } from '@/lib/useToastMessage';
+import { isStoreApp } from '@/lib/storeApp';
 
 interface Props {
   kind: PaymentKind;
@@ -40,7 +41,21 @@ const GATEWAY_LABEL: Record<OnlineGateway, string> = { cashfree: 'Cashfree', pay
 /** 4990 -> "4,990"; 12.5 -> "12.50" (Indian grouping). */
 const inr = (n: number) => n.toLocaleString('en-IN', Number.isInteger(n) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-export default function UpiPayPanel({
+/** In the Play Store / App Store app, LCO Desk plans and SMS can't be bought (store payment rules). */
+export function StoreAppNotice() {
+  const tr = useLt();
+  return (
+    <p className="rounded-lg bg-gray-100 dark:bg-gray-800 p-3 text-sm text-gray-700 dark:text-gray-300">
+      {tr('Renewing the plan and buying SMS are not available in this app.')}
+    </p>
+  );
+}
+
+export default function UpiPayPanel(props: Props) {
+  return isStoreApp() ? <StoreAppNotice /> : <UpiPayPanelInner {...props} />;
+}
+
+function UpiPayPanelInner({
   kind, quantity, amount, note, payeeName, upiIds, onClaimed, online = false, onlineMode = 'sandbox', gateways,
   planCustomers,
 }: Props) {

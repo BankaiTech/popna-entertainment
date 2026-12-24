@@ -2,6 +2,7 @@ import { formatDateIN } from '@/lib/subscription';
 import type { OperatorSettings } from '@/api/operatorSettings';
 import { Field, inputClass, SaveBar, Section, useOperatorSettings } from './SettingsUI';
 import { tr } from '@/lib/lt';
+import DeleteAccount from './DeleteAccount';
 
 const FIELDS: (keyof OperatorSettings)[] = [
   'businessAddress', 'gstin', 'contactPhone', 'contactEmail', 'upiId', 'upiPayeeName',
@@ -64,6 +65,8 @@ const BusinessProfile = () => {
       </Section>
 
       <SaveBar disabled={!dirty(FIELDS)} saving={saving} onSave={() => save(FIELDS)} />
+
+      <DeleteAccount />
     </div>
   );
 };

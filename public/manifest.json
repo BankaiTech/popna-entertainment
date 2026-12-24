@@ -1,8 +1,8 @@
 {
   "name": "LCO Desk",
   "short_name": "LCO Desk",
-  "description": "Billing, collection and field tracking for cable TV and broadband operators.",
-  "start_url": "/admin/dashboard",
+  "description": "Billing, collection, receipts and field tracking for cable TV and broadband operators, their staff and customers.",
+  "start_url": "/login",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#2563eb",
@@ -25,6 +25,12 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "/lcodesk-icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
   "shortcuts": [
@@ -76,5 +82,6 @@
         }
       ]
     }
-  ]
+  ],
+  "id": "/login"
 }

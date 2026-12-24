@@ -24,6 +24,7 @@ import type { SubscriptionState } from '@/models/types';
 import { tr } from '@/lib/lt';
 import { platformBillingApi, type MyPlan } from '@/api/platformBilling';
 import { RenewSection } from '@/components/settings/lco/PlanAndSms';
+import { isStoreApp } from '@/lib/storeApp';
 import { useCashfreeReturn } from '@/lib/cashfreeReturn';
 
 const REDIRECT_SECONDS = 6;
@@ -131,7 +132,9 @@ export function SubscriptionGate({ children }: { children: React.ReactNode }) {
             <CalendarX2 className="w-10 h-10 mx-auto text-red-500" />
             <h1 className="text-lg font-bold text-gray-900 dark:text-gray-100">{tr('Subscription ended')}</h1>
             <p className="text-sm text-gray-600 dark:text-gray-300">
-              {tr('Renew below. After LCO Desk approves your payment, log in again to continue.')}
+              {isStoreApp()
+                ? tr('Your LCO Desk plan has ended. Contact LCO Desk to continue.')
+                : tr('Renew below. After LCO Desk approves your payment, log in again to continue.')}
             </p>
           </div>
           <div className="rounded-2xl bg-white dark:bg-gray-900 p-1">

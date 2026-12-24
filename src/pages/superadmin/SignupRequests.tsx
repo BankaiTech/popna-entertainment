@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { UserPlus, Trash2, Phone, MessageCircle, MapPin, Mail, RefreshCw } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import PushSwitch from '@/components/PushSwitch';
+import DeletionRequests from './DeletionRequests';
 import { Card, CardContent } from '@/components/ui/Card';
 import {
   signupRequestsApi, SIGNUP_STATUSES, type SignupRequest, type SignupStatus,
@@ -210,6 +211,8 @@ export default function SignupRequests() {
           {tr('Refresh')}
         </Button>
       </div>
+
+      <DeletionRequests />
 
       <PushSwitch
         className=""

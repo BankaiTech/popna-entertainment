@@ -173,7 +173,7 @@ REST_FRAMEWORK = {
     ],
     # The existing React frontend expects plain JSON arrays, so pagination is off for now.
     "DEFAULT_PAGINATION_CLASS": None,
-    "DEFAULT_THROTTLE_RATES": {"login": "10/min", "ping": "60/min", "signup": env("SIGNUP_RATE", "5/hour"),
+    "DEFAULT_THROTTLE_RATES": {"login": "10/min", "ping": "60/min", "signup": env("SIGNUP_RATE", "5/hour"), "account_deletion": "10/hour",
                                "customer_login": "10/min", "customer_login_mobile": "20/hour",
                                "receipt_verify": "30/min", "public_pricing": "60/min",
                                "client_issues": "20/min", "pay_page": "60/min", "pay_order": "20/min",

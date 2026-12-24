@@ -15,7 +15,8 @@ import { platformBillingApi, type MyPlan } from '@/api/platformBilling';
 import { useAuthStore } from '@/store/useAuthStore';
 import { formatDateIN } from '@/lib/subscription';
 import { savePayResult } from '@/lib/paymentResult';
-import UpiPayPanel from '@/components/billing/UpiPayPanel';
+import UpiPayPanel, { StoreAppNotice } from '@/components/billing/UpiPayPanel';
+import { isStoreApp } from '@/lib/storeApp';
 
 const inr = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`;
 const num = (n: number) => n.toLocaleString('en-IN');
@@ -111,6 +112,16 @@ export default function Pricing() {
     { q: tr('Can my customers pay online?'),
       a: tr('Yes. We can connect a payment gateway so customers pay from the app. Gateway charges apply.') },
   ];
+
+  if (isStoreApp()) {
+    return (
+      <div className="min-h-[100dvh] bg-slate-50 dark:bg-slate-950 p-6 flex flex-col items-center justify-center gap-4 text-center">
+        <Logo size="sm" />
+        <StoreAppNotice />
+        <Link to={canRenew ? '/admin/settings?tab=plan' : '/login'} className="text-sm font-medium text-primary underline">{tr('Back')}</Link>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-[100dvh] bg-slate-50 dark:bg-slate-950 text-foreground">

@@ -289,3 +289,27 @@ class PlatformPayment(TimeStampedModel):
 
     def __str__(self):
         return f"{self.organization.code} {self.kind} Rs.{self.amount} ({self.status})"
+
+
+class AccountDeletionRequest(models.Model):
+    """An owner asked us to delete their operator account (Google Play / App Store rule: account deletion
+    must be possible from inside the app). The platform admin completes it in Superadmin → Sign-up requests;
+    the owner can cancel while it is pending. Name / code are copied so the record survives the deletion."""
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Waiting"
+        CANCELLED = "cancelled", "Cancelled by the owner"
+        DONE = "done", "Deleted"
+
+    organization = models.ForeignKey(Organization, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    org_code = models.CharField(max_length=20)
+    org_name = models.CharField(max_length=200)
+    requested_by = models.ForeignKey("accounts.User", null=True, blank=True, on_delete=models.SET_NULL,
+                                     related_name="+")
+    reason = models.CharField(max_length=500, blank=True)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
+    created_at = models.DateTimeField(auto_now_add=True)
+    closed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
