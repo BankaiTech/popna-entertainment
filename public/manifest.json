@@ -2,7 +2,7 @@
   "name": "LCO Desk",
   "short_name": "LCO Desk",
   "description": "Billing, collection, receipts and field tracking for cable TV and broadband operators, their staff and customers.",
-  "start_url": "/login",
+  "start_url": "/login/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#2563eb",

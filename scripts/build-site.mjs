@@ -382,4 +382,12 @@ fs.writeFileSync(path.join(DIST, 'robots.txt'), [
   '', `Sitemap: ${BASE}/sitemap.xml`, '',
 ].join('\n'));
 
+// App entry pages as real files, so they answer 200 instead of S3's "not found" fallback (status 404 with the app
+// inside). Browsers don't mind; Play Store / PWABuilder checks and the Android app's start page (/login) do.
+for (const route of ['login', 'customer/login']) {
+  const file = path.join(DIST, route, 'index.html');
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.copyFileSync(path.join(DIST, 'app.html'), file);
+}
+
 console.log(`Frontsite: ${PAGES.length * LANGS.length + LEGAL.length} pages in ${LANGS.length} languages, sitemap and robots.txt written.`);
