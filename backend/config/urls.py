@@ -15,6 +15,7 @@ from complaints.views import ComplaintViewSet
 from portal import views as portal
 from billing.views import BillViewSet, PaymentViewSet
 from core import whatsapp_webhook
+from network import views as network_views
 from orgs import deletion, self_signup
 from core.views import dashboard_stats, health
 from core.client_issues import client_issues
@@ -48,6 +49,8 @@ router.register("sms-logs", SmsLogViewSet, basename="sms-log")
 router.register("suppliers", SupplierViewSet, basename="supplier")
 router.register("stock-items", StockItemViewSet, basename="stock-item")
 router.register("stock-units", StockUnitViewSet, basename="stock-unit")
+router.register("network/connectors", network_views.ConnectorViewSet, basename="network-connector")
+router.register("network/devices", network_views.DeviceViewSet, basename="network-device")
 router.register("purchases", PurchaseViewSet, basename="purchase")
 router.register("sales", SaleViewSet, basename="sale")
 router.register("complaints", ComplaintViewSet, basename="complaint")
@@ -69,6 +72,9 @@ api = [
     path("payments/payu/webhook", payu_webhook),
     # Meta WhatsApp: delivered / read / failed for each message (signed by Meta)
     path("whatsapp/webhook", whatsapp_webhook.webhook),
+    # Live modem status from the operator's connector (its own token, no login)
+    path("network/report", network_views.report),
+    path("network/summary", network_views.summary),
     # Self sign-up: makes the operator account, locked until the first plan payment
     path("signup/account", self_signup.create_account),
     # Delete an operator account (store rule): owner asks, platform admin completes

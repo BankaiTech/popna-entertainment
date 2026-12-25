@@ -4,10 +4,14 @@ import { Plus, Package, Search } from 'lucide-react';
 import { Dialog, DialogHeader, DialogBody, DialogFooter } from '@/components/ui/Dialog';
 import Button from '@/components/ui/Button';
 import ScanBox from '@/components/ScanBox';
-import { stockApi, CATEGORY_LABEL, rupees, type StockItem, type StockUnit, type StockCategory } from '@/api/stock';
+import { stockApi, CATEGORY_LABEL, rupees, type StockItem, type StockUnit, type StockCategory, UNIT_STATUS_LABEL } from '@/api/stock';
 import { fieldErrors } from '@/api/operatorSettings';
 import { showError, showSuccess } from '@/utils/toast';
 import { tr } from '@/lib/lt';
+import { useAuthStore } from '@/store/useAuthStore';
+import DeviceDialog from '@/components/inventory/DeviceDialog';
+import DevicesPanel from '@/components/inventory/DevicesPanel';
+import NetworkPanel from '@/components/inventory/NetworkPanel';
 
 const input = 'w-full h-10 rounded-lg border border-border bg-background px-3 text-sm';
 const blank: Partial<StockItem> = {
@@ -23,8 +27,16 @@ const Stock = () => {
   const [viewing, setViewing] = useState<StockItem | null>(null);
   const [units, setUnits] = useState<StockUnit[]>([]);
   const [findSerial, setFindSerial] = useState<string[]>([]);
+  const office = useAuthStore((s) => s.role) === 'admin';
+  const [tab, setTab] = useState<'items' | 'devices' | 'network'>(() => {
+    const t = new URLSearchParams(window.location.search).get('tab');
+    return t === 'devices' || t === 'network' ? t : 'items';
+  });
+  // Field staff (if the owner gave them Stock): only the devices they carry and hand out.
+  useEffect(() => { if (!office && tab !== 'devices') setTab('devices'); }, [office, tab]);
+  const [device, setDevice] = useState<StockUnit | null>(null);
 
-  const load = useCallback(() => stockApi.items().then(setItems).catch((e) => showError(e.message)), []);
+  const load = useCallback(() => { if (office) stockApi.items().then(setItems).catch((e) => showError(e.message)); }, [office]);
   useEffect(() => { load(); }, [load]);
 
   const save = async () => {
@@ -50,7 +62,7 @@ const Stock = () => {
     const found = await stockApi.units({ serial: code });
     if (!found.length) return tr('{{code}} is not in your stock', { code });
     const u = found[0];
-    showSuccess(`${u.serial}: ${u.itemName} · ${({ in_stock: tr('In stock'), sold: tr('Sold'), faulty: tr('Faulty'), returned: tr('Returned') })[u.status]}${u.customerName ? ` · ${u.customerName}` : ''}`);
+    showSuccess(`${u.serial}: ${u.itemName} · ${tr(UNIT_STATUS_LABEL[u.status])}${u.customerName ? ` · ${u.customerName}` : ''}`);
     return null;
   };
 
@@ -64,8 +76,19 @@ const Stock = () => {
           <h1 className="text-lg sm:text-xl font-bold flex items-center gap-2"><Package className="w-5 h-5" /> {tr('Stock')}</h1>
           <p className="text-sm text-muted-foreground">{tr('Set-top boxes, ONUs, routers, cable and accessories')}</p>
         </div>
-        <Button onClick={() => { setErrors({}); setEditing({ ...blank }); }}><Plus className="w-4 h-4 mr-1" /> {tr('Add item')}</Button>
+        {tab === 'items' && office && <Button onClick={() => { setErrors({}); setEditing({ ...blank }); }}><Plus className="w-4 h-4 mr-1" /> {tr('Add item')}</Button>}
       </div>
+
+      <div className="flex gap-1 border-b border-border">
+        {((office ? [['items', tr('Items')], ['devices', tr('Devices')], ['network', tr('Network')]] : [['devices', tr('Devices')]]) as [typeof tab, string][]).map(([k, label]) => (
+          <button key={k} type="button" onClick={() => setTab(k)}
+            className={`px-4 py-2 text-sm font-medium border-b-2 -mb-px ${tab === k ? 'border-primary text-primary' : 'border-transparent text-muted-foreground'}`}>{label}</button>
+        ))}
+      </div>
+
+      {tab === 'devices' && <DevicesPanel />}
+      {tab === 'network' && office && <NetworkPanel />}
+      {tab === 'items' && <>
 
       <div className="grid sm:grid-cols-2 gap-3">
         <label className="relative">
@@ -102,6 +125,7 @@ const Stock = () => {
           </tbody>
         </table>
       </div>
+      </>}
 
       {editing && (
         <Dialog open onClose={() => setEditing(null)}>
@@ -165,18 +189,12 @@ const Stock = () => {
               {viewing.trackSerials ? (
                 <ul className="divide-y divide-border max-h-80 overflow-y-auto">
                   {units.map((u) => (
-                    <li key={u.id} className="py-2 flex justify-between items-center gap-2">
-                      <span className="font-mono">{u.serial}</span>
-                      <span className="text-xs text-muted-foreground">{u.customerName ?? ''}</span>
-                      <select value={u.status} className="h-8 rounded border border-border bg-background text-xs"
-                        disabled={u.status === 'sold'}
-                        onChange={async (e) => {
-                          await stockApi.setUnitStatus(u.id, e.target.value as StockUnit['status']).catch((er) => showError(er.message));
-                          open(viewing);
-                        }}>
-                        <option value="in_stock">{tr('In stock')}</option><option value="sold">{tr('Sold')}</option>
-                        <option value="faulty">{tr('Faulty')}</option><option value="returned">{tr('Returned')}</option>
-                      </select>
+                    <li key={u.id}>
+                      <button type="button" onClick={() => setDevice(u)} className="w-full py-2 flex justify-between items-center gap-2 text-left hover:bg-muted/30">
+                        <span className="font-mono">{u.serial}</span>
+                        <span className="text-xs text-muted-foreground truncate">{u.customerName ?? u.heldByName ?? ''}</span>
+                        <span className="text-xs shrink-0">{tr(UNIT_STATUS_LABEL[u.status])}</span>
+                      </button>
                     </li>
                   ))}
                   {units.length === 0 && <li className="py-3 text-muted-foreground">{tr('No serials yet. Add them through a purchase.')}</li>}
@@ -186,6 +204,7 @@ const Stock = () => {
           </DialogBody>
         </Dialog>
       )}
+      {device && <DeviceDialog unit={device} onClose={() => { setDevice(null); if (viewing) void open(viewing); load(); }} />}
     </div>
   );
 };

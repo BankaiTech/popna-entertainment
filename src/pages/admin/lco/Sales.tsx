@@ -4,7 +4,7 @@ import { FileText, Plus, Printer } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Button from '@/components/ui/Button';
 import ScanBox from '@/components/ScanBox';
-import { stockApi, rupees, type Sale, type StockItem } from '@/api/stock';
+import { stockApi, rupees, type Sale, type StockItem, UNIT_STATUS_LABEL } from '@/api/stock';
 import { customersApi } from '@/api/api';
 import { operatorSettingsApi, type OperatorSettings } from '@/api/operatorSettings';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -112,7 +112,7 @@ const Sales = () => {
     const units = await stockApi.units({ serial: code });
     if (units.length) {
       const u = units[0];
-      if (u.status !== 'in_stock') return `${code}: ${({ in_stock: tr('In stock'), sold: tr('Sold'), faulty: tr('Faulty'), returned: tr('Returned') })[u.status]}${u.customerName ? ` (${u.customerName})` : ''}`;
+      if (u.status !== 'in_stock') return `${code}: ${tr(UNIT_STATUS_LABEL[u.status])}${u.customerName ? ` (${u.customerName})` : ''}`;
       const item = items.find((i) => i.id === u.item);
       if (!item) return tr('{{code}}: item is inactive', { code });
       addItem(item, code);
@@ -176,7 +176,7 @@ const Sales = () => {
         <DocLines lines={lines} onChange={setLines}
           validateSerial={async (l, code) => {
             const u = (await stockApi.units({ serial: code, item: l.item.id }))[0];
-            return !u ? tr('{{code}} is not a {{item}} in your stock', { code, item: l.item.name }) : u.status !== 'in_stock' ? `${code}: ${({ in_stock: tr('In stock'), sold: tr('Sold'), faulty: tr('Faulty'), returned: tr('Returned') })[u.status]}` : null;
+            return !u ? tr('{{code}} is not a {{item}} in your stock', { code, item: l.item.name }) : u.status !== 'in_stock' ? `${code}: ${tr(UNIT_STATUS_LABEL[u.status])}` : null;
           }} />
         {lines.length > 0 && <TotalsBox lines={lines} />}
         <div className="grid grid-cols-3 gap-2">

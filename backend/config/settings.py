@@ -68,6 +68,7 @@ INSTALLED_APPS = [
     "notifications",
     "tracking",
     "inventory",
+    "network",
     "complaints",
     "portal",
 ]

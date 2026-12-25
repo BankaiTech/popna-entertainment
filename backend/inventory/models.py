@@ -129,6 +129,8 @@ class StockUnit(OrgOwnedModel):
 
     class Status(models.TextChoices):
         IN_STOCK = "in_stock", "In stock"
+        WITH_STAFF = "with_staff", "With staff"          # taken by an agent / technician to install
+        ISSUED = "issued", "With customer (free / rent)"  # still ours: taken back on disconnection
         SOLD = "sold", "Sold / installed"
         FAULTY = "faulty", "Faulty"
         RETURNED = "returned", "Returned to supplier"
@@ -140,6 +142,10 @@ class StockUnit(OrgOwnedModel):
     sale_line = models.ForeignKey(DocLine, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     customer = models.ForeignKey("customers.Customer", null=True, blank=True, on_delete=models.SET_NULL,
                                  related_name="stock_units")
+    mac = models.CharField(max_length=17, blank=True, db_index=True, help_text="MAC address, e.g. AA:BB:CC:11:22:33")
+    held_by = models.ForeignKey("accounts.User", null=True, blank=True, on_delete=models.SET_NULL, related_name="+",
+                                help_text="Agent / technician who has this piece now (status With staff)")
+    note = models.CharField(max_length=200, blank=True)
 
     class Meta:
         ordering = ["serial"]
@@ -154,6 +160,8 @@ class StockMovement(OrgOwnedModel):
         PURCHASE = "purchase", "Purchase"
         SALE = "sale", "Sale"
         ADJUST = "adjust", "Adjustment"
+        ISSUE = "issue", "Given to customer (free / rent)"
+        TAKE_BACK = "take_back", "Taken back from customer"
 
     item = models.ForeignKey(StockItem, on_delete=models.PROTECT, related_name="movements")
     quantity = models.DecimalField(max_digits=10, decimal_places=2, help_text="+ in, - out")
@@ -176,3 +184,29 @@ class DocCounter(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["organization", "kind"], name="uniq_counter")]
+
+
+class StockUnitEvent(OrgOwnedModel):
+    """History of one serial piece: bought → with technician → at customer A → back (good / faulty) → customer B."""
+
+    class Kind(models.TextChoices):
+        PURCHASED = "purchased", "Bought"
+        SOLD = "sold", "Sold"
+        ISSUED = "issued", "Given to customer"
+        TAKEN_BACK = "taken_back", "Taken back (good)"
+        TAKEN_BACK_FAULTY = "taken_back_faulty", "Taken back (faulty)"
+        TO_STAFF = "to_staff", "Given to staff"
+        BACK_TO_STOCK = "back_to_stock", "Back in stock"
+        FAULTY = "faulty", "Marked faulty"
+        RETURNED = "returned", "Returned to supplier"
+        EDITED = "edited", "Details changed"
+
+    unit = models.ForeignKey(StockUnit, on_delete=models.CASCADE, related_name="events")
+    kind = models.CharField(max_length=20, choices=Kind.choices)
+    customer = models.ForeignKey("customers.Customer", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    staff = models.ForeignKey("accounts.User", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    by = models.ForeignKey("accounts.User", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    note = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]

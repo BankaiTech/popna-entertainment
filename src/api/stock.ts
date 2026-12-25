@@ -12,9 +12,39 @@ export interface StockItem {
   unit: 'pcs' | 'm' | 'roll'; trackSerials: boolean; purchasePrice: string; salePrice: string; gstRate: string;
   lowStockLevel: number; isActive: boolean; onHand: string; lowStock: boolean;
 }
+export type UnitStatus = 'in_stock' | 'with_staff' | 'issued' | 'sold' | 'faulty' | 'returned';
+export const UNIT_STATUS_LABEL: Record<UnitStatus, string> = {
+  in_stock: 'In stock', with_staff: 'With staff', issued: 'With customer (free / rent)', sold: 'Sold',
+  faulty: 'Faulty', returned: 'Returned to supplier',
+};
 export interface StockUnit {
-  id: number; serial: string; status: 'in_stock' | 'sold' | 'faulty' | 'returned'; item: number; itemName: string;
-  salePrice: string; gstRate: string; customer: number | null; customerName: string | null;
+  id: number; serial: string; mac: string; note: string; status: UnitStatus; item: number; itemName: string;
+  category: StockCategory; salePrice: string; gstRate: string; customer: number | null; customerName: string | null;
+  customerStatus: string | null; heldBy: number | null; heldByName: string | null; heldByUsername: string | null;
+  updatedAt: string;
+}
+export type UnitAction = 'to_staff' | 'back_to_stock' | 'issue' | 'take_back' | 'faulty' | 'return_supplier';
+export interface UnitEvent {
+  id: number; kind: string; customerName: string | null; staffName: string | null; byName: string | null;
+  note: string; createdAt: string;
+}
+export const EVENT_LABEL: Record<string, string> = {
+  purchased: 'Bought', sold: 'Sold', issued: 'Given to customer', taken_back: 'Taken back (good)',
+  taken_back_faulty: 'Taken back (faulty)', to_staff: 'Given to staff', back_to_stock: 'Back in stock',
+  faulty: 'Marked faulty', returned: 'Returned to supplier', edited: 'Details changed',
+};
+export interface NetDevice {
+  id: number; key: string; source: string; online: boolean; mac: string; ip: string; uptimeSeconds: number | null;
+  rxPower: string | null; disabled: boolean; customer: number | null; customerName: string | null;
+  customerArea: string | null; customerMobile: string | null; linkedByHand: boolean; lastOnlineAt: string | null;
+  changedAt: string | null; connectorName: string;
+}
+export interface NetConnector {
+  id: number; name: string; tokenHint: string; isActive: boolean; source: string; lastReportAt: string | null;
+  devices: number; reporting: boolean; token?: string;
+}
+export interface NetSummary {
+  total: number; online: number; offline: number; disabled: number; notMatched: number; connectors: NetConnector[];
 }
 export interface Supplier { id: number; name: string; mobile: string; gstin: string; address: string }
 export interface DocLine {
@@ -46,7 +76,11 @@ export const stockApi = {
       ? apiClient.patch(`/stock-items/${item.id}`, toSnakeCase(item as Record<string, unknown>))
       : apiClient.post('/stock-items', toSnakeCase(item as Record<string, unknown>))),
   units: (params: Record<string, unknown>) => list<StockUnit>('/stock-units', params),
-  setUnitStatus: (id: number, status: StockUnit['status']) => one<StockUnit>(apiClient.patch(`/stock-units/${id}`, { status })),
+  moveUnit: (id: number, action: UnitAction, extra: { customerId?: number; staffId?: number; condition?: 'good' | 'faulty'; note?: string } = {}) =>
+    one<StockUnit>(apiClient.post(`/stock-units/${id}/move`, { action, customer_id: extra.customerId, staff_id: extra.staffId,
+      condition: extra.condition, note: extra.note ?? '' })),
+  updateUnit: (id: number, data: { mac?: string; note?: string }) => one<StockUnit>(apiClient.patch(`/stock-units/${id}`, data)),
+  unitHistory: (id: number) => list<UnitEvent>(`/stock-units/${id}/history`),
   suppliers: () => list<Supplier>('/suppliers'),
   addSupplier: (s: Partial<Supplier>) => one<Supplier>(apiClient.post('/suppliers', toSnakeCase(s as Record<string, unknown>))),
   purchases: () => list<Purchase>('/purchases'),
@@ -61,3 +95,21 @@ export const stockApi = {
 };
 
 export const rupees = (v: string | number) => `₹${Number(v).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+
+export const networkApi = {
+  summary: () => one<NetSummary>(apiClient.get('/network/summary')),
+  devices: async (params: Record<string, unknown>): Promise<{ count: number; results: NetDevice[] }> => {
+    const d = (await apiClient.get('/network/devices', { params })).data as { count: number; results: unknown[] };
+    return { count: d.count ?? 0, results: (d.results ?? []).map((x) => toCamelCase<NetDevice>(x)) };
+  },
+  link: (id: number, customer: number | null) => one<NetDevice>(apiClient.patch(`/network/devices/${id}`, { customer })),
+  addConnector: (name: string) => one<NetConnector>(apiClient.post('/network/connectors', { name })),
+  deleteConnector: async (id: number) => { await apiClient.delete(`/network/connectors/${id}`); },
+};
+
+/** "3h 20m" from seconds. */
+export function shortDuration(sec: number | null): string {
+  if (sec == null) return '';
+  const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600), m = Math.floor((sec % 3600) / 60);
+  return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m`;
+}

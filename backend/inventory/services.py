@@ -94,9 +94,16 @@ def create_purchase(*, user, org, supplier, bill_no="", bill_date=None, note="",
                                       gst_amount=p["gst_amount"], total=p["total"])
         StockMovement.objects.create(organization=org, item=p["item"], quantity=p["quantity"],
                                      kind=StockMovement.Kind.PURCHASE, line=line, created_by=user)
-        StockUnit.objects.bulk_create([
+        made = StockUnit.objects.bulk_create([
             StockUnit(organization=org, item=p["item"], serial=s, purchase_line=line) for s in p["serials"]
         ])
+        if made:
+            from .models import StockUnitEvent
+
+            made = StockUnit.objects.filter(organization=org, purchase_line=line)
+            StockUnitEvent.objects.bulk_create([
+                StockUnitEvent(organization=org, unit=u, kind=StockUnitEvent.Kind.PURCHASED, by=user,
+                               note=f"Bill {bill_no}"[:200] if bill_no else "") for u in made])
         if p["unit_price"] and p["item"].purchase_price != p["unit_price"]:
             StockItem.objects.filter(pk=p["item"].pk).update(purchase_price=p["unit_price"])
     audit(user, "purchase_created", purchase, total=purchase.grand_total, bill=bill_no)
@@ -144,6 +151,11 @@ def create_sale(*, user, org, customer=None, customer_name="", customer_mobile="
             unit.status = StockUnit.Status.SOLD
             unit.sale_line = line
             unit.customer = customer
-            unit.save(update_fields=["status", "sale_line", "customer", "updated_at"])
+            unit.held_by = None
+            unit.save(update_fields=["status", "sale_line", "customer", "held_by", "updated_at"])
+            from .models import StockUnitEvent
+
+            StockUnitEvent.objects.create(organization=org, unit=unit, kind=StockUnitEvent.Kind.SOLD,
+                                          customer=customer, by=user, note=sale.invoice_no)
     audit(user, "sale_created", sale, invoice=sale.invoice_no, total=sale.grand_total)
     return sale

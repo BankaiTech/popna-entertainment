@@ -23,6 +23,7 @@ import { getTemplateById, getContactConfig } from '@/config/industryTemplates';
 import { useTerminology } from '@/hooks/useTerminology';
 import { usersApi } from '@/api/users';
 import { planMonthly, rupeesIN } from '@/api/api';
+import CustomerDevices from '@/components/inventory/CustomerDevices';
 import StickerLink from './StickerLink';
 import AddonPacks from './AddonPacks';
 import WhatsAppLanguage from './WhatsAppLanguage';
@@ -540,6 +541,11 @@ const CustomerSheet = ({ isOpen, onClose, customer, onSave, prefillData }: Custo
                 {showIspFields && customer?.id != null && customer.category === 'internet' && role === 'admin' && (
                   <div className="sm:col-span-2">
                     <AddonPacks customerId={customer.id} />
+                  </div>
+                )}
+                {customer?.id != null && (
+                  <div className="sm:col-span-2">
+                    <CustomerDevices customerId={customer.id} customerName={customer.name} />
                   </div>
                 )}
                 {showIspFields && customer?.id != null && role === 'admin'

@@ -15,7 +15,7 @@ def with_on_hand(qs):
              .annotate(q=Sum("quantity")).values("q"))
     return qs.annotate(
         moved=Coalesce(Subquery(total, output_field=DecimalField()), Value(Decimal(0)), output_field=DecimalField()),
-        units_in_stock=Count("units", filter=Q(units__status="in_stock")),
+        units_in_stock=Count("units", filter=Q(units__status__in=["in_stock", "with_staff"])),  # with staff = still ours
     )
 
 
@@ -63,19 +63,49 @@ class StockUnitSerializer(serializers.ModelSerializer):
     sale_price = serializers.DecimalField(source="item.sale_price", max_digits=10, decimal_places=2, read_only=True)
     gst_rate = serializers.DecimalField(source="item.gst_rate", max_digits=5, decimal_places=2, read_only=True)
     customer_name = serializers.CharField(source="customer.name", read_only=True, default=None)
+    customer_status = serializers.CharField(source="customer.status", read_only=True, default=None)
+    category = serializers.CharField(source="item.category", read_only=True)
+    held_by_name = serializers.SerializerMethodField()
+    held_by_username = serializers.CharField(source="held_by.username", read_only=True, default=None)
 
     class Meta:
         model = StockUnit
-        fields = ["id", "serial", "status", "item", "item_name", "sale_price", "gst_rate", "customer", "customer_name",
-                  "created_at"]
-        read_only_fields = ["serial", "item", "customer", "created_at"]
+        fields = ["id", "serial", "mac", "note", "status", "item", "item_name", "category", "sale_price", "gst_rate",
+                  "customer", "customer_name", "customer_status", "held_by", "held_by_name", "held_by_username", "created_at",
+                  "updated_at"]
+        # status changes go through POST /stock-units/<id>/move (inventory/units.py), with history
+        read_only_fields = ["serial", "status", "item", "customer", "held_by", "created_at", "updated_at"]
 
-    def validate_status(self, value):
-        if self.instance and self.instance.status == StockUnit.Status.SOLD:
-            raise serializers.ValidationError("Sold pieces can't be changed here.")
-        if value == StockUnit.Status.SOLD:
-            raise serializers.ValidationError("Use Sales to sell a piece.")
-        return value
+    def get_held_by_name(self, obj):
+        return (obj.held_by.name or obj.held_by.username) if obj.held_by_id else None
+
+    def validate_mac(self, value):
+        import re
+
+        raw = re.sub(r"[^0-9A-Fa-f]", "", value or "").upper()
+        if not raw:
+            return ""
+        if len(raw) != 12:
+            raise serializers.ValidationError("Enter a MAC address like AA:BB:CC:11:22:33.")
+        return ":".join(raw[i:i + 2] for i in range(0, 12, 2))
+
+
+class StockUnitEventSerializer(serializers.ModelSerializer):
+    customer_name = serializers.CharField(source="customer.name", read_only=True, default=None)
+    staff_name = serializers.SerializerMethodField()
+    by_name = serializers.SerializerMethodField()
+
+    class Meta:
+        from .models import StockUnitEvent
+
+        model = StockUnitEvent
+        fields = ["id", "kind", "customer", "customer_name", "staff_name", "by_name", "note", "created_at"]
+
+    def get_staff_name(self, obj):
+        return (obj.staff.name or obj.staff.username) if obj.staff_id else None
+
+    def get_by_name(self, obj):
+        return (obj.by.name or obj.by.username) if obj.by_id else None
 
 
 class LineInSerializer(serializers.Serializer):

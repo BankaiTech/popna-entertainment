@@ -10,9 +10,12 @@ log = logging.getLogger(__name__)
 
 # Children before parents, so PROTECT links never block the delete.
 DELETE_ORDER = [
+    "network.DeviceState",
+    "network.NetworkConnector",
     "notifications.SmsMessage",
     "tracking.LocationPing",
     "tracking.DutySession",
+    "inventory.StockUnitEvent",
     "inventory.StockUnit",
     "inventory.StockMovement",
     "inventory.Sale",        # its lines go with it

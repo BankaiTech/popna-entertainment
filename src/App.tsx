@@ -383,7 +383,7 @@ function App() {
           <Route
             path="inventory-products"
             element={
-              <ProtectedRoute allowedRoles={['admin']}>
+              <ProtectedRoute allowedRoles={['admin', 'employee']}>
                 {isMockMode() ? <InventoryProducts /> : <LcoStock />}
               </ProtectedRoute>
             }
