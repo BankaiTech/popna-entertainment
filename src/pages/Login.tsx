@@ -10,8 +10,9 @@ import {
 } from 'lucide-react';
 
 import LanguageSwitcher from '@/components/LanguageSwitcher';
+import { isStoreApp } from '@/lib/storeApp';
 import { signupRequestsApi, SIGNUP_SIZES, type SignupService, type SignupSize } from '@/api/signupRequests';
-import { showError, showWarning } from '@/utils/toast';
+import { showError, showSuccess, showWarning } from '@/utils/toast';
 import { env } from '@/lib/env';
 import Logo from '@/components/Logo';
 import { SUBSCRIPTION_MSG_KEY } from '@/lib/subscription';
@@ -61,6 +62,11 @@ const Login = () => {
     return size && (SIGNUP_SIZES as string[]).includes(size) ? { ...EMPTY_SIGNUP, customerCount: size } : EMPTY_SIGNUP;
   });
   const [signupDone, setSignupDone] = useState(false);
+  // On the website, sign-up makes the account at once (locked until the first payment). Inside the Play Store /
+  // App Store app it stays a "call me" request: store rules don't allow sign-up that leads to our own payment.
+  const [selfSignup] = useState(() => !isStoreApp());
+  const [signupPassword, setSignupPassword] = useState('');
+  const [signupPassword2, setSignupPassword2] = useState('');
 
   // Theme: ThemeProvider applies the user's light / dark choice here too (this page has its own dark design).
 
@@ -147,6 +153,44 @@ const Login = () => {
     }
     if (f.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) {
       showError(tr('Enter a valid email address'));
+      return;
+    }
+    if (selfSignup) {
+      if (signupPassword.length < 8) {
+        showError(tr('Password must be at least 8 characters'));
+        return;
+      }
+      if (signupPassword !== signupPassword2) {
+        showError(tr('The two passwords are not the same'));
+        return;
+      }
+      setSignupLoading(true);
+      try {
+        const { username: loginName } = await signupRequestsApi.createAccount({
+          ...f, name: f.name.trim(), mobile: f.mobile.trim(), email: f.email.trim(),
+          businessName: f.businessName.trim(), city: f.city.trim(), language: (i18n.language || 'en').slice(0, 2),
+        }, signupPassword);
+        const ok = await login(loginName, signupPassword);
+        if (ok) {
+          try { localStorage.setItem(LOGIN_AS_KEY, 'staff'); } catch { /* private mode */ }
+          navigate('/admin/dashboard', { replace: true });
+          return;
+        }
+        setIsSignup(false);
+        setUsername(loginName);
+        showSuccess(tr('Account created. Log in with your mobile number and password.'));
+      } catch (err) {
+        const res = (err as { response?: { status?: number; data?: Record<string, unknown> } })?.response;
+        const first = (v: unknown) => (Array.isArray(v) ? String(v[0] ?? '') : typeof v === 'string' ? v : '');
+        const msg = first(res?.data?.mobile) || first(res?.data?.password) || first(res?.data?.detail);
+        showError(res?.status === 429
+          ? tr('Too many requests. Please try again after some time.')
+          : msg ? tr(msg) : res?.status === 400
+            ? tr('Please check the details and try again.')
+            : tr('Could not send. Please check your internet and try again.'));
+      } finally {
+        setSignupLoading(false);
+      }
       return;
     }
     setSignupLoading(true);
@@ -411,7 +455,9 @@ const Login = () => {
                     {t('signup.title', 'Sign Up')}
                   </h2>
                   <p className="text-sm text-gray-500">
-                    {tr('Fill in your details. Our team will call you within one working day.')}
+                    {selfSignup
+                      ? tr('Create your account in a minute. Choose a plan and pay online to start.')
+                      : tr('Fill in your details. Our team will call you within one working day.')}
                   </p>
                 </div>
 
@@ -454,6 +500,7 @@ const Login = () => {
                         placeholder={tr('10-digit mobile number')}
                         className={inputClass} disabled={signupLoading} />
                     </div>
+                    {selfSignup && <p className="mt-1 text-xs text-gray-500">{tr('You will log in with this mobile number.')}</p>}
                   </div>
 
                   <div>
@@ -519,6 +566,27 @@ const Login = () => {
                     </div>
                   </div>
 
+                  {selfSignup ? (
+                    <div className="space-y-4">
+                      <div>
+                        <label className="block text-sm font-semibold text-gray-700 mb-1.5">{tr('Password')} *</label>
+                        <div className="relative">
+                          <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                          <input type="password" autoComplete="new-password" maxLength={128} value={signupPassword}
+                            onChange={(e) => setSignupPassword(e.target.value)} placeholder={tr('At least 8 characters')}
+                            className={inputClass} disabled={signupLoading} />
+                        </div>
+                      </div>
+                      <div>
+                        <label className="block text-sm font-semibold text-gray-700 mb-1.5">{tr('Password again')} *</label>
+                        <div className="relative">
+                          <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                          <input type="password" autoComplete="new-password" maxLength={128} value={signupPassword2}
+                            onChange={(e) => setSignupPassword2(e.target.value)} className={inputClass} disabled={signupLoading} />
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-1.5">{tr('Message (optional)')}</label>
                     <textarea rows={2} maxLength={1000} value={signupForm.message}
@@ -527,6 +595,7 @@ const Login = () => {
                       className="w-full px-3 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-gray-900 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                       disabled={signupLoading} />
                   </div>
+                  )}
 
                   <button
                     type="submit"
@@ -535,7 +604,7 @@ const Login = () => {
                   >
                     {signupLoading ? tr('Sending...') : (
                       <>
-                        {tr('Send request')}
+                        {selfSignup ? tr('Create account') : tr('Send request')}
                         <ArrowRight className="w-4 h-4" />
                       </>
                     )}

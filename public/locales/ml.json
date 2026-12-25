@@ -3550,5 +3550,21 @@
   "Privacy policy": "സ്വകാര്യതാ നയം",
   "Delete my data": "എന്റെ ഡാറ്റ ഇല്ലാതാക്കുക",
   "Renewing the plan and buying SMS are not available in this app.": "പ്ലാൻ പുതുക്കലും SMS വാങ്ങലും ഈ ആപ്പിൽ ലഭ്യമല്ല.",
-  "Your LCO Desk plan has ended. Contact LCO Desk to continue.": "നിങ്ങളുടെ LCO Desk പ്ലാൻ അവസാനിച്ചു. തുടരാൻ LCO Desk-നെ ബന്ധപ്പെടുക."
+  "Your LCO Desk plan has ended. Contact LCO Desk to continue.": "നിങ്ങളുടെ LCO Desk പ്ലാൻ അവസാനിച്ചു. തുടരാൻ LCO Desk-നെ ബന്ധപ്പെടുക.",
+  "Waiting for payment": "പേയ്മെന്റിനായി കാത്തിരിക്കുന്നു",
+  "Welcome to LCO Desk!": "LCO Desk-ലേക്ക് സ്വാഗതം!",
+  "Your account is ready. Contact LCO Desk to start.": "നിങ്ങളുടെ അക്കൗണ്ട് തയ്യാറാണ്. തുടങ്ങാൻ LCO Desk-നെ ബന്ധപ്പെടുക.",
+  "Your account is ready. Choose a plan and pay online: it opens as soon as the payment goes through.": "നിങ്ങളുടെ അക്കൗണ്ട് തയ്യാറാണ്. ഒരു പ്ലാൻ തിരഞ്ഞെടുത്ത് ഓൺലൈനായി പണമടയ്ക്കുക: പേയ്മെന്റ് പൂർത്തിയായാലുടൻ അക്കൗണ്ട് തുറക്കും.",
+  "Password must be at least 8 characters": "പാസ്‌വേഡിന് കുറഞ്ഞത് 8 അക്ഷരങ്ങൾ വേണം",
+  "The two passwords are not the same": "രണ്ട് പാസ്‌വേഡുകളും ഒന്നല്ല",
+  "Account created. Log in with your mobile number and password.": "അക്കൗണ്ട് സൃഷ്ടിച്ചു. നിങ്ങളുടെ മൊബൈൽ നമ്പറും പാസ്‌വേഡും ഉപയോഗിച്ച് ലോഗിൻ ചെയ്യുക.",
+  "Create your account in a minute. Choose a plan and pay online to start.": "ഒരു മിനിറ്റിൽ അക്കൗണ്ട് സൃഷ്ടിക്കുക. തുടങ്ങാൻ പ്ലാൻ തിരഞ്ഞെടുത്ത് ഓൺലൈനായി പണമടയ്ക്കുക.",
+  "You will log in with this mobile number.": "ഈ മൊബൈൽ നമ്പർ ഉപയോഗിച്ചാണ് നിങ്ങൾ ലോഗിൻ ചെയ്യുക.",
+  "At least 8 characters": "കുറഞ്ഞത് 8 അക്ഷരങ്ങൾ",
+  "Password again": "പാസ്‌വേഡ് വീണ്ടും",
+  "Create account": "അക്കൗണ്ട് സൃഷ്ടിക്കുക",
+  "This mobile number already has an LCO Desk account. Log in, or contact LCO Desk if you forgot the password.": "ഈ മൊബൈൽ നമ്പറിന് ഇതിനകം LCO Desk അക്കൗണ്ട് ഉണ്ട്. ലോഗിൻ ചെയ്യുക, അല്ലെങ്കിൽ പാസ്‌വേഡ് മറന്നെങ്കിൽ LCO Desk-നെ ബന്ധപ്പെടുക.",
+  "Choose a plan and pay to start using LCO Desk.": "LCO Desk ഉപയോഗിച്ച് തുടങ്ങാൻ ഒരു പ്ലാൻ തിരഞ്ഞെടുത്ത് പണമടയ്ക്കുക.",
+  "Your plan: ₹{{amount}} / month for up to {{max}} customers, with {{sms}} SMS included every month.": "നിങ്ങളുടെ പ്ലാൻ: മാസം ₹{{amount}}, {{max}} ഉപഭോക്താക്കൾ വരെ, എല്ലാ മാസവും {{sms}} SMS സഹിതം.",
+  "Choose plan and pay": "പ്ലാൻ തിരഞ്ഞെടുത്ത് പണമടയ്ക്കുക"
 }

@@ -13,16 +13,18 @@ class SubscriptionInactive(APIException):
     def __init__(self, org, state):
         end = org.subscription_end.strftime("%d-%m-%Y") if org.subscription_end else ""
         start = org.subscription_start.strftime("%d-%m-%Y") if org.subscription_start else ""
-        message = (
-            f"Your LCO Desk subscription ended on {end}. Contact LCO Desk to renew."
-            if state == "expired"
-            else f"Your LCO Desk subscription starts on {start}."
-        )
+        if getattr(org, "awaiting_first_payment", False):
+            message = "Choose a plan and pay to start using LCO Desk."
+        elif state == "expired":
+            message = f"Your LCO Desk subscription ended on {end}. Contact LCO Desk to renew."
+        else:
+            message = f"Your LCO Desk subscription starts on {start}."
         super().__init__({
             "detail": message,
             "code": f"subscription_{state}",
             "subscription_start": org.subscription_start,
             "subscription_end": org.subscription_end,
+            "awaiting_first_payment": bool(getattr(org, "awaiting_first_payment", False)),
         })
 
 

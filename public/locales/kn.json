@@ -3550,5 +3550,21 @@
   "Privacy policy": "ಗೌಪ್ಯತಾ ನೀತಿ",
   "Delete my data": "ನನ್ನ ಡೇಟಾ ಅಳಿಸಿ",
   "Renewing the plan and buying SMS are not available in this app.": "ಪ್ಲಾನ್ ನವೀಕರಿಸುವುದು ಮತ್ತು SMS ಖರೀದಿಸುವುದು ಈ ಆ್ಯಪ್‌ನಲ್ಲಿ ಲಭ್ಯವಿಲ್ಲ.",
-  "Your LCO Desk plan has ended. Contact LCO Desk to continue.": "ನಿಮ್ಮ LCO Desk ಪ್ಲಾನ್ ಮುಗಿದಿದೆ. ಮುಂದುವರಿಯಲು LCO Desk ಅನ್ನು ಸಂಪರ್ಕಿಸಿ."
+  "Your LCO Desk plan has ended. Contact LCO Desk to continue.": "ನಿಮ್ಮ LCO Desk ಪ್ಲಾನ್ ಮುಗಿದಿದೆ. ಮುಂದುವರಿಯಲು LCO Desk ಅನ್ನು ಸಂಪರ್ಕಿಸಿ.",
+  "Waiting for payment": "ಪಾವತಿಗಾಗಿ ಕಾಯುತ್ತಿದೆ",
+  "Welcome to LCO Desk!": "LCO Desk ಗೆ ಸ್ವಾಗತ!",
+  "Your account is ready. Contact LCO Desk to start.": "ನಿಮ್ಮ ಖಾತೆ ಸಿದ್ಧವಾಗಿದೆ. ಪ್ರಾರಂಭಿಸಲು LCO Desk ಅನ್ನು ಸಂಪರ್ಕಿಸಿ.",
+  "Your account is ready. Choose a plan and pay online: it opens as soon as the payment goes through.": "ನಿಮ್ಮ ಖಾತೆ ಸಿದ್ಧವಾಗಿದೆ. ಒಂದು ಪ್ಲಾನ್ ಆಯ್ಕೆಮಾಡಿ ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಪಾವತಿಸಿ: ಪಾವತಿ ಆದ ತಕ್ಷಣ ಖಾತೆ ತೆರೆಯುತ್ತದೆ.",
+  "Password must be at least 8 characters": "ಪಾಸ್‌ವರ್ಡ್ ಕನಿಷ್ಠ 8 ಅಕ್ಷರಗಳಿರಬೇಕು",
+  "The two passwords are not the same": "ಎರಡೂ ಪಾಸ್‌ವರ್ಡ್‌ಗಳು ಒಂದೇ ಅಲ್ಲ",
+  "Account created. Log in with your mobile number and password.": "ಖಾತೆ ರಚಿಸಲಾಗಿದೆ. ನಿಮ್ಮ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್‌ನಿಂದ ಲಾಗಿನ್ ಮಾಡಿ.",
+  "Create your account in a minute. Choose a plan and pay online to start.": "ಒಂದು ನಿಮಿಷದಲ್ಲಿ ನಿಮ್ಮ ಖಾತೆ ರಚಿಸಿ. ಪ್ರಾರಂಭಿಸಲು ಪ್ಲಾನ್ ಆಯ್ಕೆಮಾಡಿ ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಪಾವತಿಸಿ.",
+  "You will log in with this mobile number.": "ನೀವು ಈ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯಿಂದ ಲಾಗಿನ್ ಮಾಡುತ್ತೀರಿ.",
+  "At least 8 characters": "ಕನಿಷ್ಠ 8 ಅಕ್ಷರಗಳು",
+  "Password again": "ಪಾಸ್‌ವರ್ಡ್ ಮತ್ತೊಮ್ಮೆ",
+  "Create account": "ಖಾತೆ ರಚಿಸಿ",
+  "This mobile number already has an LCO Desk account. Log in, or contact LCO Desk if you forgot the password.": "ಈ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಗೆ ಈಗಾಗಲೇ LCO Desk ಖಾತೆ ಇದೆ. ಲಾಗಿನ್ ಮಾಡಿ, ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್ ಮರೆತಿದ್ದರೆ LCO Desk ಅನ್ನು ಸಂಪರ್ಕಿಸಿ.",
+  "Choose a plan and pay to start using LCO Desk.": "LCO Desk ಬಳಸಲು ಪ್ರಾರಂಭಿಸಲು ಪ್ಲಾನ್ ಆಯ್ಕೆಮಾಡಿ ಪಾವತಿಸಿ.",
+  "Your plan: ₹{{amount}} / month for up to {{max}} customers, with {{sms}} SMS included every month.": "ನಿಮ್ಮ ಪ್ಲಾನ್: ತಿಂಗಳಿಗೆ ₹{{amount}}, {{max}} ಗ್ರಾಹಕರವರೆಗೆ, ಪ್ರತಿ ತಿಂಗಳು {{sms}} SMS ಜೊತೆಗೆ.",
+  "Choose plan and pay": "ಪ್ಲಾನ್ ಆಯ್ಕೆಮಾಡಿ ಪಾವತಿಸಿ"
 }

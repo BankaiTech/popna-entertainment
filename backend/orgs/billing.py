@@ -210,7 +210,15 @@ def approve_payment(payment, by):
         if payment.plan_customers:  # the plan this renewal was priced for sets the SMS included
             org.plan_customers = payment.plan_customers
             fields.append("plan_customers")
+        first = org.awaiting_first_payment
+        if first:  # a self sign-up's first plan: the account is switched on now
+            org.awaiting_first_payment = False
+            fields.append("awaiting_first_payment")
         org.save(update_fields=fields)
+        if first:
+            from .self_signup import first_payment_done
+
+            first_payment_done(org, payment)
     payment.status = PlatformPayment.Status.APPROVED
     payment.decided_by = by
     payment.decided_at = timezone.now()

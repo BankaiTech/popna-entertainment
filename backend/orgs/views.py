@@ -296,6 +296,7 @@ def my_plan(request):
             "start": org.subscription_start,
             "end": org.subscription_end,
             "state": org.subscription_state(),
+            "awaiting_first_payment": org.awaiting_first_payment,
             "days_left": org.days_left(),
             "monthly_fee": str(platform_billing.money(org.monthly_fee)) if org.monthly_fee is not None else None,
             "special_fee": org.monthly_fee is not None,

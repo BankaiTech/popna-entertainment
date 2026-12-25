@@ -15,7 +15,7 @@ from complaints.views import ComplaintViewSet
 from portal import views as portal
 from billing.views import BillViewSet, PaymentViewSet
 from core import whatsapp_webhook
-from orgs import deletion
+from orgs import deletion, self_signup
 from core.views import dashboard_stats, health
 from core.client_issues import client_issues
 from customers.views import AreaViewSet, CustomerViewSet, PlanViewSet, ProviderViewSet, cutoff_list
@@ -69,6 +69,8 @@ api = [
     path("payments/payu/webhook", payu_webhook),
     # Meta WhatsApp: delivered / read / failed for each message (signed by Meta)
     path("whatsapp/webhook", whatsapp_webhook.webhook),
+    # Self sign-up: makes the operator account, locked until the first plan payment
+    path("signup/account", self_signup.create_account),
     # Delete an operator account (store rule): owner asks, platform admin completes
     path("account/deletion", deletion.my_deletion),
     path("platform/deletion-requests", deletion.deletion_requests),

@@ -77,6 +77,8 @@ export interface MyPlan {
     start: string | null;
     end: string | null;
     state: 'active' | 'expired' | 'not_started';
+    /** Self sign-up, first plan not paid yet. */
+    awaitingFirstPayment?: boolean;
     daysLeft: number | null;
     monthlyFee: string | null;
     /** True = the platform admin set a special monthly fee for this operator (no offer prices). */

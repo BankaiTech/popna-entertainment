@@ -3551,5 +3551,21 @@
   "Privacy policy": "தனியுரிமைக் கொள்கை",
   "Delete my data": "என் தரவை நீக்கு",
   "Renewing the plan and buying SMS are not available in this app.": "திட்டத்தைப் புதுப்பிப்பதும் SMS வாங்குவதும் இந்த ஆப்பில் கிடைக்காது.",
-  "Your LCO Desk plan has ended. Contact LCO Desk to continue.": "உங்கள் LCO Desk திட்டம் முடிந்தது. தொடர LCO Desk-ஐத் தொடர்பு கொள்ளவும்."
+  "Your LCO Desk plan has ended. Contact LCO Desk to continue.": "உங்கள் LCO Desk திட்டம் முடிந்தது. தொடர LCO Desk-ஐத் தொடர்பு கொள்ளவும்.",
+  "Waiting for payment": "கட்டணத்திற்காகக் காத்திருக்கிறது",
+  "Welcome to LCO Desk!": "LCO Desk-க்கு வரவேற்கிறோம்!",
+  "Your account is ready. Contact LCO Desk to start.": "உங்கள் கணக்கு தயார். தொடங்க LCO Desk-ஐத் தொடர்பு கொள்ளவும்.",
+  "Your account is ready. Choose a plan and pay online: it opens as soon as the payment goes through.": "உங்கள் கணக்கு தயார். ஒரு திட்டத்தைத் தேர்ந்தெடுத்து ஆன்லைனில் செலுத்துங்கள்: கட்டணம் வந்தவுடன் கணக்கு திறக்கும்.",
+  "Password must be at least 8 characters": "கடவுச்சொல் குறைந்தது 8 எழுத்துகள் இருக்க வேண்டும்",
+  "The two passwords are not the same": "இரண்டு கடவுச்சொற்களும் ஒன்றாக இல்லை",
+  "Account created. Log in with your mobile number and password.": "கணக்கு உருவாக்கப்பட்டது. உங்கள் மொபைல் எண் மற்றும் கடவுச்சொல்லுடன் லாகின் செய்யவும்.",
+  "Create your account in a minute. Choose a plan and pay online to start.": "ஒரு நிமிடத்தில் உங்கள் கணக்கை உருவாக்குங்கள். தொடங்க ஒரு திட்டத்தைத் தேர்ந்தெடுத்து ஆன்லைனில் செலுத்துங்கள்.",
+  "You will log in with this mobile number.": "இந்த மொபைல் எண்ணுடன் லாகின் செய்வீர்கள்.",
+  "At least 8 characters": "குறைந்தது 8 எழுத்துகள்",
+  "Password again": "கடவுச்சொல் மீண்டும்",
+  "Create account": "கணக்கை உருவாக்கு",
+  "This mobile number already has an LCO Desk account. Log in, or contact LCO Desk if you forgot the password.": "இந்த மொபைல் எண்ணுக்கு ஏற்கனவே LCO Desk கணக்கு உள்ளது. லாகின் செய்யவும், அல்லது கடவுச்சொல் மறந்தால் LCO Desk-ஐத் தொடர்பு கொள்ளவும்.",
+  "Choose a plan and pay to start using LCO Desk.": "LCO Desk பயன்படுத்தத் தொடங்க ஒரு திட்டத்தைத் தேர்ந்தெடுத்து செலுத்துங்கள்.",
+  "Your plan: ₹{{amount}} / month for up to {{max}} customers, with {{sms}} SMS included every month.": "உங்கள் திட்டம்: மாதம் ₹{{amount}}, {{max}} வாடிக்கையாளர்கள் வரை, ஒவ்வொரு மாதமும் {{sms}} SMS உடன்.",
+  "Choose plan and pay": "திட்டத்தைத் தேர்ந்தெடுத்து செலுத்து"
 }

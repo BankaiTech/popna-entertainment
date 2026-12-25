@@ -85,6 +85,7 @@ function mapOrganization(raw: Record<string, unknown>): Organization {
         providersUsed: Number(o.providersUsed ?? 0),
         plansUsed: Number(o.plansUsed ?? 0),
         subscriptionState: o.subscriptionState as SubscriptionState | undefined,
+        awaitingFirstPayment: Boolean(o.awaitingFirstPayment),
         daysLeft: o.daysLeft == null ? null : Number(o.daysLeft),
         ownerLogin: o.ownerLogin == null ? null : String(o.ownerLogin),
         monthlyFee: o.monthlyFee == null ? null : Number(o.monthlyFee),

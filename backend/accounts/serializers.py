@@ -59,6 +59,7 @@ class MeSerializer(serializers.ModelSerializer):
             "end": org.subscription_end,
             "days_left": org.days_left(),
             "organization_status": org.status,
+            "awaiting_first_payment": org.awaiting_first_payment,
         }
 
     def get_role(self, obj):

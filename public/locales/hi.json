@@ -3550,5 +3550,21 @@
   "Privacy policy": "गोपनीयता नीति",
   "Delete my data": "मेरा डेटा हटाएँ",
   "Renewing the plan and buying SMS are not available in this app.": "प्लान रिन्यू करना और SMS खरीदना इस ऐप में उपलब्ध नहीं है।",
-  "Your LCO Desk plan has ended. Contact LCO Desk to continue.": "आपका LCO Desk प्लान खत्म हो गया है। जारी रखने के लिए LCO Desk से संपर्क करें।"
+  "Your LCO Desk plan has ended. Contact LCO Desk to continue.": "आपका LCO Desk प्लान खत्म हो गया है। जारी रखने के लिए LCO Desk से संपर्क करें।",
+  "Waiting for payment": "भुगतान का इंतज़ार",
+  "Welcome to LCO Desk!": "LCO Desk में आपका स्वागत है!",
+  "Your account is ready. Contact LCO Desk to start.": "आपका खाता तैयार है। शुरू करने के लिए LCO Desk से संपर्क करें।",
+  "Your account is ready. Choose a plan and pay online: it opens as soon as the payment goes through.": "आपका खाता तैयार है। एक प्लान चुनें और ऑनलाइन भुगतान करें: भुगतान होते ही खाता खुल जाएगा।",
+  "Password must be at least 8 characters": "पासवर्ड कम से कम 8 अक्षरों का होना चाहिए",
+  "The two passwords are not the same": "दोनों पासवर्ड एक जैसे नहीं हैं",
+  "Account created. Log in with your mobile number and password.": "खाता बन गया। अपने मोबाइल नंबर और पासवर्ड से लॉगिन करें।",
+  "Create your account in a minute. Choose a plan and pay online to start.": "एक मिनट में अपना खाता बनाएँ। शुरू करने के लिए प्लान चुनें और ऑनलाइन भुगतान करें।",
+  "You will log in with this mobile number.": "आप इसी मोबाइल नंबर से लॉगिन करेंगे।",
+  "At least 8 characters": "कम से कम 8 अक्षर",
+  "Password again": "पासवर्ड दोबारा",
+  "Create account": "खाता बनाएँ",
+  "This mobile number already has an LCO Desk account. Log in, or contact LCO Desk if you forgot the password.": "इस मोबाइल नंबर का LCO Desk खाता पहले से है। लॉगिन करें, या पासवर्ड भूल गए हों तो LCO Desk से संपर्क करें।",
+  "Choose a plan and pay to start using LCO Desk.": "LCO Desk शुरू करने के लिए एक प्लान चुनें और भुगतान करें।",
+  "Your plan: ₹{{amount}} / month for up to {{max}} customers, with {{sms}} SMS included every month.": "आपका प्लान: ₹{{amount}} / महीना, {{max}} ग्राहकों तक, हर महीने {{sms}} SMS के साथ।",
+  "Choose plan and pay": "प्लान चुनें और भुगतान करें"
 }

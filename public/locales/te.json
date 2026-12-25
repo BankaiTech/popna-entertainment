@@ -3550,5 +3550,21 @@
   "Privacy policy": "గోప్యతా విధానం",
   "Delete my data": "నా డేటాను తొలగించండి",
   "Renewing the plan and buying SMS are not available in this app.": "ప్లాన్ రెన్యూ చేయడం మరియు SMS కొనడం ఈ యాప్‌లో అందుబాటులో లేవు.",
-  "Your LCO Desk plan has ended. Contact LCO Desk to continue.": "మీ LCO Desk ప్లాన్ ముగిసింది. కొనసాగించడానికి LCO Desk ను సంప్రదించండి."
+  "Your LCO Desk plan has ended. Contact LCO Desk to continue.": "మీ LCO Desk ప్లాన్ ముగిసింది. కొనసాగించడానికి LCO Desk ను సంప్రదించండి.",
+  "Waiting for payment": "చెల్లింపు కోసం వేచి ఉంది",
+  "Welcome to LCO Desk!": "LCO Desk కు స్వాగతం!",
+  "Your account is ready. Contact LCO Desk to start.": "మీ ఖాతా సిద్ధంగా ఉంది. ప్రారంభించడానికి LCO Desk ను సంప్రదించండి.",
+  "Your account is ready. Choose a plan and pay online: it opens as soon as the payment goes through.": "మీ ఖాతా సిద్ధంగా ఉంది. ఒక ప్లాన్ ఎంచుకుని ఆన్‌లైన్‌లో చెల్లించండి: చెల్లింపు పూర్తవగానే ఖాతా తెరుచుకుంటుంది.",
+  "Password must be at least 8 characters": "పాస్‌వర్డ్ కనీసం 8 అక్షరాలు ఉండాలి",
+  "The two passwords are not the same": "రెండు పాస్‌వర్డ్‌లు ఒకేలా లేవు",
+  "Account created. Log in with your mobile number and password.": "ఖాతా సృష్టించబడింది. మీ మొబైల్ నంబర్ మరియు పాస్‌వర్డ్‌తో లాగిన్ చేయండి.",
+  "Create your account in a minute. Choose a plan and pay online to start.": "ఒక నిమిషంలో మీ ఖాతా సృష్టించండి. ప్రారంభించడానికి ప్లాన్ ఎంచుకుని ఆన్‌లైన్‌లో చెల్లించండి.",
+  "You will log in with this mobile number.": "మీరు ఈ మొబైల్ నంబర్‌తో లాగిన్ చేస్తారు.",
+  "At least 8 characters": "కనీసం 8 అక్షరాలు",
+  "Password again": "పాస్‌వర్డ్ మళ్లీ",
+  "Create account": "ఖాతా సృష్టించండి",
+  "This mobile number already has an LCO Desk account. Log in, or contact LCO Desk if you forgot the password.": "ఈ మొబైల్ నంబర్‌కు ఇప్పటికే LCO Desk ఖాతా ఉంది. లాగిన్ చేయండి, లేదా పాస్‌వర్డ్ మర్చిపోతే LCO Desk ను సంప్రదించండి.",
+  "Choose a plan and pay to start using LCO Desk.": "LCO Desk ఉపయోగించడం ప్రారంభించడానికి ప్లాన్ ఎంచుకుని చెల్లించండి.",
+  "Your plan: ₹{{amount}} / month for up to {{max}} customers, with {{sms}} SMS included every month.": "మీ ప్లాన్: నెలకు ₹{{amount}}, {{max}} కస్టమర్ల వరకు, ప్రతి నెలా {{sms}} SMS తో.",
+  "Choose plan and pay": "ప్లాన్ ఎంచుకుని చెల్లించండి"
 }

@@ -48,7 +48,10 @@ function SubscriptionBadge({ org, tr }: { org: Organization; tr: Lt }) {
     const days = org.daysLeft;
     let text = tr('Active');
     let tone = 'bg-green-50 text-green-700 border-green-200';
-    if (state === 'expired') {
+    if (org.awaitingFirstPayment) {
+        text = tr('Waiting for payment');
+        tone = 'bg-blue-50 text-blue-700 border-blue-200';
+    } else if (state === 'expired') {
         text = tr('Expired');
         tone = 'bg-red-50 text-red-700 border-red-200';
     } else if (state === 'not_started') {

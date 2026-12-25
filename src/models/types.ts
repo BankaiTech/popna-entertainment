@@ -94,6 +94,8 @@ export interface Organization {
   plansUsed?: number;
   /** Computed by the server using the Indian date */
   subscriptionState?: SubscriptionState;
+  /** Signed up on lcodesk.in by themselves, first plan not paid yet. */
+  awaitingFirstPayment?: boolean;
   daysLeft?: number | null;
   /** Owner's login username (app owner only) */
   ownerLogin?: string | null;

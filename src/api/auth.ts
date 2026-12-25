@@ -31,6 +31,8 @@ export interface AuthUser {
     start: string | null;
     end: string | null;
     daysLeft: number | null;
+    /** Signed up by themselves and not paid yet: show "choose a plan to start". */
+    awaitingFirstPayment?: boolean;
   } | null;
 }
 

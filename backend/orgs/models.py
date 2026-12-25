@@ -66,6 +66,9 @@ class Organization(TimeStampedModel):
     # the subscription stops at midnight IST after it. Empty end date = no expiry.
     subscription_start = models.DateField(null=True, blank=True)
     subscription_end = models.DateField(null=True, blank=True)
+    # Signed up on lcodesk.in by themselves (orgs/self_signup.py): locked until the first plan payment, which
+    # clears this. Still set after 7 days = never paid: the account is deleted (run_scheduler).
+    awaiting_first_payment = models.BooleanField(default=False, db_index=True)
     allowed_modules = models.JSONField(default=default_modules, blank=True)
     allowed_settings_tabs = models.JSONField(default=default_settings_tabs, blank=True)
     # Plan limits set by the platform admin. Empty = unlimited.

@@ -91,7 +91,7 @@ function isCustomerSession(): boolean {
 apiClient.interceptors.request.use((config) => {
   // A customer token only works on /customer/*. Never send it to a staff URL: the server answers 401
   // and that would log the customer out (this is what happened when changing the language).
-  if (isCustomerSession() && !/^\/?(customer\/|auth\/login|signup-requests)/.test(config.url ?? '')) {
+  if (isCustomerSession() && !/^\/?(customer\/|auth\/login|signup-requests|signup\/account)/.test(config.url ?? '')) {
     config.adapter = async () => {
       throw new axios.AxiosError('Not available in the customer app.', 'ERR_CUSTOMER_SCOPE', config);
     };
@@ -99,7 +99,7 @@ apiClient.interceptors.request.use((config) => {
   }
   const token = getAccessToken();
   // The public sign-up form is sent without login; an old expired token would only get it rejected.
-  const publicSignup = (config.method ?? 'get').toLowerCase() === 'post' && /\/signup-requests\/?$/.test(config.url ?? '');
+  const publicSignup = (config.method ?? 'get').toLowerCase() === 'post' && /\/(signup-requests|signup\/account)\/?$/.test(config.url ?? '');
   if (token && !publicSignup) {
     config.headers['Authorization'] = `Bearer ${token}`;
   }

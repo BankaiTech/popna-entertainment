@@ -79,6 +79,24 @@ export const signupRequestsApi = {
     });
   },
 
+  /** Self sign-up: makes the operator account + owner login (mobile number), locked until the first payment.
+   * Returns the login name. Errors come back as {mobile: [...]} / {password: [...]}. */
+  createAccount: async (form: SignupForm, password: string): Promise<{ username: string }> => {
+    const r = await apiClient.post('/signup/account', {
+      name: form.name,
+      mobile: form.mobile,
+      email: form.email,
+      business_name: form.businessName,
+      city: form.city,
+      service: form.service,
+      customer_count: form.customerCount,
+      language: form.language,
+      password,
+      website: form.website ?? '',
+    });
+    return { username: String(r.data?.username ?? form.mobile) };
+  },
+
   /** App owner only. */
   getAll: async (): Promise<SignupRequest[]> => {
     if (isMockMode()) return [...demoRows].sort((a, b) => b.id - a.id);

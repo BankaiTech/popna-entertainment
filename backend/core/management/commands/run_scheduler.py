@@ -32,7 +32,10 @@ def _purge_locations():
     from core.models import WhatsAppDelivery
 
     WhatsAppDelivery.objects.filter(created_at__lt=timezone.now() - timedelta(days=90)).delete()
-    return "ok"
+    from orgs.self_signup import delete_unpaid_signups
+
+    deleted = delete_unpaid_signups()
+    return f"ok, {deleted} unpaid sign-ups deleted" if deleted else "ok"
 
 
 def daily_jobs():

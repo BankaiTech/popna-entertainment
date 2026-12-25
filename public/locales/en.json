@@ -3228,5 +3228,22 @@
   "Privacy policy": "Privacy policy",
   "Delete my data": "Delete my data",
   "Renewing the plan and buying SMS are not available in this app.": "Renewing the plan and buying SMS are not available in this app.",
-  "Your LCO Desk plan has ended. Contact LCO Desk to continue.": "Your LCO Desk plan has ended. Contact LCO Desk to continue."
+  "Your LCO Desk plan has ended. Contact LCO Desk to continue.": "Your LCO Desk plan has ended. Contact LCO Desk to continue.",
+  "Waiting for payment": "Waiting for payment",
+  "Welcome to LCO Desk!": "Welcome to LCO Desk!",
+  "Your account is ready. Contact LCO Desk to start.": "Your account is ready. Contact LCO Desk to start.",
+  "Your account is ready. Choose a plan and pay online: it opens as soon as the payment goes through.": "Your account is ready. Choose a plan and pay online: it opens as soon as the payment goes through.",
+  "Password must be at least 8 characters": "Password must be at least 8 characters",
+  "The two passwords are not the same": "The two passwords are not the same",
+  "Account created. Log in with your mobile number and password.": "Account created. Log in with your mobile number and password.",
+  "Create your account in a minute. Choose a plan and pay online to start.": "Create your account in a minute. Choose a plan and pay online to start.",
+  "You will log in with this mobile number.": "You will log in with this mobile number.",
+  "Password": "Password",
+  "At least 8 characters": "At least 8 characters",
+  "Password again": "Password again",
+  "Create account": "Create account",
+  "This mobile number already has an LCO Desk account. Log in, or contact LCO Desk if you forgot the password.": "This mobile number already has an LCO Desk account. Log in, or contact LCO Desk if you forgot the password.",
+  "Choose a plan and pay to start using LCO Desk.": "Choose a plan and pay to start using LCO Desk.",
+  "Your plan: ₹{{amount}} / month for up to {{max}} customers, with {{sms}} SMS included every month.": "Your plan: ₹{{amount}} / month for up to {{max}} customers, with {{sms}} SMS included every month.",
+  "Choose plan and pay": "Choose plan and pay"
 }

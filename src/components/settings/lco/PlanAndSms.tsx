@@ -103,7 +103,9 @@ export function RenewSection({ plan }: { plan: MyPlan; onChanged?: () => void })
     : (plan.subscription.renewalOptions ?? []).find((o) => o.months === 1);
   const canRenew = pp?.basis === 'customers' || (plan.subscription.renewalOptions ?? []).length > 0;
   const state = plan.subscription.state;
-  const stateLabel = state === 'expired' ? tr('Expired') : state === 'not_started' ? tr('Not started') : tr('Active');
+  const firstPayment = !!plan.subscription.awaitingFirstPayment;
+  const stateLabel = firstPayment ? tr('Waiting for payment')
+    : state === 'expired' ? tr('Expired') : state === 'not_started' ? tr('Not started') : tr('Active');
 
   return (
     <Section icon={CalendarClock} title={tr('LCO Desk subscription')}>
@@ -112,9 +114,10 @@ export function RenewSection({ plan }: { plan: MyPlan; onChanged?: () => void })
         <Row label={tr('Status')} value={
           <span className={cn('px-2 py-0.5 rounded-full text-xs font-medium',
             state === 'active' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300'
+              : firstPayment ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300'
               : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300')}>{stateLabel}</span>
         } />
-        <Row label={tr('Valid till')} value={plan.subscription.end ? formatDateIN(plan.subscription.end) : '-'} />
+        {!firstPayment && <Row label={tr('Valid till')} value={plan.subscription.end ? formatDateIN(plan.subscription.end) : '-'} />}
         {plan.subscription.daysLeft != null && plan.subscription.daysLeft >= 0 && (
           <Row label={tr('Days left')} value={plan.subscription.daysLeft} />
         )}
@@ -126,7 +129,7 @@ export function RenewSection({ plan }: { plan: MyPlan; onChanged?: () => void })
               <Row label={tr('Your plan')} value={tr('Up to {{n}} customers', { n: pp.planCustomers.toLocaleString('en-IN') })} />
             )}
             <Row label={tr('Active customers')} value={pp.activeCustomers.toLocaleString('en-IN')} />
-            <Row label={tr('SMS included every month')} value={pp.smsIncluded.toLocaleString('en-IN')} />
+            {!firstPayment && <Row label={tr('SMS included every month')} value={pp.smsIncluded.toLocaleString('en-IN')} />}
           </>
         )}
         <Row label={tr('Your ID')} value={<span className="font-mono">{plan.organizationId}</span>} />
@@ -138,7 +141,8 @@ export function RenewSection({ plan }: { plan: MyPlan; onChanged?: () => void })
             ? tr('You now have {{n}} customers; your plan covers {{max}}. From your next renewal: ₹{{amount}} / month with {{sms}} SMS included every month.', {
               n: pp.activeCustomers.toLocaleString('en-IN'), max: (pp.planCustomers ?? 0).toLocaleString('en-IN'),
               amount: Number(pp.nextMonthly).toLocaleString('en-IN'), sms: pp.nextSms.toLocaleString('en-IN') })
-            : tr('From your next renewal: ₹{{amount}} / month for up to {{max}} customers, with {{sms}} SMS included every month.', {
+            : tr(firstPayment ? 'Your plan: ₹{{amount}} / month for up to {{max}} customers, with {{sms}} SMS included every month.'
+              : 'From your next renewal: ₹{{amount}} / month for up to {{max}} customers, with {{sms}} SMS included every month.', {
               amount: Number(pp.nextMonthly).toLocaleString('en-IN'), max: pp.nextPlanCustomers.toLocaleString('en-IN'),
               sms: pp.nextSms.toLocaleString('en-IN') })}
         </p>
@@ -153,7 +157,7 @@ export function RenewSection({ plan }: { plan: MyPlan; onChanged?: () => void })
         <StoreAppNotice />
       ) : canRenew ? (
         <Link to="/renew" className="flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
-          <RefreshCw className="w-4 h-4" aria-hidden /> {tr('Renew')}
+          <RefreshCw className="w-4 h-4" aria-hidden /> {firstPayment ? tr('Choose plan and pay') : tr('Renew')}
           <span className="hidden sm:inline font-normal opacity-90">· {tr('Pick a plan and pay')}</span>
         </Link>
       ) : (

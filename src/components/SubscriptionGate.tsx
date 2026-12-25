@@ -7,7 +7,7 @@
  */
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CalendarX2 } from 'lucide-react';
+import { CalendarX2, PartyPopper } from 'lucide-react';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useOrganizationStore } from '@/store/useOrganizationStore';
 import { authApi } from '@/api/auth';
@@ -43,6 +43,8 @@ export function SubscriptionGate({ children }: { children: React.ReactNode }) {
   const [secondsLeft, setSecondsLeft] = useState(REDIRECT_SECONDS);
   // Owner whose subscription ended: show renewal (pay by UPI) here instead of logging out.
   const [renewPlan, setRenewPlan] = useState<MyPlan | null>(null);
+  // Self sign-up not paid yet: a welcome screen, not "ended".
+  const [firstPayment, setFirstPayment] = useState(false);
   const canRenew = !isMockMode() && role === 'admin' && blocked?.state === 'expired';
   useEffect(() => {
     if (!canRenew) return;
@@ -84,6 +86,7 @@ export function SubscriptionGate({ children }: { children: React.ReactNode }) {
           const sub = (await authApi.me()).subscription;
           if (sub) {
             ({ state, start, end } = sub);
+            setFirstPayment(!!sub.awaitingFirstPayment);
           }
         } catch {
           // Network problem: don't block here. The server still refuses every API call if expired.
@@ -128,14 +131,28 @@ export function SubscriptionGate({ children }: { children: React.ReactNode }) {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-950 p-4 sm:p-6">
         <div className="max-w-2xl mx-auto space-y-4">
-          <div className="rounded-2xl border border-red-200 dark:border-red-900 bg-white dark:bg-gray-900 p-5 text-center space-y-2">
-            <CalendarX2 className="w-10 h-10 mx-auto text-red-500" />
-            <h1 className="text-lg font-bold text-gray-900 dark:text-gray-100">{tr('Subscription ended')}</h1>
-            <p className="text-sm text-gray-600 dark:text-gray-300">
-              {isStoreApp()
-                ? tr('Your LCO Desk plan has ended. Contact LCO Desk to continue.')
-                : tr('Renew below. After LCO Desk approves your payment, log in again to continue.')}
-            </p>
+          <div className={`rounded-2xl border ${firstPayment ? 'border-blue-200 dark:border-blue-900' : 'border-red-200 dark:border-red-900'} bg-white dark:bg-gray-900 p-5 text-center space-y-2`}>
+            {firstPayment ? (
+              <>
+                <PartyPopper className="w-10 h-10 mx-auto text-blue-600" />
+                <h1 className="text-lg font-bold text-gray-900 dark:text-gray-100">{tr('Welcome to LCO Desk!')}</h1>
+                <p className="text-sm text-gray-600 dark:text-gray-300">
+                  {isStoreApp()
+                    ? tr('Your account is ready. Contact LCO Desk to start.')
+                    : tr('Your account is ready. Choose a plan and pay online: it opens as soon as the payment goes through.')}
+                </p>
+              </>
+            ) : (
+              <>
+                <CalendarX2 className="w-10 h-10 mx-auto text-red-500" />
+                <h1 className="text-lg font-bold text-gray-900 dark:text-gray-100">{tr('Subscription ended')}</h1>
+                <p className="text-sm text-gray-600 dark:text-gray-300">
+                  {isStoreApp()
+                    ? tr('Your LCO Desk plan has ended. Contact LCO Desk to continue.')
+                    : tr('Renew below. After LCO Desk approves your payment, log in again to continue.')}
+                </p>
+              </>
+            )}
           </div>
           <div className="rounded-2xl bg-white dark:bg-gray-900 p-1">
             <RenewSection plan={renewPlan} onChanged={reloadPlan} />
