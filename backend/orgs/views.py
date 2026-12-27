@@ -150,6 +150,15 @@ class OrganizationViewSet(viewsets.ModelViewSet):
         audit(request.user, "owner_password_reset", org, username=owner.username)
         return Response({"username": owner.username, "password": password})
 
+    @action(detail=True, methods=["post"], url_path="support-view",
+            permission_classes=[role_in(Roles.PLATFORM_ADMIN)])
+    def support_view(self, request, pk=None):
+        """POST: a 30-minute read-only login to this operator's owner account, for LCO Desk support.
+        The owner's password and sessions are not touched; the visit is listed for the owner."""
+        from .support_view import issue
+
+        return Response(issue(self.get_object(), request.user))
+
     @action(detail=True, methods=["patch"], url_path="status", permission_classes=[role_in(Roles.PLATFORM_ADMIN)])
     def set_status(self, request, pk=None):
         """PATCH /api/organizations/{id}/status {"status": "suspended"} — app owner only."""

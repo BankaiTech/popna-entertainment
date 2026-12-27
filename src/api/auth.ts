@@ -25,6 +25,8 @@ export interface AuthUser {
   saPermissions?: SAPermissionKey[] | null;
   /** App language to open in after login ('' = keep the device's choice). */
   language?: string;
+  /** Set only in the app owner's read-only "View as operator" tab. */
+  supportView?: { by: string; expiresAt: number } | null;
   /** Operator users only. Checked when the dashboard opens. */
   subscription?: {
     state: 'active' | 'expired' | 'not_started';
@@ -55,6 +57,7 @@ function mapAuthUser(raw: Record<string, unknown>): AuthUser {
     superAdminRole: (user.superAdminRole as SuperAdminRole | null) ?? null,
     saPermissions: (user.saPermissions as SAPermissionKey[] | null) ?? null,
     subscription: (user.subscription as AuthUser['subscription']) ?? null,
+    supportView: (user.supportView as AuthUser['supportView']) ?? null,
     language: String(user.language ?? ''),
   };
 }

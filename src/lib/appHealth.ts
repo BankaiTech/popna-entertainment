@@ -4,6 +4,7 @@
  * Privacy: only the address (server strips the query and numbers again), a fixed error label
  * ("timeout", "network", "HTTP 502"), timings and connection quality. Never request or response bodies.
  */
+import { authGet } from '@/lib/authStorage';
 import { env } from './env';
 
 const KEY = 'lcodesk_issue_queue';
@@ -93,7 +94,7 @@ export function failureLabel(e: { code?: string; message?: string; response?: { 
 
 function token(): string | undefined {
   try {
-    const a = JSON.parse(localStorage.getItem('auth-storage') || 'null') as { state?: { token?: string }; token?: string } | null;
+    const a = JSON.parse(authGet('auth-storage') || 'null') as { state?: { token?: string }; token?: string } | null;
     return a?.state?.token ?? a?.token;
   } catch { return undefined; }
 }

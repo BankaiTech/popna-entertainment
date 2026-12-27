@@ -46,6 +46,7 @@ import SuperAdminUsers from './pages/superadmin/Users';
 import AppHealth from './pages/superadmin/AppHealth';
 import PayStickers from './pages/superadmin/PayStickers';
 import Login from './pages/Login';
+import SupportView from './pages/SupportView';
 import CustomerDashboard from './pages/customer/Dashboard';
 import CustomerHistory from './pages/customer/History';
 import CustomerComplaints from './pages/customer/Complaints';
@@ -95,6 +96,8 @@ function App() {
 
         {/* Single Login - admin/employee/customer determined by credentials */}
         <Route path="/login" element={<Login />} />
+        {/* App owner's read-only "View as operator" tab */}
+        <Route path="/support-view" element={<SupportView />} />
 
         {/* Customer app (mobile + box number login) */}
         <Route path="/customer/login" element={<CustomerLogin />} />

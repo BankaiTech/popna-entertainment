@@ -21,6 +21,7 @@ import LanguageSwitcher from '@/components/LanguageSwitcher';
 import ThemeSwitcher from '@/components/ThemeSwitcher';
 import Logo from '@/components/Logo';
 import OfflineSyncBar from '@/components/OfflineSyncBar';
+import SupportViewBanner from '@/components/support/SupportViewBanner';
 import DutyTracker from '@/components/duty/DutyTracker';
 import GlobalCustomerSearch from '@/components/GlobalCustomerSearch';
 import type { ModuleKey } from '@/models/types';
@@ -290,6 +291,7 @@ const AdminLayout = () => {
 
         {/* ── Main Content ── */}
         <main className="flex-1 min-w-0 flex flex-col sm:ml-56">
+          <SupportViewBanner />
           <div className="flex-1 overflow-auto p-3 sm:p-5 pb-20 sm:pb-5">
             {/* Payments collected with no internet: sent when the signal is back */}
             <OfflineSyncBar />

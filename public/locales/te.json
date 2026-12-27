@@ -3635,5 +3635,21 @@
   "Taken back (faulty)": "తిరిగి తీసుకున్నారు (పాడైంది)",
   "Given to staff": "సిబ్బందికి ఇచ్చారు",
   "Marked faulty": "పాడైందిగా గుర్తించారు",
-  "Details changed": "వివరాలు మార్చారు"
+  "Details changed": "వివరాలు మార్చారు",
+  "View as operator": "ఆపరేటర్‌గా చూడండి",
+  "Open this operator read-only for 30 minutes. Their password is not changed.": "ఈ ఆపరేటర్‌ను 30 నిమిషాలు చూడటానికి మాత్రమే తెరవండి. వారి పాస్‌వర్డ్ మారదు.",
+  "Allow pop-ups for this site, then try again.": "ఈ సైట్‌కు పాప్-అప్‌లను అనుమతించి, మళ్ళీ ప్రయత్నించండి.",
+  "Opening the operator account (read-only)…": "ఆపరేటర్ ఖాతా తెరుస్తోంది (చూడటానికి మాత్రమే)…",
+  "This support link has expired or was already used. Open it again from Superadmin → Organizations.": "ఈ సపోర్ట్ లింక్ గడువు ముగిసింది లేదా ఇప్పటికే వాడబడింది. Superadmin → Organizations నుండి మళ్ళీ తెరవండి.",
+  "Support view ended": "సపోర్ట్ వ్యూ ముగిసింది",
+  "You can close this tab. Your Superadmin login in other tabs is not affected.": "మీరు ఈ ట్యాబ్‌ను మూసివేయవచ్చు. ఇతర ట్యాబ్‌లలో మీ Superadmin లాగిన్ ప్రభావితం కాదు.",
+  "LCO Desk support view": "LCO Desk సపోర్ట్ వ్యూ",
+  "Read-only": "చూడటానికి మాత్రమే",
+  "{{n}} min left": "{{n}} నిమి. మిగిలి ఉంది",
+  "Exit": "నిష్క్రమించు",
+  "LCO Desk support visits": "LCO Desk సపోర్ట్ సందర్శనలు",
+  "When LCO Desk support opened your account to help you. Support can only look; nothing can be changed, and your password is never used.": "మీకు సహాయం చేయడానికి LCO Desk సపోర్ట్ మీ ఖాతాను తెరిచిన సమయాలు. సపోర్ట్ చూడగలదు మాత్రమే; ఏదీ మార్చలేరు, మీ పాస్‌వర్డ్ ఎప్పుడూ వాడబడదు.",
+  "No visits yet.": "ఇంకా సందర్శనలు లేవు.",
+  "{{n}} min": "{{n}} నిమి.",
+  "Support view is read-only. Nothing can be changed from here.": "సపోర్ట్ వ్యూ చూడటానికి మాత్రమే. ఇక్కడి నుండి ఏదీ మార్చలేరు."
 }

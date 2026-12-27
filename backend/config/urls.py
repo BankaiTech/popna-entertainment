@@ -16,7 +16,7 @@ from portal import views as portal
 from billing.views import BillViewSet, PaymentViewSet
 from core import whatsapp_webhook
 from network import views as network_views
-from orgs import deletion, self_signup
+from orgs import deletion, self_signup, support_view
 from core.views import dashboard_stats, health
 from core.client_issues import client_issues
 from customers.views import AreaViewSet, CustomerViewSet, PlanViewSet, ProviderViewSet, cutoff_list
@@ -79,6 +79,7 @@ api = [
     path("signup/account", self_signup.create_account),
     # Delete an operator account (store rule): owner asks, platform admin completes
     path("account/deletion", deletion.my_deletion),
+    path("account/support-visits", support_view.my_support_visits),
     path("platform/deletion-requests", deletion.deletion_requests),
     path("platform/deletion-requests/<int:pk>/complete", deletion.complete_deletion),
     path("whatsapp/deliveries", summary_views.whatsapp_deliveries),

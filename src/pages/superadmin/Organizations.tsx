@@ -6,7 +6,7 @@ import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import NewCredentialInput from '@/components/ui/NewCredentialInput';
 import Select from '@/components/ui/Select';
-import { Plus, Building2, Check, Settings, Pencil, KeyRound, Trash2, Copy } from 'lucide-react';
+import { Plus, Building2, Check, Settings, Pencil, KeyRound, Trash2, Copy, Eye } from 'lucide-react';
 import { useLt, type Lt } from '@/lib/lt';
 import { Dialog, DialogHeader, DialogBody, DialogFooter } from '@/components/ui/Dialog';
 import { organizationsApi } from '@/api/organizations';
@@ -157,6 +157,21 @@ const Organizations = () => {
     useEffect(() => {
         load();
     }, []);
+
+    /** Read-only look at this operator in a new tab. The tab is opened at once (before the network call) so the
+     *  browser doesn't block it as a pop-up; it gets its own login and this Superadmin login stays as it is. */
+    const viewAsOperator = async (org: Organization) => {
+        const tab = window.open('about:blank', '_blank');
+        try {
+            const { access } = await organizationsApi.supportView(org.id);
+            if (!tab) { showError(tr('Allow pop-ups for this site, then try again.')); return; }
+            tab.opener = null;
+            tab.location.href = `/support-view/#t=${access}`;
+        } catch (err) {
+            tab?.close();
+            showError(err instanceof Error ? err.message : tr('Something went wrong'));
+        }
+    };
 
     const run = async (action: () => Promise<unknown>, success: string) => {
         setSaving(true);
@@ -373,6 +388,11 @@ const Organizations = () => {
                                             <option value="disabled">{tr('Disabled')}</option>
                                             <option value="suspended">{tr('Suspended')}</option>
                                         </Select>
+                                        <Button variant="outline" size="sm" className="text-xs h-8" disabled={saving}
+                                            title={tr('Open this operator read-only for 30 minutes. Their password is not changed.')}
+                                            onClick={() => viewAsOperator(org)}>
+                                            <Eye className="w-3 h-3 mr-1" /> {tr('View as operator')}
+                                        </Button>
                                         <Button variant="outline" size="sm" className="text-xs h-8" onClick={() => setResetOrg(org)}>
                                             <KeyRound className="w-3 h-3 mr-1" /> {tr('Reset password')}
                                         </Button>

@@ -3314,5 +3314,21 @@
   "Taken back (faulty)": "Taken back (faulty)",
   "Given to staff": "Given to staff",
   "Marked faulty": "Marked faulty",
-  "Details changed": "Details changed"
+  "Details changed": "Details changed",
+  "View as operator": "View as operator",
+  "Open this operator read-only for 30 minutes. Their password is not changed.": "Open this operator read-only for 30 minutes. Their password is not changed.",
+  "Allow pop-ups for this site, then try again.": "Allow pop-ups for this site, then try again.",
+  "Opening the operator account (read-only)…": "Opening the operator account (read-only)…",
+  "This support link has expired or was already used. Open it again from Superadmin → Organizations.": "This support link has expired or was already used. Open it again from Superadmin → Organizations.",
+  "Support view ended": "Support view ended",
+  "You can close this tab. Your Superadmin login in other tabs is not affected.": "You can close this tab. Your Superadmin login in other tabs is not affected.",
+  "LCO Desk support view": "LCO Desk support view",
+  "Read-only": "Read-only",
+  "{{n}} min left": "{{n}} min left",
+  "Exit": "Exit",
+  "LCO Desk support visits": "LCO Desk support visits",
+  "When LCO Desk support opened your account to help you. Support can only look; nothing can be changed, and your password is never used.": "When LCO Desk support opened your account to help you. Support can only look; nothing can be changed, and your password is never used.",
+  "No visits yet.": "No visits yet.",
+  "{{n}} min": "{{n}} min",
+  "Support view is read-only. Nothing can be changed from here.": "Support view is read-only. Nothing can be changed from here."
 }

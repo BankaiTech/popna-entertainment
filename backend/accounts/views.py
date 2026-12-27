@@ -99,7 +99,13 @@ def me_view(request):
             return Response({"language": "Unknown language."}, status=status.HTTP_400_BAD_REQUEST)
         request.user.language = lang
         request.user.save(update_fields=["language"])
-    return Response(MeSerializer(request.user).data)
+    data = MeSerializer(request.user).data
+    by = request.auth.get("support_by") if request.auth is not None else None
+    if by is not None:  # "View as operator" (orgs/support_view.py): the app shows a read-only banner
+        admin = User.objects.filter(pk=by).first()
+        data["support_view"] = {"by": admin.display_name if admin else "LCO Desk support",
+                                "expires_at": request.auth.get("exp")}
+    return Response(data)
 
 
 class UserViewSet(viewsets.ModelViewSet):

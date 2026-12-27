@@ -3635,5 +3635,21 @@
   "Taken back (faulty)": "തിരികെ വാങ്ങി (കേടായത്)",
   "Given to staff": "സ്റ്റാഫിന് നൽകി",
   "Marked faulty": "കേടായതായി അടയാളപ്പെടുത്തി",
-  "Details changed": "വിവരങ്ങൾ മാറ്റി"
+  "Details changed": "വിവരങ്ങൾ മാറ്റി",
+  "View as operator": "ഓപ്പറേറ്ററായി കാണുക",
+  "Open this operator read-only for 30 minutes. Their password is not changed.": "ഈ ഓപ്പറേറ്ററെ 30 മിനിറ്റ് കാണാൻ മാത്രം തുറക്കുക. അവരുടെ പാസ്‌വേഡ് മാറില്ല.",
+  "Allow pop-ups for this site, then try again.": "ഈ സൈറ്റിന് പോപ്പ്-അപ്പുകൾ അനുവദിച്ച് വീണ്ടും ശ്രമിക്കുക.",
+  "Opening the operator account (read-only)…": "ഓപ്പറേറ്റർ അക്കൗണ്ട് തുറക്കുന്നു (കാണാൻ മാത്രം)…",
+  "This support link has expired or was already used. Open it again from Superadmin → Organizations.": "ഈ സപ്പോർട്ട് ലിങ്കിന്റെ കാലാവധി കഴിഞ്ഞു അല്ലെങ്കിൽ ഇതിനകം ഉപയോഗിച്ചു. Superadmin → Organizations ൽ നിന്ന് വീണ്ടും തുറക്കുക.",
+  "Support view ended": "സപ്പോർട്ട് വ്യൂ അവസാനിച്ചു",
+  "You can close this tab. Your Superadmin login in other tabs is not affected.": "നിങ്ങൾക്ക് ഈ ടാബ് അടയ്ക്കാം. മറ്റ് ടാബുകളിലെ നിങ്ങളുടെ Superadmin ലോഗിൻ ബാധിക്കില്ല.",
+  "LCO Desk support view": "LCO Desk സപ്പോർട്ട് വ്യൂ",
+  "Read-only": "കാണാൻ മാത്രം",
+  "{{n}} min left": "{{n}} മിനിറ്റ് ബാക്കി",
+  "Exit": "പുറത്തുകടക്കുക",
+  "LCO Desk support visits": "LCO Desk സപ്പോർട്ട് സന്ദർശനങ്ങൾ",
+  "When LCO Desk support opened your account to help you. Support can only look; nothing can be changed, and your password is never used.": "നിങ്ങളെ സഹായിക്കാൻ LCO Desk സപ്പോർട്ട് നിങ്ങളുടെ അക്കൗണ്ട് തുറന്ന സമയങ്ങൾ. സപ്പോർട്ടിന് കാണാൻ മാത്രമേ കഴിയൂ; ഒന്നും മാറ്റാനാകില്ല, നിങ്ങളുടെ പാസ്‌വേഡ് ഒരിക്കലും ഉപയോഗിക്കില്ല.",
+  "No visits yet.": "ഇതുവരെ സന്ദർശനങ്ങളില്ല.",
+  "{{n}} min": "{{n}} മിനിറ്റ്",
+  "Support view is read-only. Nothing can be changed from here.": "സപ്പോർട്ട് വ്യൂ കാണാൻ മാത്രമാണ്. ഇവിടെ നിന്ന് ഒന്നും മാറ്റാനാകില്ല."
 }

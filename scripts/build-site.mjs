@@ -378,13 +378,13 @@ sm.push('</urlset>');
 fs.writeFileSync(path.join(DIST, 'sitemap.xml'), sm.join('\n'));
 fs.writeFileSync(path.join(DIST, 'robots.txt'), [
   'User-agent: *', 'Allow: /',
-  ...['/admin', '/superadmin', '/customer', '/login', '/renew', '/r/', '/p/', '/o/', '/app.html', '/api/'].map((p) => `Disallow: ${p}`),
+  ...['/admin', '/superadmin', '/customer', '/login', '/renew', '/r/', '/p/', '/o/', '/app.html', '/api/', '/support-view'].map((p) => `Disallow: ${p}`),
   '', `Sitemap: ${BASE}/sitemap.xml`, '',
 ].join('\n'));
 
 // App entry pages as real files, so they answer 200 instead of S3's "not found" fallback (status 404 with the app
 // inside). Browsers don't mind; Play Store / PWABuilder checks and the Android app's start page (/login) do.
-for (const route of ['login', 'customer/login']) {
+for (const route of ['login', 'customer/login', 'support-view']) {
   const file = path.join(DIST, route, 'index.html');
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.copyFileSync(path.join(DIST, 'app.html'), file);

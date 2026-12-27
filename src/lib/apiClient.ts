@@ -5,6 +5,7 @@
  * Prod: VITE_API_BASE_URL=https://<your-api-domain>/api
  */
 
+import { authGet, authSet, authRemove, isSupportTab, endSupportView } from '@/lib/authStorage';
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios';
 import { env } from './env';
 import { GPS_HELP } from './geo';
@@ -29,7 +30,7 @@ type StoredAuth = {
 
 function readAuth(): StoredAuth | null {
   try {
-    const raw = localStorage.getItem('auth-storage');
+    const raw = authGet('auth-storage');
     return raw ? (JSON.parse(raw) as StoredAuth) : null;
   } catch {
     return null;
@@ -49,16 +50,17 @@ function getRefreshToken(): string | undefined {
 function saveTokens(access: string, refresh?: string) {
   const a = readAuth() ?? {};
   const next = { ...a, token: access, ...(refresh ? { refreshToken: refresh } : {}) };
-  localStorage.setItem('auth-storage', JSON.stringify(next));
+  authSet('auth-storage', JSON.stringify(next));
 }
 
 function clearAuthAndGoToLogin() {
+  if (isSupportTab()) { endSupportView(); return; }  // support view time is up: never show a login form there
   const a = readAuth();
   // Also by the page: two calls can fail together, and the second one finds the session already cleared.
   const wasCustomer = (a?.state?.role ?? a?.role) === 'customer' || window.location.pathname.startsWith('/customer');
-  localStorage.removeItem('auth-storage');
+  authRemove('auth-storage');
   localStorage.removeItem('customer_auth');
-  localStorage.removeItem('current_org_id');
+  authRemove('current_org_id');
   const loginPage = wasCustomer ? '/customer/login' : '/login';  // customers have their own login page
   if (window.location.pathname !== loginPage) {
     window.location.replace(loginPage);

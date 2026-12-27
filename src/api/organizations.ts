@@ -210,6 +210,12 @@ export const organizationsApi = {
         return unwrapApiData<{ username: string; password: string }>(response);
     },
 
+    /** App owner: a 30-minute read-only login to this operator's owner account (no password change). */
+    supportView: async (id: string): Promise<{ access: string; username: string; minutes: number }> => {
+        const response = await apiClient.post(`${endpoints.organizations}/${id}/support-view`, {});
+        return unwrapApiData<{ access: string; username: string; minutes: number }>(response);
+    },
+
     renewSubscription: async (id: string, months = 1): Promise<Organization | null> => {
         if (isMockMode()) {
             const index = organizations.findIndex((org) => org.id === id);

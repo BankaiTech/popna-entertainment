@@ -1,4 +1,5 @@
 // Client folder removed - SaaS multi-tenant architecture used
+import { authGet, authSet, authRemove, isSupportTab, endSupportView } from '@/lib/authStorage';
 import { dropPushOnLogout } from '@/lib/pushLogout';
 import { setLanguage } from '@/i18n';
 import { create } from 'zustand';
@@ -33,6 +34,10 @@ interface AuthState {
   customerLogin: (mobile: string, boxNumber: string) => Promise<{ success: boolean; message?: string }>;
   logout: () => void;
   initialize: () => void;
+  /** App owner's "View as operator" tab: log in with the read-only support token. */
+  enterSupportView: (access: string) => Promise<boolean>;
+  /** Shown as a banner; null in normal logins. */
+  supportView: { by: string; expiresAt: number } | null;
   hasSAPermission: (key: SAPermissionKey) => boolean;
 }
 
@@ -43,7 +48,7 @@ const loadAuthFromStorage = () => {
     const customerMobile = localStorage.getItem('customer_mobile');
 
     // Old demo-only customer session keys (before the real customer app). Mock mode only.
-    if (env.USE_MOCK_API && customerAuth === 'true' && customerId && customerMobile && !localStorage.getItem('auth-storage')) {
+    if (env.USE_MOCK_API && customerAuth === 'true' && customerId && customerMobile && !authGet('auth-storage')) {
       return {
         isAuthenticated: true,
         role: 'customer' as UserRole,
@@ -59,7 +64,7 @@ const loadAuthFromStorage = () => {
       };
     }
 
-    const stored = localStorage.getItem('auth-storage');
+    const stored = authGet('auth-storage');
     if (stored) {
       const parsed = JSON.parse(stored);
       if (parsed.role === 'customer' && parsed.customerId && !parsed.customerMobile) {
@@ -96,9 +101,9 @@ const saveAuthToStorage = (state: {
       if (state.customerMobile) {
         localStorage.setItem('customer_mobile', state.customerMobile);
       }
-      localStorage.setItem('auth-storage', JSON.stringify(state));
+      authSet('auth-storage', JSON.stringify(state));
     } else {
-      localStorage.setItem('auth-storage', JSON.stringify(state));
+      authSet('auth-storage', JSON.stringify(state));
       localStorage.removeItem('customer_auth');
       localStorage.removeItem('customer_id');
       localStorage.removeItem('customer_mobile');
@@ -126,7 +131,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     if (!env.USE_MOCK_API) {
       try {
         const tokens = await authApi.login({ username, password });
-        localStorage.setItem('auth-storage', JSON.stringify({ token: tokens.access }));
+        authSet('auth-storage', JSON.stringify({ token: tokens.access }));
 
         const me = await authApi.me();
         // Open the app in this person's language (set by the owner / app owner, or picked by them).
@@ -151,7 +156,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         set(newState);
         saveAuthToStorage(newState);
         if (newState.organizationId) {
-          localStorage.setItem('current_org_id', newState.organizationId);
+          authSet('current_org_id', newState.organizationId);
         }
         loginFailStatus = 0;
         return true;
@@ -210,8 +215,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   customerLogin: async (mobile: string, boxNumber: string) => {
     try {
       // Drop any old staff session first so its token is never sent with the customer one.
-      localStorage.removeItem('auth-storage');
-      localStorage.removeItem('current_org_id');
+      authRemove('auth-storage');
+      authRemove('current_org_id');
       const res = await customerPortalApi.login(mobile, boxNumber);
       const lang = res.customer.operator.appLanguage;
       if (lang && !localStorage.getItem('language')) setLanguage(lang); // keep a language they picked
@@ -237,13 +242,45 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
   },
 
+  supportView: (loadAuthFromStorage() as { supportView?: AuthState['supportView'] }).supportView ?? null,
+
+  enterSupportView: async (access: string) => {
+    try {
+      authSet('auth-storage', JSON.stringify({ token: access }));
+      const me = await authApi.me();
+      if (!me.supportView) return false;
+      if (me.language) setLanguage(me.language);
+      const newState = {
+        isAuthenticated: true,
+        role: (me.role === 'admin' ? 'admin' : 'employee') as UserRole,
+        username: me.username,
+        token: access,
+        refreshToken: null,
+        customerId: null,
+        customerMobile: null,
+        organizationId: me.organizationId ?? null,
+        allowedModules: me.allowedModules ?? null,
+        superAdminRole: null,
+        saPermissions: null,
+        supportView: me.supportView,
+      };
+      set(newState);
+      saveAuthToStorage(newState);
+      if (newState.organizationId) authSet('current_org_id', newState.organizationId);
+      return true;
+    } catch {
+      return false;
+    }
+  },
+
   logout: () => {
+    if (isSupportTab()) { endSupportView(); return; }  // never touch the app owner's own login or push
     dropPushOnLogout(); // this phone stops getting this user's notifications
     if (get().role === 'customer') {
       customerPortalApi.logout(get().refreshToken).catch(() => {});
     } else if (!env.USE_MOCK_API) {
       authApi.logout(get().refreshToken).catch(() => {});
-      localStorage.removeItem('current_org_id');
+      authRemove('current_org_id');
     }
     const newState = {
       isAuthenticated: false,
@@ -260,11 +297,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     };
     set(newState);
     saveAuthToStorage(newState);
-    localStorage.removeItem('auth-storage');
+    authRemove('auth-storage');
     localStorage.removeItem('customer_auth');
     localStorage.removeItem('customer_id');
     localStorage.removeItem('customer_mobile');
-    localStorage.removeItem('current_org_id');
+    authRemove('current_org_id');
   },
 
   initialize: () => {

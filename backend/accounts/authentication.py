@@ -5,7 +5,8 @@ Two separate kinds of login:
 So a stolen app password never opens the raw database editor, and the database-editor password never
 works in the app.
 """
-from rest_framework.exceptions import AuthenticationFailed
+from rest_framework.exceptions import AuthenticationFailed, PermissionDenied
+from rest_framework.permissions import SAFE_METHODS
 from rest_framework_simplejwt.authentication import JWTAuthentication
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer, TokenRefreshSerializer
 from rest_framework_simplejwt.tokens import RefreshToken
@@ -21,7 +22,31 @@ def _is_customer_token(token):
     return token.get("scope") is not None or token.get("customer_id") is not None
 
 
+SUPPORT_READ_ONLY = "Support view is read-only. Nothing can be changed from here."
+SUPPORT_ENDED = "Support view ended."
+
+
 class AppJWTAuthentication(JWTAuthentication):
+    def authenticate(self, request):
+        result = super().authenticate(request)
+        if result is not None and result[1].get("support_by") is not None:
+            self._check_support_view(request, result[1])
+        return result
+
+    @staticmethod
+    def _check_support_view(request, token):
+        """'View as operator' token (orgs/support_view.py): only while the app owner who opened it is still an
+        active app owner, and never for a change."""
+        from accounts.models import User
+        from core.permissions import Roles
+
+        if not User.objects.filter(pk=token.get("support_by"), role=Roles.PLATFORM_ADMIN, is_active=True).exists():
+            raise AuthenticationFailed(SUPPORT_ENDED, code="token_not_valid")
+        if request.method not in SAFE_METHODS:
+            exc = PermissionDenied(SUPPORT_READ_ONLY)
+            exc.detail = {"detail": SUPPORT_READ_ONLY, "code": "support_read_only"}
+            raise exc
+
     def get_user(self, validated_token):
         if _is_customer_token(validated_token):
             raise AuthenticationFailed(CUSTOMER_TOKEN_MESSAGE, code="token_not_valid")

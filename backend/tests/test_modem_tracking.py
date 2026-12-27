@@ -181,3 +181,33 @@ class LiveStatusTests(TestCase):
     def test_deleting_connector_stops_it(self):
         client_for(self.owner).delete(f"/api/network/connectors/{self.connector.id}")
         self.assertEqual(self.report([]).status_code, 401)
+
+
+class LiveStatusIsolationTests(TestCase):
+    """Each operator's connector, devices and matching are its own: POPNA never sees the North India client's."""
+
+    def setUp(self):
+        cache.clear()
+        self.a, self.b = make_org("ORGA"), make_org("ORGB")
+        self.a_owner, self.b_owner = make_user("orga_owner", Roles.OWNER, self.a), make_user("orgb_owner", Roles.OWNER, self.b)
+        # the SAME box number exists at both operators
+        self.a_cust = make_customer(self.a, make_plans(self.a)[1], mobile="9000000701", name="A cust", stb_number="user1")
+        self.b_cust = make_customer(self.b, make_plans(self.b)[1], mobile="9000000702", name="B cust", stb_number="user1")
+        self.a_token = client_for(self.a_owner).post("/api/network/connectors", {"name": "A PC"}, format="json").json()["token"]
+
+    def test_reports_only_touch_their_own_operator(self):
+        r = APIClient().post("/api/network/report", json.dumps({"complete": True, "devices": [{"key": "user1", "online": True}]}),
+                             content_type="application/json", HTTP_AUTHORIZATION=f"Connector {self.a_token}")
+        self.assertEqual(r.json()["matched"], 1)
+        dev = DeviceState.objects.get()
+        self.assertEqual((dev.organization_id, dev.customer_id), (self.a.id, self.a_cust.id))   # never B's customer
+        b = client_for(self.b_owner)
+        self.assertEqual(b.get("/api/network/summary").json()["total"], 0)
+        self.assertEqual(b.get("/api/network/connectors").json(), [])
+        self.assertEqual(b.get("/api/network/devices").json()["results"], [])
+        self.assertEqual(b.patch(f"/api/network/devices/{dev.id}", {"customer": self.b_cust.id}, format="json").status_code, 404)
+        a_conn = NetworkConnector.objects.get()
+        self.assertEqual(b.delete(f"/api/network/connectors/{a_conn.id}").status_code, 404)
+        # A can't link its device to B's customer either
+        a = client_for(self.a_owner)
+        self.assertEqual(a.patch(f"/api/network/devices/{dev.id}", {"customer": self.b_cust.id}, format="json").status_code, 400)
