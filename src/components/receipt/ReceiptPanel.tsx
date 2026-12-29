@@ -6,8 +6,8 @@ import { drawReceipt, whatsappText, whatsappUrl, type ReceiptData } from '@/lib/
 import { canSharePdf, pdfName, savePdf, sharePdf } from '@/lib/receipt/pdfShare';
 import { paymentsApi } from '@/api/collections';
 import {
-  bluetoothSupported, choosePrinter, disconnectPrinter, dotsFor, isAndroid, loadPrefs, printCanvas, savePrefs,
-  type PrinterPrefs, type PrintMode,
+  bluetoothSupported, choosePrinter, disconnectPrinter, dotsFor, isAndroid, isClassicPrinterError, loadPrefs,
+  printCanvas, savePrefs, type PrinterPrefs, type PrintMode,
 } from '@/lib/receipt/printer';
 import { showError, showSuccess } from '@/utils/toast';
 
@@ -18,6 +18,8 @@ export default function ReceiptPanel({ receipt, compact = false }: { receipt: Re
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
   const [printing, setPrinting] = useState(false);
   const [setup, setSetup] = useState(false);
+  // Bluetooth Classic printer found (Chrome can't print to it): show how to print with RawBT / normal print.
+  const [classic, setClassic] = useState(false);
   // PDF receipt of a saved payment, fetched ahead so the share screen opens straight from the tap
   // (phones only allow sharing right after a tap, not after a slow download).
   const [pdf, setPdf] = useState<File | null>(null);
@@ -56,13 +58,15 @@ export default function ReceiptPanel({ receipt, compact = false }: { receipt: Re
     savePrefs(next);
   };
 
-  const print = useCallback(async () => {
+  const print = useCallback(async (use: PrinterPrefs = prefs) => {
     if (!canvas) return;
     setPrinting(true);
     try {
-      await printCanvas(canvas, prefs);
-      if (prefs.mode === 'bluetooth') showSuccess(tr('Sent to the printer'));
+      await printCanvas(canvas, use);
+      setClassic(false);
+      if (use.mode === 'bluetooth') showSuccess(tr('Sent to the printer'));
     } catch (e) {
+      if (isClassicPrinterError(e)) { setClassic(true); return; }
       const msg = (e as Error)?.message || '';
       // The phone's own "choose a device" box was closed: not an error.
       if (!/cancel|User cancelled|chooser/i.test(msg)) showError(tr(msg || 'Could not print. Check the printer is on and near the phone.'));
@@ -76,15 +80,17 @@ export default function ReceiptPanel({ receipt, compact = false }: { receipt: Re
       const name = await choosePrinter();
       update({ mode: 'bluetooth', deviceName: name });
       showSuccess(tr('Printer connected: {{name}}', { name }));
+      setClassic(false);
     } catch (e) {
+      if (isClassicPrinterError(e)) { setClassic(true); return; }
       const msg = (e as Error)?.message || '';
       if (!/cancel|User cancelled|chooser/i.test(msg)) showError(tr(msg || 'Could not connect to the printer.'));
     }
   };
 
   const modes: { key: PrintMode; label: string; hint: string; show: boolean }[] = [
-    { key: 'bluetooth', label: tr('Bluetooth printer'), hint: tr('Chrome on Android. Most 58 / 80 mm printers.'), show: bluetoothSupported() },
-    { key: 'rawbt', label: tr('RawBT app'), hint: tr('For older printers. Install "RawBT" from Play Store once.'), show: isAndroid() },
+    { key: 'bluetooth', label: tr('Bluetooth printer'), hint: tr('Newer (BLE) printers, straight from Chrome on Android.'), show: bluetoothSupported() },
+    { key: 'rawbt', label: tr('RawBT app'), hint: tr('Handheld / POS printers (Bluetooth Classic), or if your printer does not connect. Install "RawBT" from Play Store once.'), show: isAndroid() },
     { key: 'browser', label: tr('Normal print'), hint: tr('Computer printer, or save as PDF.'), show: true },
   ];
 
@@ -98,7 +104,7 @@ export default function ReceiptPanel({ receipt, compact = false }: { receipt: Re
       )}
 
       <div className="grid grid-cols-2 gap-2">
-        <button type="button" onClick={print} disabled={!canvas || printing}
+        <button type="button" onClick={() => print()} disabled={!canvas || printing}
           className="inline-flex items-center justify-center gap-2 min-h-[44px] rounded-xl bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 text-sm font-semibold disabled:opacity-50">
           {printing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Printer className="w-4 h-4" />}
           {printing ? tr('Printing…') : tr('Print')}
@@ -114,6 +120,34 @@ export default function ReceiptPanel({ receipt, compact = false }: { receipt: Re
           {pdfLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileDown className="w-4 h-4" />}
           {tr('Download PDF receipt')}
         </button>
+      )}
+
+      {classic && (
+        <div role="alert" className="rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-950/40 dark:border-amber-700 p-3 text-sm space-y-2">
+          <p className="font-semibold">{tr('This printer needs another way to print')}</p>
+          {isAndroid() ? (
+            <>
+              <p className="text-gray-700 dark:text-gray-300">{tr('It uses Bluetooth Classic (most handheld / POS printers). Print to it with the free RawBT app:')}</p>
+              <ol className="list-decimal pl-5 text-gray-700 dark:text-gray-300 space-y-0.5">
+                <li>{tr('Pair the printer in the phone\'s Bluetooth settings (PIN is often 0000 or 1234).')}</li>
+                <li>{tr('Install RawBT, open it once and pick the printer.')}</li>
+                <li>{tr('Tap "Print with RawBT" below.')}</li>
+              </ol>
+              <div className="flex flex-wrap gap-2 pt-1">
+                <button type="button" onClick={() => { const next = { ...prefs, mode: 'rawbt' as const }; update({ mode: 'rawbt' }); setClassic(false); print(next); }}
+                  className="min-h-[40px] rounded-lg bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 px-3 font-medium">{tr('Print with RawBT')}</button>
+                <a href="https://play.google.com/store/apps/details?id=ru.a402d.rawbtprinter" target="_blank" rel="noopener noreferrer"
+                  className="min-h-[40px] inline-flex items-center rounded-lg border border-gray-300 dark:border-gray-600 px-3 font-medium">{tr('Get RawBT')}</a>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="text-gray-700 dark:text-gray-300">{tr('It uses Bluetooth Classic, which a computer browser cannot reach. Add it in Windows with its driver (or a USB cable) and use Normal print, or print from the phone with RawBT.')}</p>
+              <button type="button" onClick={() => { const next = { ...prefs, mode: 'browser' as const }; update({ mode: 'browser' }); setClassic(false); print(next); }}
+                className="min-h-[40px] rounded-lg bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 px-3 font-medium">{tr('Use normal print')}</button>
+            </>
+          )}
+        </div>
       )}
 
       <button type="button" onClick={() => setSetup((v) => !v)} aria-expanded={setup}

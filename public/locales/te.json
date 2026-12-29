@@ -3655,5 +3655,16 @@
   "Off: no SMS is sent or charged for this operator. WhatsApp to customers (if on) still goes, and cable bill reminders also go on WhatsApp. The owner sees a note.": "ఆఫ్: ఈ ఆపరేటర్‌కు SMS పంపబడదు, ఛార్జీ ఉండదు. కస్టమర్లకు WhatsApp (ఆన్ అయితే) కొనసాగుతుంది, కేబుల్ బిల్లు రిమైండర్లు కూడా WhatsAppలో వెళ్తాయి. యజమానికి ఒక నోట్ కనిపిస్తుంది.",
   "Allowed: the operator can switch on PDF receipts (cable and broadband) and broadband reminders in Settings → Billing & Reminders. When SMS is off, cable bill reminders go on WhatsApp too. Each message uses 1 SMS credit.": "అనుమతి: ఆపరేటర్ Settings → Billing & Remindersలో PDF రసీదులు (కేబుల్, బ్రాడ్‌బ్యాండ్) మరియు బ్రాడ్‌బ్యాండ్ రిమైండర్లను ఆన్ చేయవచ్చు. SMS ఆఫ్ అయితే, కేబుల్ బిల్లు రిమైండర్లు కూడా WhatsAppలో వెళ్తాయి. ప్రతి సందేశానికి 1 SMS క్రెడిట్.",
   "SMS is off for your account, so cable bill reminders also go on WhatsApp. Set each customer's WhatsApp language in Customers → Edit → Connection.": "మీ ఖాతాలో SMS ఆఫ్‌లో ఉంది, కాబట్టి కేబుల్ బిల్లు రిమైండర్లు కూడా WhatsAppలో వెళ్తాయి. ప్రతి కస్టమర్ WhatsApp భాషను Customers → Edit → Connectionలో సెట్ చేయండి.",
-  "SMS sending is stopped for this account by LCO Desk. Customers still get receipts and reminders on WhatsApp.": "ఈ ఖాతాకు LCO Desk SMS పంపడం ఆపింది. కస్టమర్లకు రసీదులు, రిమైండర్లు WhatsAppలో వస్తూనే ఉంటాయి."
+  "SMS sending is stopped for this account by LCO Desk. Customers still get receipts and reminders on WhatsApp.": "ఈ ఖాతాకు LCO Desk SMS పంపడం ఆపింది. కస్టమర్లకు రసీదులు, రిమైండర్లు WhatsAppలో వస్తూనే ఉంటాయి.",
+  "Newer (BLE) printers, straight from Chrome on Android.": "కొత్త (BLE) ప్రింటర్లు, Androidలో Chrome నుండి నేరుగా.",
+  "Handheld / POS printers (Bluetooth Classic), or if your printer does not connect. Install \"RawBT\" from Play Store once.": "హ్యాండ్‌హెల్డ్ / POS ప్రింటర్లు (Bluetooth Classic), లేదా మీ ప్రింటర్ కనెక్ట్ కాకపోతే. Play Store నుండి \"RawBT\" ఒకసారి ఇన్‌స్టాల్ చేయండి.",
+  "This printer needs another way to print": "ఈ ప్రింటర్‌కు వేరే విధంగా ముద్రించాలి",
+  "It uses Bluetooth Classic (most handheld / POS printers). Print to it with the free RawBT app:": "ఇది Bluetooth Classic వాడుతుంది (చాలా హ్యాండ్‌హెల్డ్ / POS ప్రింటర్లు). ఉచిత RawBT యాప్‌తో ముద్రించండి:",
+  "Pair the printer in the phone's Bluetooth settings (PIN is often 0000 or 1234).": "ఫోన్ Bluetooth సెట్టింగ్స్‌లో ప్రింటర్‌ను పెయిర్ చేయండి (PIN సాధారణంగా 0000 లేదా 1234).",
+  "Install RawBT, open it once and pick the printer.": "RawBT ఇన్‌స్టాల్ చేసి, ఒకసారి తెరిచి ప్రింటర్‌ను ఎంచుకోండి.",
+  "Tap \"Print with RawBT\" below.": "కింద \"RawBTతో ముద్రించండి\" నొక్కండి.",
+  "Print with RawBT": "RawBTతో ముద్రించండి",
+  "Get RawBT": "RawBT పొందండి",
+  "It uses Bluetooth Classic, which a computer browser cannot reach. Add it in Windows with its driver (or a USB cable) and use Normal print, or print from the phone with RawBT.": "ఇది Bluetooth Classic వాడుతుంది, కంప్యూటర్ బ్రౌజర్ దానిని చేరలేదు. దాని డ్రైవర్‌తో (లేదా USB కేబుల్) Windowsలో జోడించి సాధారణ ప్రింట్ వాడండి, లేదా ఫోన్ నుండి RawBTతో ముద్రించండి.",
+  "Use normal print": "సాధారణ ప్రింట్ వాడండి"
 }

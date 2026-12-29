@@ -3655,5 +3655,16 @@
   "Off: no SMS is sent or charged for this operator. WhatsApp to customers (if on) still goes, and cable bill reminders also go on WhatsApp. The owner sees a note.": "ഓഫ്: ഈ ഓപ്പറേറ്റർക്ക് SMS അയയ്ക്കില്ല, ചാർജും ഇല്ല. ഉപഭോക്താക്കൾക്കുള്ള WhatsApp (ഓണാണെങ്കിൽ) തുടരും, കേബിൾ ബിൽ ഓർമ്മപ്പെടുത്തലുകളും WhatsApp-ൽ പോകും. ഉടമയ്ക്ക് ഒരു കുറിപ്പ് കാണാം.",
   "Allowed: the operator can switch on PDF receipts (cable and broadband) and broadband reminders in Settings → Billing & Reminders. When SMS is off, cable bill reminders go on WhatsApp too. Each message uses 1 SMS credit.": "അനുവദിച്ചു: ഓപ്പറേറ്റർക്ക് Settings → Billing & Reminders-ൽ PDF രസീതുകൾ (കേബിൾ, ബ്രോഡ്‌ബാൻഡ്) ബ്രോഡ്‌ബാൻഡ് ഓർമ്മപ്പെടുത്തലുകൾ എന്നിവ ഓണാക്കാം. SMS ഓഫാണെങ്കിൽ കേബിൾ ബിൽ ഓർമ്മപ്പെടുത്തലുകളും WhatsApp-ൽ പോകും. ഓരോ സന്ദേശത്തിനും 1 SMS ക്രെഡിറ്റ്.",
   "SMS is off for your account, so cable bill reminders also go on WhatsApp. Set each customer's WhatsApp language in Customers → Edit → Connection.": "നിങ്ങളുടെ അക്കൗണ്ടിൽ SMS ഓഫാണ്, അതിനാൽ കേബിൾ ബിൽ ഓർമ്മപ്പെടുത്തലുകളും WhatsApp-ൽ പോകും. ഓരോ ഉപഭോക്താവിന്റെയും WhatsApp ഭാഷ Customers → Edit → Connection-ൽ സജ്ജമാക്കുക.",
-  "SMS sending is stopped for this account by LCO Desk. Customers still get receipts and reminders on WhatsApp.": "ഈ അക്കൗണ്ടിന് LCO Desk SMS അയയ്ക്കുന്നത് നിർത്തി. ഉപഭോക്താക്കൾക്ക് രസീതുകളും ഓർമ്മപ്പെടുത്തലുകളും WhatsApp-ൽ തുടർന്നും ലഭിക്കും."
+  "SMS sending is stopped for this account by LCO Desk. Customers still get receipts and reminders on WhatsApp.": "ഈ അക്കൗണ്ടിന് LCO Desk SMS അയയ്ക്കുന്നത് നിർത്തി. ഉപഭോക്താക്കൾക്ക് രസീതുകളും ഓർമ്മപ്പെടുത്തലുകളും WhatsApp-ൽ തുടർന്നും ലഭിക്കും.",
+  "Newer (BLE) printers, straight from Chrome on Android.": "പുതിയ (BLE) പ്രിന്ററുകൾ, Android-ൽ Chrome-ൽ നിന്ന് നേരിട്ട്.",
+  "Handheld / POS printers (Bluetooth Classic), or if your printer does not connect. Install \"RawBT\" from Play Store once.": "ഹാൻഡ്‌ഹെൽഡ് / POS പ്രിന്ററുകൾ (Bluetooth Classic), അല്ലെങ്കിൽ നിങ്ങളുടെ പ്രിന്റർ കണക്റ്റ് ആകുന്നില്ലെങ്കിൽ. Play Store-ൽ നിന്ന് \"RawBT\" ഒരിക്കൽ ഇൻസ്റ്റാൾ ചെയ്യുക.",
+  "This printer needs another way to print": "ഈ പ്രിന്ററിൽ മറ്റൊരു രീതിയിൽ പ്രിന്റ് ചെയ്യണം",
+  "It uses Bluetooth Classic (most handheld / POS printers). Print to it with the free RawBT app:": "ഇത് Bluetooth Classic ഉപയോഗിക്കുന്നു (മിക്ക ഹാൻഡ്‌ഹെൽഡ് / POS പ്രിന്ററുകളും). സൗജന്യ RawBT ആപ്പ് ഉപയോഗിച്ച് പ്രിന്റ് ചെയ്യുക:",
+  "Pair the printer in the phone's Bluetooth settings (PIN is often 0000 or 1234).": "ഫോണിന്റെ Bluetooth ക്രമീകരണങ്ങളിൽ പ്രിന്റർ പെയർ ചെയ്യുക (PIN സാധാരണയായി 0000 അല്ലെങ്കിൽ 1234).",
+  "Install RawBT, open it once and pick the printer.": "RawBT ഇൻസ്റ്റാൾ ചെയ്ത്, ഒരിക്കൽ തുറന്ന് പ്രിന്റർ തിരഞ്ഞെടുക്കുക.",
+  "Tap \"Print with RawBT\" below.": "താഴെ \"RawBT ഉപയോഗിച്ച് പ്രിന്റ് ചെയ്യുക\" ടാപ്പ് ചെയ്യുക.",
+  "Print with RawBT": "RawBT ഉപയോഗിച്ച് പ്രിന്റ് ചെയ്യുക",
+  "Get RawBT": "RawBT നേടുക",
+  "It uses Bluetooth Classic, which a computer browser cannot reach. Add it in Windows with its driver (or a USB cable) and use Normal print, or print from the phone with RawBT.": "ഇത് Bluetooth Classic ഉപയോഗിക്കുന്നു, കമ്പ്യൂട്ടർ ബ്രൗസറിന് അതിൽ എത്താനാകില്ല. അതിന്റെ ഡ്രൈവർ (അല്ലെങ്കിൽ USB കേബിൾ) ഉപയോഗിച്ച് Windows-ൽ ചേർത്ത് സാധാരണ പ്രിന്റ് ഉപയോഗിക്കുക, അല്ലെങ്കിൽ ഫോണിൽ നിന്ന് RawBT വഴി പ്രിന്റ് ചെയ്യുക.",
+  "Use normal print": "സാധാരണ പ്രിന്റ് ഉപയോഗിക്കുക"
 }

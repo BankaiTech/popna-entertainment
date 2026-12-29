@@ -3334,5 +3334,16 @@
   "Off: no SMS is sent or charged for this operator. WhatsApp to customers (if on) still goes, and cable bill reminders also go on WhatsApp. The owner sees a note.": "Off: no SMS is sent or charged for this operator. WhatsApp to customers (if on) still goes, and cable bill reminders also go on WhatsApp. The owner sees a note.",
   "Allowed: the operator can switch on PDF receipts (cable and broadband) and broadband reminders in Settings → Billing & Reminders. When SMS is off, cable bill reminders go on WhatsApp too. Each message uses 1 SMS credit.": "Allowed: the operator can switch on PDF receipts (cable and broadband) and broadband reminders in Settings → Billing & Reminders. When SMS is off, cable bill reminders go on WhatsApp too. Each message uses 1 SMS credit.",
   "SMS is off for your account, so cable bill reminders also go on WhatsApp. Set each customer's WhatsApp language in Customers → Edit → Connection.": "SMS is off for your account, so cable bill reminders also go on WhatsApp. Set each customer's WhatsApp language in Customers → Edit → Connection.",
-  "SMS sending is stopped for this account by LCO Desk. Customers still get receipts and reminders on WhatsApp.": "SMS sending is stopped for this account by LCO Desk. Customers still get receipts and reminders on WhatsApp."
+  "SMS sending is stopped for this account by LCO Desk. Customers still get receipts and reminders on WhatsApp.": "SMS sending is stopped for this account by LCO Desk. Customers still get receipts and reminders on WhatsApp.",
+  "Newer (BLE) printers, straight from Chrome on Android.": "Newer (BLE) printers, straight from Chrome on Android.",
+  "Handheld / POS printers (Bluetooth Classic), or if your printer does not connect. Install \"RawBT\" from Play Store once.": "Handheld / POS printers (Bluetooth Classic), or if your printer does not connect. Install \"RawBT\" from Play Store once.",
+  "This printer needs another way to print": "This printer needs another way to print",
+  "It uses Bluetooth Classic (most handheld / POS printers). Print to it with the free RawBT app:": "It uses Bluetooth Classic (most handheld / POS printers). Print to it with the free RawBT app:",
+  "Pair the printer in the phone's Bluetooth settings (PIN is often 0000 or 1234).": "Pair the printer in the phone's Bluetooth settings (PIN is often 0000 or 1234).",
+  "Install RawBT, open it once and pick the printer.": "Install RawBT, open it once and pick the printer.",
+  "Tap \"Print with RawBT\" below.": "Tap \"Print with RawBT\" below.",
+  "Print with RawBT": "Print with RawBT",
+  "Get RawBT": "Get RawBT",
+  "It uses Bluetooth Classic, which a computer browser cannot reach. Add it in Windows with its driver (or a USB cable) and use Normal print, or print from the phone with RawBT.": "It uses Bluetooth Classic, which a computer browser cannot reach. Add it in Windows with its driver (or a USB cable) and use Normal print, or print from the phone with RawBT.",
+  "Use normal print": "Use normal print"
 }

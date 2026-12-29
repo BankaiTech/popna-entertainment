@@ -103,10 +103,25 @@ async function findWritable(server: BtServer): Promise<BtChar> {
   throw new Error('This device is not a supported printer.');
 }
 
+/** The printer was found but Chrome can't send to it: almost always a Bluetooth Classic printer (most handheld /
+ *  POS printers, e.g. Evolute, older 58 mm ones). Those print through RawBT on Android, or the normal print dialog. */
+export class ClassicPrinterError extends Error {
+  constructor() {
+    super('This printer uses Bluetooth Classic. Chrome cannot print to it directly.');
+    this.name = 'ClassicPrinterError';
+  }
+}
+export const isClassicPrinterError = (e: unknown) => (e as Error)?.name === 'ClassicPrinterError';
+
 async function open(device: BtDevice) {
-  if (!device.gatt) throw new Error('This device is not a supported printer.');
-  const server = await device.gatt.connect();
-  current = { device, char: await findWritable(server) };
+  if (!device.gatt) throw new ClassicPrinterError();
+  try {
+    const server = await device.gatt.connect();
+    current = { device, char: await findWritable(server) };
+  } catch {
+    current = null;
+    throw new ClassicPrinterError();
+  }
   return current;
 }
 
