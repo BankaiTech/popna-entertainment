@@ -70,6 +70,7 @@ const FEATURES = ['cable', 'broadband', 'collection', 'sms'];
 const PAGES = [
   { id: 'home', path: '' },
   { id: 'pricing', path: 'pricing/' },
+  { id: 'tour', path: 'tour/' },
   ...FEATURES.map((f) => ({ id: `feature:${f}`, path: `features/${EN.features[f].slug}/` })),
 ];
 const LEGAL = [
@@ -85,11 +86,24 @@ const url = (lang, p) => `${lang === 'en' ? '' : `/${lang}`}/${p}`;
 const ASSET = {};
 function copyAsset(name) {
   const data = fs.readFileSync(path.join(SITE, 'assets', name));
-  fs.mkdirSync(path.join(DIST, 'site'), { recursive: true });
+  fs.mkdirSync(path.dirname(path.join(DIST, 'site', name)), { recursive: true });
   fs.writeFileSync(path.join(DIST, 'site', name), data);
   ASSET[name] = `/site/${name}?v=${crypto.createHash('sha256').update(data).digest('hex').slice(0, 10)}`;
 }
 ['site.css', 'site.js', 'og.png'].forEach(copyAsset);
+// App screenshots (sample data only), site/assets/shots/*.webp. kind: desk = 1200x750, mob = 600x1298, doc = 641x640.
+const SHOTS = { dashboard: 'desk', customers: 'desk', cash: 'desk', complaints: 'desk', cutoff: 'desk',
+  'dashboard-hi': 'desk', 'collect-te': 'mob', collect: 'mob', pay: 'mob', receipt: 'mob', 'customer-app': 'mob',
+  'receipt-te': 'doc' };
+const SIZE = { desk: [1200, 750], mob: [600, 1298], doc: [641, 640] };
+for (const name of Object.keys(SHOTS)) copyAsset(`shots/${name}.webp`);
+const img = (name, alt, { cls = '', eager = false } = {}) => {
+  const [w, h] = SIZE[SHOTS[name]];
+  return `<img class="shot ${SHOTS[name]}${cls ? ` ${cls}` : ''}" src="${ASSET[`shots/${name}.webp`]}" width="${w}" height="${h}" alt="${esc(alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">`;
+};
+// The tour, in order: [screenshot, index into TEXT.tour.steps]
+const TOUR = ['dashboard', 'customers', 'collect-te', 'pay', 'receipt', 'receipt-te', 'cash', 'cutoff', 'complaints',
+  'customer-app', 'dashboard-hi'];
 ASSET['logo'] = '/lcodesk-icon-192.png';
 
 // ---------- layout ----------
@@ -146,6 +160,7 @@ ${[...ld, ...crumbsLd].map(jsonLd).join('\n')}
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">${esc(t.menu)}</button>
     <nav id="nav" class="nav" aria-label="${esc(t.menu)}">
       <a href="${url(lang, '')}#features">${esc(t.nav_features)}</a>
+      <a href="${url(lang, 'tour/')}">${esc(t.nav_tour)}</a>
       <a href="${url(lang, 'pricing/')}">${esc(t.nav_pricing)}</a>
       <a href="#contact">${esc(t.nav_contact)}</a>
       <details class="lang"><summary>${esc(TEXT[lang].lang_name)}</summary><ul aria-label="${esc(t.language)}">${langMenu}</ul></details>
@@ -166,6 +181,7 @@ ${body}
       <p class="muted">${esc(t.made_in)}</p>
     </div>
     <div><h2>${esc(t.footer_product)}</h2><ul>
+      <li><a href="${url(lang, 'tour/')}">${esc(t.nav_tour)}</a></li>
       <li><a href="${url(lang, 'pricing/')}">${esc(t.nav_pricing)}</a></li>
       <li><a href="/login">${esc(t.login)}</a></li>
       <li><a href="/login?signup=1">${esc(t.get_started)}</a></li>
@@ -249,14 +265,43 @@ function homeBody(lang) {
   const h = t.home;
   const featLink = (f) => url(lang, `features/${EN.features[f].slug}/`);
   return `
-<section class="hero"><div class="wrap">
+<section class="hero"><div class="wrap hero-grid">
+  <div>
   <h1>${esc(h.hero_title)}</h1>
   <p class="lead">${esc(h.hero_text)}</p>
   <p class="actions"><a class="btn primary big" href="/login?signup=1" data-signup>${esc(t.common.get_started)}</a>
-  <a class="btn ghost big" href="${url(lang, 'pricing/')}">${esc(t.common.see_pricing)}</a></p>
+  <a class="btn ghost big" href="${url(lang, 'tour/')}">${esc(t.common.take_tour)} →</a></p>
   <p class="small muted">${esc(h.hero_note)}</p>
+  </div>
+  <div class="hero-shots" aria-hidden="true">
+    ${img('dashboard', '', { eager: true })}
+    ${img('receipt', '', { cls: 'phone', eager: true })}
+  </div>
 </div></section>
 <section class="trust"><div class="wrap"><p>${esc(h.trust)}</p></div></section>
+<section class="wrap showcase" id="screens"><h2>${esc(h.showcase_title)}</h2><p class="lead">${esc(h.showcase_text)}</p>
+  ${h.show.map(([a, b], i) => {
+    const pics = [['dashboard'], ['collect', 'receipt'], ['cash'], ['customer-app']][i] || [];
+    return `<div class="show-row${i % 2 ? ' flip' : ''}"><div class="show-text"><h3>${esc(a)}</h3><p>${esc(b)}</p></div>
+    <div class="show-pics${pics.length > 1 ? ' pair' : ''}">${pics.map((n) => img(n, a, { cls: SHOTS[n] === 'mob' ? 'phone' : '' })).join('')}</div></div>`;
+  }).join('')}
+  <p class="center"><a class="btn primary big" href="${url(lang, 'tour/')}">${esc(t.common.take_tour)} →</a>
+  <span class="small muted block">${esc(fill(h.tour_note, { n: TOUR.length }))}</span></p>
+</section>
+<section class="langs-sec"><div class="wrap"><h2>${esc(h.lang_title)}</h2><p class="lead">${esc(h.lang_text)}</p>
+  <div class="lang-pics">
+    <figure>${img('collect-te', h.lang_cap_te, { cls: 'phone' })}<figcaption>${esc(h.lang_cap_te)}</figcaption></figure>
+    <figure class="wide">${img('dashboard-hi', h.lang_cap_hi)}<figcaption>${esc(h.lang_cap_hi)}</figcaption></figure>
+  </div>
+</div></section>
+<section class="wrap messages" id="messages"><h2>${esc(h.msg_title)}</h2>
+  <div class="msg-grid">
+    <div class="cards">
+      ${h.msg.map(([a, badge, b], i) => `<article class="card"><p class="badge-line"><span class="pill ${i === 0 ? 'now' : 'soon'}">${esc(badge)}</span></p><h3>${esc(a)}</h3><p>${esc(b)}</p></article>`).join('')}
+    </div>
+    <figure class="doc-fig">${img('receipt-te', h.msg_cap)}<figcaption>${esc(h.msg_cap)}</figcaption></figure>
+  </div>
+</section>
 <section class="wrap steps"><h2>${esc(h.how_title)}</h2><ol>
   <li><h3>${esc(h.how_1_t)}</h3><p>${esc(h.how_1_d)}</p></li>
   <li><h3>${esc(h.how_2_t)}</h3><p>${esc(h.how_2_d)}</p></li>
@@ -313,6 +358,33 @@ ${faqBlock(t.home.faq_title, p.faq)}
 ${cta(lang)}`;
 }
 
+function tourBody(lang) {
+  const t = TEXT[lang];
+  const tr = t.tour;
+  const n = TOUR.length;
+  return `
+<nav class="wrap crumbs" aria-label="Breadcrumb"><a href="${url(lang, '')}">${esc(t.common.home)}</a> › <span>${esc(t.common.nav_tour)}</span></nav>
+<section class="hero small-hero"><div class="wrap">
+  <h1>${esc(tr.h1)}</h1><p class="lead">${esc(tr.lead)}</p>
+  <ol class="tour-index">${TOUR.map((_, i) => `<li><a href="#step-${i + 1}">${esc(tr.steps[i][0])}</a></li>`).join('')}</ol>
+</div></section>
+<section class="wrap tour">
+  ${TOUR.map((name, i) => `<article class="tour-step ${SHOTS[name]}" id="step-${i + 1}">
+    <div class="tour-text"><p class="step-no">${esc(fill(tr.step_label, { n: i + 1, total: n }))}</p>
+      <h2>${esc(tr.steps[i][0])}</h2><p>${esc(tr.steps[i][1])}</p>
+      <p class="tour-nav">${i > 0 ? `<a href="#step-${i}">← ${esc(tr.prev)}</a>` : ''}${i < n - 1 ? `<a href="#step-${i + 2}">${esc(tr.next)} →</a>` : ''}</p></div>
+    <a class="tour-pic" href="${ASSET[`shots/${name}.webp`]}" target="_blank" rel="noopener">${img(name, tr.steps[i][0], { cls: SHOTS[name] === 'mob' ? 'phone' : '', eager: i === 0 })}</a>
+  </article>`).join('')}
+  <p class="small muted center">${esc(tr.sample_note)}</p>
+</section>
+<section class="cta"><div class="wrap">
+  <h2>${esc(tr.end_title)}</h2><p>${esc(tr.end_text)}</p>
+  <p class="actions"><a class="btn primary big" href="/login?signup=1" data-signup>${esc(t.common.get_started)}</a>
+  <a class="btn ghost big" href="https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(tr.wa_text)}" rel="noopener noreferrer" target="_blank">${esc(tr.whatsapp_demo)} ↗</a></p>
+  <p class="small muted">${esc(t.common.call_us)}: <a href="tel:${CONTACT.phone}">${esc(CONTACT.phoneShown)}</a></p>
+</div></section>`;
+}
+
 function featureBody(lang, f) {
   const t = TEXT[lang];
   const ft = t.features[f];
@@ -343,6 +415,9 @@ for (const lang of LANGS) {
     if (page.id === 'home') {
       html = layout({ lang, page, title: t.home.title, description: t.home.description, body: homeBody(lang),
         ld: [ORG_LD, appLd(lang), faqLd(t.home.faq)] });
+    } else if (page.id === 'tour') {
+      html = layout({ lang, page, title: t.tour.title, description: t.tour.description, body: tourBody(lang),
+        crumbs: [[t.common.home, url(lang, '')], [t.common.nav_tour, url(lang, page.path)]] });
     } else if (page.id === 'pricing') {
       html = layout({ lang, page, title: t.pricing.title, description: t.pricing.description, body: pricingBody(lang),
         ld: [appLd(lang), faqLd(t.pricing.faq)], crumbs: [[t.common.home, url(lang, '')], [t.common.nav_pricing, url(lang, page.path)]] });

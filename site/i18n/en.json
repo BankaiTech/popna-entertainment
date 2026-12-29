@@ -34,13 +34,15 @@
     "home": "Home",
     "breadcrumb_features": "Features",
     "skip": "Skip to content",
-    "customer_login": "Customer login"
+    "customer_login": "Customer login",
+    "nav_tour": "Demo tour",
+    "take_tour": "Take the free demo tour"
   },
   "home": {
     "title": "LCO Desk – Cable TV & Broadband Billing and Collection App for Operators",
-    "description": "Billing, collection and customer app for cable TV and broadband operators (LCO) in India. Offline collection, Tamil receipts on Bluetooth printers, SMS reminders, QR-verified receipts. From ₹499 a month with SMS included.",
+    "description": "Billing, collection and customer app for cable TV and broadband operators (LCO) across India. Offline collection, receipts in 6 Indian languages on Bluetooth printers, WhatsApp receipts and reminders, QR-verified receipts. From ₹499 a month.",
     "hero_title": "Billing and collection app for cable TV and broadband operators",
-    "hero_text": "Collect payments in the field, print receipts in Tamil, send SMS reminders and track every rupee from agent to owner. Works even without internet.",
+    "hero_text": "Collect payments in the field, give receipts in your customers' language, send WhatsApp reminders and track every rupee from agent to owner. Works even without internet.",
     "hero_note": "From ₹499 a month · SMS included · Every feature in every plan",
     "trust": "Popna Entertainments, Chengalpattu, run by Mr. Srinivasan, manages 1,500 customers on LCO Desk.",
     "how_title": "How it works",
@@ -61,8 +63,8 @@
         "Agents collect and print receipts with no signal. Payments sync when the phone is back online."
       ],
       [
-        "Tamil receipts from any Bluetooth printer",
-        "Clear Tamil receipts straight from the phone, with no extra printer app."
+        "Receipts in your language",
+        "Tamil, Telugu, Hindi, Kannada, Malayalam or English receipts, straight from the phone to any Bluetooth printer. No extra printer app."
       ],
       [
         "Receipts no one can fake",
@@ -119,8 +121,12 @@
         "Yes. Agents can collect payments and print receipts with no signal. Everything syncs when the phone is back online."
       ],
       [
-        "Can I print receipts in Tamil?",
-        "Yes. LCO Desk prints clear Tamil receipts on common Bluetooth thermal printers, straight from the phone."
+        "Can I print receipts in Telugu, Hindi or Tamil?",
+        "Yes. Receipts print in Tamil, Telugu, Hindi, Kannada, Malayalam or English on common Bluetooth thermal printers, straight from the phone."
+      ],
+      [
+        "Do my customers get messages in their language?",
+        "Yes, on WhatsApp: a PDF receipt after every payment and payment reminders, in Tamil, Telugu, Hindi, Kannada, Malayalam or English. Normal SMS for cable customers is in Tamil today; SMS in the other languages is coming soon."
       ],
       [
         "Do I need to install anything?",
@@ -134,7 +140,46 @@
         "How much does it cost?",
         "From ₹499 a month for up to 500 customers, with 500 SMS included. Every feature is in every plan."
       ]
-    ]
+    ],
+    "showcase_title": "See LCO Desk in action",
+    "showcase_text": "Real screens from the app, shown with sample data.",
+    "show": [
+      [
+        "Your business at a glance",
+        "Collected today and this month, what is still to collect, the cut-off list, cash with each agent and open complaints. Updated live."
+      ],
+      [
+        "Collect at the door",
+        "Agents see only their own customers. Tap the amount, choose cash or UPI, and the receipt is printed or sent on WhatsApp. Works even with no signal."
+      ],
+      [
+        "Every rupee tracked",
+        "See the cash each agent is holding and the UPI payments to check against your bank, and record every handover."
+      ],
+      [
+        "An app for your customers too",
+        "Customers see their bill, download receipts, raise complaints and pay online if you take online payments."
+      ]
+    ],
+    "tour_note": "{n} screens · no sign-up needed",
+    "lang_title": "Works in your language",
+    "lang_text": "Each person picks their own language: Tamil, Telugu, Hindi, Kannada, Malayalam or English. Your agent in Vijayawada can work in Telugu while your office in Lucknow works in Hindi.",
+    "lang_cap_te": "Agent's collection list in Telugu",
+    "lang_cap_hi": "Owner's dashboard in Hindi",
+    "msg_title": "Messages to your customers",
+    "msg": [
+      [
+        "WhatsApp receipts and reminders",
+        "Available now",
+        "A PDF receipt after every payment, and payment reminders with the amount due. In Tamil, Telugu, Hindi, Kannada, Malayalam and English."
+      ],
+      [
+        "SMS for cable customers",
+        "More languages coming soon",
+        "Receipts and due reminders by normal SMS are available in Tamil today. SMS in Telugu, Hindi, Kannada, Malayalam and English is coming soon. Until then, use WhatsApp."
+      ]
+    ],
+    "msg_cap": "WhatsApp receipt (PDF) in Telugu"
   },
   "pricing": {
     "title": "Pricing – LCO Desk Cable TV & Broadband Billing App | From ₹499/month",
@@ -313,5 +358,65 @@
       ],
       "note": "Registration and gateway approval are done by the DLT operator and the payment gateway company; we guide you through it. Their fees and charges apply. Terms and conditions apply."
     }
+  },
+  "tour": {
+    "title": "Free Demo Tour – See LCO Desk Screen by Screen",
+    "description": "Take a free picture tour of LCO Desk, the billing and collection app for cable TV and broadband operators. Real screens with sample data. No sign-up needed.",
+    "h1": "Free demo tour",
+    "lead": "See how LCO Desk works, screen by screen. These are real screens from the app with sample data. No sign-up needed.",
+    "steps": [
+      [
+        "Start your day with the dashboard",
+        "See what was collected today and this month, what is still to collect, who is past the cut-off date, and the cash with each agent."
+      ],
+      [
+        "All your customers in one list",
+        "Box number, plan, area, collector, and paid or unpaid for every connection. Search, filter, export, or import your customers from Excel."
+      ],
+      [
+        "Each agent gets their own list",
+        "Agents see only the customers given to them, with the amount due. This agent works in Telugu."
+      ],
+      [
+        "Collect in two taps",
+        "Tap the amount, choose cash or UPI and save. The location is saved with the payment."
+      ],
+      [
+        "Receipt on the spot",
+        "Print it on a Bluetooth printer or send it on WhatsApp. The QR code lets the customer check that the receipt is real."
+      ],
+      [
+        "WhatsApp receipt in the customer's language",
+        "Right after paying, the customer gets a PDF receipt on WhatsApp. This one is in Telugu."
+      ],
+      [
+        "Cash and UPI, checked",
+        "See how much cash each agent holds, and tick off UPI payments after you check your bank."
+      ],
+      [
+        "Cut-off list",
+        "Customers still unpaid after the cut-off date, by area, with a call button. Expired internet plans are listed too."
+      ],
+      [
+        "Complaints handled by your technicians",
+        "Give a complaint to one technician, or leave it open for all of them. Follow each one until it is fixed."
+      ],
+      [
+        "Your customers' own app",
+        "Customers log in with their mobile number and box number to see their bill and receipts, and to raise complaints."
+      ],
+      [
+        "Every screen in 6 languages",
+        "The same dashboard in Hindi. Each user picks Tamil, Telugu, Hindi, Kannada, Malayalam or English."
+      ]
+    ],
+    "step_label": "Step {n} of {total}",
+    "prev": "Back",
+    "next": "Next",
+    "sample_note": "Sample data. Names and numbers are not real.",
+    "end_title": "Like what you see?",
+    "end_text": "Start today, or message us on WhatsApp for a free live demo on a video call.",
+    "whatsapp_demo": "Book a live demo on WhatsApp",
+    "wa_text": "Hi, I saw the LCO Desk demo tour. I would like a live demo."
   }
 }
