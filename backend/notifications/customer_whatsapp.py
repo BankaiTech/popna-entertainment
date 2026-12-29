@@ -2,11 +2,13 @@
 WhatsApp to an operator's customers (Meta Cloud API templates, core/whatsapp.py):
   - broadband: renewal reminder a few days before a pack (main plan or OTT / IPTV add-on) ends, with a personal
     pay link (cable reminders stay SMS);
+  - cable, only when the superadmin switched the operator's SMS off: the monthly bill reminder (lco_cable_due),
+    on the operator's usual reminder days, with the pay link when the operator takes online payments;
   - cable and broadband: receipt when they pay (online or to an agent) with the PDF receipt attached
     (billing/receipt_pdf.py). It replaces the SMS receipt for that customer.
 
 Messages go into the SMS outbox (SmsMessage, channel="whatsapp") and are sent by the same scheduler, so they
-use the operator's free SMS / credits (1 WhatsApp = 1 SMS), stop when the superadmin switches SMS off, are never
+use the operator's free SMS / credits (1 WhatsApp = 1 SMS), keep going when the superadmin switches SMS off, are never
 sent twice (dedupe_key) and show in the SMS log. Only when the superadmin switched on
 Organization.whatsapp_customers_enabled for that operator. Templates (Meta) in docs/NOTIFICATIONS.md.
 """
@@ -57,6 +59,40 @@ def wants_whatsapp_receipt(customer):
     org = customer.organization
     return bool(org.customer_whatsapp_on() and customer.mobile and customer.status == customer.Status.ACTIVE
                 and (customer.is_cable or customer.sms_opt_in))  # cable SMS has no opt-out either
+
+
+def wants_whatsapp_cable_due(customer):
+    """Cable bill reminder on WhatsApp: only when SMS is switched off for the operator (with SMS on, cable reminders
+    stay SMS) and the template is approved and set on the server."""
+    return bool(settings.WHATSAPP_CABLE_DUE_TEMPLATE and customer.is_cable
+                and not customer.organization.sms_enabled and wants_whatsapp_receipt(customer))
+
+
+# {{6}} of lco_cable_due: how to pay. A pay link only when the operator takes online payments.
+_PAY_ONLINE = {"ta": "ஆன்லைனில் செலுத்த: {link}", "en": "Pay online: {link}", "hi": "ऑनलाइन भुगतान: {link}",
+               "te": "ఆన్‌లైన్‌లో చెల్లించండి: {link}", "kn": "ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಪಾವತಿಸಿ: {link}",
+               "ml": "ഓൺലൈനായി അടയ്ക്കാം: {link}"}
+_PAY_AGENT = {"ta": "எங்கள் வசூல் பணியாளரிடம் செலுத்தலாம்.", "en": "You can pay our collection agent.",
+              "hi": "आप हमारे कलेक्शन एजेंट को भुगतान कर सकते हैं।", "te": "మా వసూలు ఏజెంట్‌కు చెల్లించవచ్చు.",
+              "kn": "ನಮ್ಮ ವಸೂಲಿ ಏಜೆಂಟ್‌ಗೆ ಪಾವತಿಸಬಹುದು.", "ml": "ഞങ്ങളുടെ കളക്ഷൻ ഏജന്റിന് അടയ്ക്കാം."}
+
+
+def queue_cable_due(customer, bill, stage):
+    """One cable bill reminder per bill and reminder stage (same stages as the SMS reminder). True = queued now."""
+    from billing.online import operator_ready
+
+    org = customer.organization
+    lang = _language(customer)
+    how = (_PAY_ONLINE.get(lang, _PAY_ONLINE["en"]).format(link=pay_link(customer)) if operator_ready(org)
+           else _PAY_AGENT.get(lang, _PAY_AGENT["en"]))
+    params = [customer.name, org.name, f"{bill.period:%b %Y}", inr(bill.balance), _day(bill.due_date), how]
+    preview = f"Cable bill {bill.period:%b %Y}: Rs.{inr(bill.balance)} due {_day(bill.due_date)}. {how}"
+    key = f"wa-due:{bill.id}:{stage}"
+    if SmsMessage.objects.filter(dedupe_key=key).exists():
+        return False
+    _queue(customer, kind=SmsMessage.Kind.DUE_REMINDER, template=settings.WHATSAPP_CABLE_DUE_TEMPLATE,
+           params=params, preview=preview, dedupe_key=key, bill=bill)
+    return True
 
 
 def wants_whatsapp(customer):
@@ -141,7 +177,7 @@ def queue_renew_reminders(today=None):
     today = today or timezone.localdate()
     queued = 0
     orgs = Organization.objects.filter(status=Organization.Status.ACTIVE, whatsapp_customers_enabled=True,
-                                       customer_whatsapp_enabled=True, sms_enabled=True)
+                                       customer_whatsapp_enabled=True)
     for org in orgs:
         window_end = today + timedelta(days=org.whatsapp_reminder_days)
         ending = Q(valid_until__range=(today, window_end)) | Q(

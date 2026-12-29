@@ -590,7 +590,7 @@ const Organizations = () => {
                                             <span className={`block text-xs ${form.smsEnabled ? 'text-muted-foreground' : 'text-amber-600'}`}>
                                                 {form.smsEnabled
                                                     ? tr('Reminders and receipts by SMS (cable reminders always; receipts when WhatsApp is off).')
-                                                    : tr('Off: no SMS is sent or charged for this operator. The owner sees a note.')}
+                                                    : tr('Off: no SMS is sent or charged for this operator. WhatsApp to customers (if on) still goes, and cable bill reminders also go on WhatsApp. The owner sees a note.')}
                                             </span>
                                         </span>
                                         <input type="checkbox" role="switch" className="h-5 w-5 mt-0.5 shrink-0 accent-primary" checked={form.smsEnabled}
@@ -601,7 +601,7 @@ const Organizations = () => {
                                             <span className="block font-medium">{tr('WhatsApp to customers')}</span>
                                             <span className="block text-xs text-muted-foreground">
                                                 {form.whatsappCustomersEnabled
-                                                    ? tr('Allowed: the operator can switch on PDF receipts (cable and broadband) and broadband reminders in Settings → Billing & Reminders. Each message uses 1 SMS credit.')
+                                                    ? tr('Allowed: the operator can switch on PDF receipts (cable and broadband) and broadband reminders in Settings → Billing & Reminders. When SMS is off, cable bill reminders go on WhatsApp too. Each message uses 1 SMS credit.')
                                                     : tr('Not allowed: the operator does not see the WhatsApp option.')}
                                             </span>
                                         </span>

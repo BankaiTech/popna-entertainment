@@ -131,6 +131,11 @@ def queue_due_reminders(today=None):
             # applies wins, so a late run never sends two reminders on the same day.
             days_left = (bill.due_date - today).days
             stage = min(s for s in stages if days_left <= s)
+            from .customer_whatsapp import queue_cable_due, wants_whatsapp_cable_due
+
+            if wants_whatsapp_cable_due(customer):  # SMS switched off by the superadmin: WhatsApp instead
+                created += int(queue_cable_due(customer, bill, stage))
+                continue
             if enqueue_customer_sms(
                 customer=customer, kind=SmsMessage.Kind.DUE_REMINDER,
                 body=lambda lang, b=bill: reminder_body(lang, b.balance, b.due_date),
@@ -166,11 +171,11 @@ def process_outbox(limit=100, gateway=None):
 
     sent = failed = 0
     batch = list(_claim_batch(limit))
-    # Operators whose SMS the superadmin switched off: nothing goes out, nothing is charged.
+    # Operators whose SMS the superadmin switched off: no SMS goes out or is charged (WhatsApp still goes).
     stopped = set(Organization.objects.filter(id__in={m.organization_id for m in batch}, sms_enabled=False)
                   .values_list("id", flat=True))
     for msg in batch:
-        if msg.organization_id in stopped:
+        if msg.organization_id in stopped and msg.channel != "whatsapp":
             msg.status = SmsMessage.Status.FAILED
             msg.last_error = SMS_STOPPED_ERROR
             msg.claimed_at = None
@@ -253,6 +258,8 @@ def sms_receipt_instead(msg):
     (cable always, broadband only if SMS receipts are on). Never for a cancelled payment."""
     if msg.channel != "whatsapp" or msg.kind != SmsMessage.Kind.PAYMENT_RECEIPT or msg.payment_id is None:
         return []
+    if not Organization.objects.filter(pk=msg.organization_id, sms_enabled=True).exists():
+        return []  # SMS switched off by the superadmin: nothing to fall back to
     payment = msg.payment
     if payment.status != payment.Status.VALID:
         return []

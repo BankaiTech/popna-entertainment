@@ -348,15 +348,62 @@ class CustomerWhatsAppTests(PackSetup, TestCase):
         self.assertEqual(list(SmsMessage.objects.filter(customer=self.cust).values_list("channel", flat=True)),
                          ["sms"])
 
-    def test_sms_switched_off_stops_whatsapp_too(self):
+    def test_sms_switched_off_whatsapp_still_goes_but_sms_does_not(self):
         queue_renew_reminders(self.today)
         self.org.sms_enabled = False
         self.org.save()
+        cable_cust = make_customer(self.org, self.cable, mobile="9000000605", stb_number="STB605",
+                                   sms_opt_in=True)
+        SmsMessage.objects.create(organization=self.org, kind="due_reminder", channel="sms", customer=cable_cust,
+                                  to_mobile=cable_cust.mobile, body="x", dedupe_key="plain-sms")
         process_outbox(gateway=self.gateway)
-        msg = SmsMessage.objects.get(customer=self.cust)
-        self.assertEqual(msg.status, SmsMessage.Status.FAILED)
-        self.org.refresh_from_db()
-        self.assertEqual(self.org.sms_credits, 20)
+        wa = SmsMessage.objects.get(customer=self.cust, channel="whatsapp")
+        self.assertEqual(wa.status, SmsMessage.Status.SENT)           # WhatsApp keeps going
+        sms = SmsMessage.objects.get(dedupe_key="plain-sms")
+        self.assertEqual(sms.status, SmsMessage.Status.FAILED)        # SMS stays stopped
+        self.gateway.send.assert_not_called()
+
+    def _cable_bill(self, mobile="9000000606"):
+        cust = make_customer(self.org, self.cable, mobile=mobile, stb_number=f"STB{mobile[-3:]}", name="Ravi")
+        bill = Bill.objects.create(organization=self.org, customer=cust, period=self.today.replace(day=1),
+                                   amount_due=Decimal("300"), due_date=self.today + timedelta(days=1))
+        return cust, bill
+
+    @override_settings(WHATSAPP_CABLE_DUE_TEMPLATE="lco_cable_due")
+    def test_cable_reminder_on_whatsapp_when_sms_off(self):
+        from notifications.services import queue_due_reminders
+
+        self.org.sms_enabled = False
+        self.org.save()
+        cust, bill = self._cable_bill()
+        self.assertEqual(queue_due_reminders(self.today), 1)
+        msg = SmsMessage.objects.get(customer=cust)
+        self.assertEqual((msg.channel, msg.kind, msg.template_id), ("whatsapp", "due_reminder", "lco_cable_due"))
+        name, operator, month, amount, due, how = msg.params
+        self.assertEqual((name, amount, month), ("Ravi", "300", f"{bill.period:%b %Y}"))
+        self.assertTrue(how)                                          # online link or "pay our agent"
+        self.assertEqual(queue_due_reminders(self.today), 0)          # not twice
+        self.assertEqual(process_outbox(gateway=self.gateway)["sent"], 1)
+        # if WhatsApp fails, no SMS fallback while SMS is off
+        from notifications.services import sms_receipt_instead
+        self.assertEqual(sms_receipt_instead(msg), [])
+
+    @override_settings(WHATSAPP_CABLE_DUE_TEMPLATE="lco_cable_due")
+    def test_cable_reminder_stays_sms_when_sms_on(self):
+        from notifications.services import queue_due_reminders
+
+        cust, _ = self._cable_bill("9000000607")
+        queue_due_reminders(self.today)
+        self.assertEqual(list(SmsMessage.objects.filter(customer=cust).values_list("channel", flat=True)), ["sms"])
+
+    def test_cable_reminder_not_on_whatsapp_until_template_set(self):
+        from notifications.services import queue_due_reminders
+
+        self.org.sms_enabled = False
+        self.org.save()
+        cust, _ = self._cable_bill("9000000608")
+        queue_due_reminders(self.today)
+        self.assertFalse(SmsMessage.objects.filter(customer=cust, channel="whatsapp").exists())
 
     def test_cable_customer_gets_whatsapp_receipt_but_no_reminder(self):
         cable_cust = make_customer(self.org, self.cable, mobile="9000000604", stb_number="STB604")

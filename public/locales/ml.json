@@ -3651,5 +3651,9 @@
   "When LCO Desk support opened your account to help you. Support can only look; nothing can be changed, and your password is never used.": "നിങ്ങളെ സഹായിക്കാൻ LCO Desk സപ്പോർട്ട് നിങ്ങളുടെ അക്കൗണ്ട് തുറന്ന സമയങ്ങൾ. സപ്പോർട്ടിന് കാണാൻ മാത്രമേ കഴിയൂ; ഒന്നും മാറ്റാനാകില്ല, നിങ്ങളുടെ പാസ്‌വേഡ് ഒരിക്കലും ഉപയോഗിക്കില്ല.",
   "No visits yet.": "ഇതുവരെ സന്ദർശനങ്ങളില്ല.",
   "{{n}} min": "{{n}} മിനിറ്റ്",
-  "Support view is read-only. Nothing can be changed from here.": "സപ്പോർട്ട് വ്യൂ കാണാൻ മാത്രമാണ്. ഇവിടെ നിന്ന് ഒന്നും മാറ്റാനാകില്ല."
+  "Support view is read-only. Nothing can be changed from here.": "സപ്പോർട്ട് വ്യൂ കാണാൻ മാത്രമാണ്. ഇവിടെ നിന്ന് ഒന്നും മാറ്റാനാകില്ല.",
+  "Off: no SMS is sent or charged for this operator. WhatsApp to customers (if on) still goes, and cable bill reminders also go on WhatsApp. The owner sees a note.": "ഓഫ്: ഈ ഓപ്പറേറ്റർക്ക് SMS അയയ്ക്കില്ല, ചാർജും ഇല്ല. ഉപഭോക്താക്കൾക്കുള്ള WhatsApp (ഓണാണെങ്കിൽ) തുടരും, കേബിൾ ബിൽ ഓർമ്മപ്പെടുത്തലുകളും WhatsApp-ൽ പോകും. ഉടമയ്ക്ക് ഒരു കുറിപ്പ് കാണാം.",
+  "Allowed: the operator can switch on PDF receipts (cable and broadband) and broadband reminders in Settings → Billing & Reminders. When SMS is off, cable bill reminders go on WhatsApp too. Each message uses 1 SMS credit.": "അനുവദിച്ചു: ഓപ്പറേറ്റർക്ക് Settings → Billing & Reminders-ൽ PDF രസീതുകൾ (കേബിൾ, ബ്രോഡ്‌ബാൻഡ്) ബ്രോഡ്‌ബാൻഡ് ഓർമ്മപ്പെടുത്തലുകൾ എന്നിവ ഓണാക്കാം. SMS ഓഫാണെങ്കിൽ കേബിൾ ബിൽ ഓർമ്മപ്പെടുത്തലുകളും WhatsApp-ൽ പോകും. ഓരോ സന്ദേശത്തിനും 1 SMS ക്രെഡിറ്റ്.",
+  "SMS is off for your account, so cable bill reminders also go on WhatsApp. Set each customer's WhatsApp language in Customers → Edit → Connection.": "നിങ്ങളുടെ അക്കൗണ്ടിൽ SMS ഓഫാണ്, അതിനാൽ കേബിൾ ബിൽ ഓർമ്മപ്പെടുത്തലുകളും WhatsApp-ൽ പോകും. ഓരോ ഉപഭോക്താവിന്റെയും WhatsApp ഭാഷ Customers → Edit → Connection-ൽ സജ്ജമാക്കുക.",
+  "SMS sending is stopped for this account by LCO Desk. Customers still get receipts and reminders on WhatsApp.": "ഈ അക്കൗണ്ടിന് LCO Desk SMS അയയ്ക്കുന്നത് നിർത്തി. ഉപഭോക്താക്കൾക്ക് രസീതുകളും ഓർമ്മപ്പെടുത്തലുകളും WhatsApp-ൽ തുടർന്നും ലഭിക്കും."
 }

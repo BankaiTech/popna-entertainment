@@ -365,6 +365,9 @@ WHATSAPP_SUMMARY_LANGUAGES = env("WHATSAPP_SUMMARY_LANGUAGES", "ta,en")
 # Broadband customers (notifications/customer_whatsapp.py): renewal reminder with pay link, receipt with link.
 WHATSAPP_RENEW_TEMPLATE = env("WHATSAPP_RENEW_TEMPLATE", "lco_renew_reminder")
 WHATSAPP_RECEIPT_TEMPLATE = env("WHATSAPP_RECEIPT_TEMPLATE", "lco_payment_receipt")
+# Cable bill reminder on WhatsApp, for operators whose SMS the superadmin switched off. Empty = not used yet:
+# set WHATSAPP_CABLE_DUE_TEMPLATE=lco_cable_due once Meta shows the template Active (docs/NOTIFICATIONS.md).
+WHATSAPP_CABLE_DUE_TEMPLATE = env("WHATSAPP_CABLE_DUE_TEMPLATE", "")
 WHATSAPP_CUSTOMER_LANGUAGES = env("WHATSAPP_CUSTOMER_LANGUAGES", "ta,en,hi,te,kn,ml")
 SCHEDULE_CUSTOMER_REMINDERS_AT = env("SCHEDULE_CUSTOMER_REMINDERS_AT", "10:00")
 PUBLIC_SITE_URL = env("PUBLIC_SITE_URL", "https://lcodesk.in").rstrip("/")

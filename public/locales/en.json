@@ -3330,5 +3330,9 @@
   "When LCO Desk support opened your account to help you. Support can only look; nothing can be changed, and your password is never used.": "When LCO Desk support opened your account to help you. Support can only look; nothing can be changed, and your password is never used.",
   "No visits yet.": "No visits yet.",
   "{{n}} min": "{{n}} min",
-  "Support view is read-only. Nothing can be changed from here.": "Support view is read-only. Nothing can be changed from here."
+  "Support view is read-only. Nothing can be changed from here.": "Support view is read-only. Nothing can be changed from here.",
+  "Off: no SMS is sent or charged for this operator. WhatsApp to customers (if on) still goes, and cable bill reminders also go on WhatsApp. The owner sees a note.": "Off: no SMS is sent or charged for this operator. WhatsApp to customers (if on) still goes, and cable bill reminders also go on WhatsApp. The owner sees a note.",
+  "Allowed: the operator can switch on PDF receipts (cable and broadband) and broadband reminders in Settings → Billing & Reminders. When SMS is off, cable bill reminders go on WhatsApp too. Each message uses 1 SMS credit.": "Allowed: the operator can switch on PDF receipts (cable and broadband) and broadband reminders in Settings → Billing & Reminders. When SMS is off, cable bill reminders go on WhatsApp too. Each message uses 1 SMS credit.",
+  "SMS is off for your account, so cable bill reminders also go on WhatsApp. Set each customer's WhatsApp language in Customers → Edit → Connection.": "SMS is off for your account, so cable bill reminders also go on WhatsApp. Set each customer's WhatsApp language in Customers → Edit → Connection.",
+  "SMS sending is stopped for this account by LCO Desk. Customers still get receipts and reminders on WhatsApp.": "SMS sending is stopped for this account by LCO Desk. Customers still get receipts and reminders on WhatsApp."
 }

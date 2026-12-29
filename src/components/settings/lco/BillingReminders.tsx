@@ -5,6 +5,7 @@ import type { OperatorSettings } from '@/api/operatorSettings';
 import { useStore } from '@/store/useStore';
 import { Field, inputClass, SaveBar, Section, Toggle, useOperatorSettings } from './SettingsUI';
 import { tr } from '@/lib/lt';
+import { useOrganizationStore } from '@/store/useOrganizationStore';
 
 const FIELDS: (keyof OperatorSettings)[] = [
   'reminderDaysBefore', 'secondReminderDaysBefore', 'internetRemindersEnabled',
@@ -15,6 +16,7 @@ const days = (n: number) => (n === 0 ? tr('On the due date') : n === 1 ? tr('1 d
 
 const BillingReminders = () => {
   const { settings: s, set, save, saving, errors, dirty } = useOperatorSettings();
+  const smsOff = useOrganizationStore((o) => o.currentOrganization?.smsEnabled === false);
   const { products, fetchProducts } = useStore();
   useEffect(() => { fetchProducts(); }, [fetchProducts]);
   const cable = (Array.isArray(products) ? products : []).filter((p) => p.productType === 'cable' && p.isActive !== false);
@@ -85,7 +87,9 @@ const BillingReminders = () => {
           hint={tr('PDF receipt after every payment (cable and broadband), and a renewal reminder with their pay link (broadband). Sent on WhatsApp instead of SMS. Each message uses 1 SMS credit.')}>
           <div className="divide-y divide-border">
             <Toggle label={tr('Send customer messages on WhatsApp')}
-              hint={tr('Cable reminders stay SMS. Set each customer\'s WhatsApp language in Customers → Edit → Connection.')}
+              hint={smsOff
+                ? tr('SMS is off for your account, so cable bill reminders also go on WhatsApp. Set each customer\'s WhatsApp language in Customers → Edit → Connection.')
+                : tr('Cable reminders stay SMS. Set each customer\'s WhatsApp language in Customers → Edit → Connection.')}
               checked={s.customerWhatsappEnabled} onChange={(v) => set('customerWhatsappEnabled', v)} />
           </div>
           <Field label={tr('Broadband renewal reminder')} error={errors.whatsappReminderDays}

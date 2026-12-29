@@ -142,13 +142,13 @@ Sample values for Meta's review: `Om Muruga Cable Network`, `16 Dec 2026`, `12,4
 
 ## WhatsApp to customers
 
-Register these two templates in Meta before switching any operator on. Both go in WhatsApp Manager → Message templates → Create template.
+Register these templates in Meta before switching any operator on (`lco_cable_due` only matters for operators whose SMS you switch off). Both go in WhatsApp Manager → Message templates → Create template.
 
 ### Settings for both templates
 
 - **Category:** Utility (not Marketing). If Meta changes it to Marketing, edit the wording slightly and submit again.
-- **Type:** Default. `lco_renew_reminder`: no header. `lco_payment_receipt`: **Header = Document** (the PDF receipt). No footer, no buttons.
-- **Names (exactly, lowercase):** `lco_renew_reminder` and `lco_payment_receipt`.
+- **Type:** Default. `lco_renew_reminder` and `lco_cable_due`: no header. `lco_payment_receipt`: **Header = Document** (the PDF receipt). No footer, no buttons.
+- **Names (exactly, lowercase):** `lco_renew_reminder`, `lco_payment_receipt` and `lco_cable_due`.
 - **Languages:** add all 6, each as the same template name with a different language: Tamil, English, Hindi, Telugu, Kannada, Malayalam. For English choose **English** (code `en`), not English (US) or English (UK).
 - **Variable type:** Number ({{1}}, {{2}} ...). Copy the body exactly, including the ₹ sign before {{3}} and {{2}}.
 - Wait until every language shows **Active** before switching an operator on.
@@ -340,27 +340,130 @@ Sample for {{3}}: `RailWire 40 Mbps (25 Jan 2027 ವರೆಗೆ), Sun NXT (24 M
 
 Sample for {{3}}: `RailWire 40 Mbps (25 Jan 2027 വരെ), Sun NXT (24 Mar 2027 വരെ)`
 
+### Template 3: `lco_cable_due` (cable bill reminder, only when SMS is off)
+
+Used only for operators whose SMS you switched off in Superadmin (Messages to customers → SMS off) and who have
+WhatsApp to customers on. Sent on the operator's usual cable reminder days (Settings → Billing & Reminders),
+instead of the SMS reminder. While SMS is on, cable reminders stay SMS.
+
+| Variable | Filled with | Sample value |
+|---|---|---|
+| {{1}} | Customer name | Ravi |
+| {{2}} | Operator name | Om Muruga Cable Network |
+| {{3}} | Bill month | Jan 2027 |
+| {{4}} | Amount due (without ₹) | 300 |
+| {{5}} | Pay by (due date) | 10 Jan 2027 |
+| {{6}} | How to pay: pay link if the operator takes online payments, else "pay our collection agent" | see each language |
+
+#### Tamil (`ta`)
+
+```
+வணக்கம் {{1}}, நாங்கள் {{2}}.
+
+{{3}} மாத கேபிள் டிவி கட்டணம் ₹{{4}}. சேனல்கள் தடையின்றி வர, {{5}} க்குள் செலுத்தவும்.
+
+{{6}}
+
+நன்றி!
+```
+
+Sample for {{6}}: `ஆன்லைனில் செலுத்த: https://lcodesk.in/p/abcd1234ef`
+
+#### English (`en`)
+
+```
+Hello {{1}}, this is {{2}}.
+
+Your cable TV bill for {{3}} is ₹{{4}}. Please pay by {{5}} to keep your channels running.
+
+{{6}}
+
+Thank you!
+```
+
+Sample for {{6}}: `Pay online: https://lcodesk.in/p/abcd1234ef`
+
+#### Hindi (`hi`)
+
+```
+नमस्ते {{1}}, हम {{2}} से बोल रहे हैं।
+
+{{3}} का आपका केबल टीवी बिल ₹{{4}} है। चैनल चालू रखने के लिए कृपया {{5}} तक भुगतान करें।
+
+{{6}}
+
+धन्यवाद!
+```
+
+Sample for {{6}}: `ऑनलाइन भुगतान: https://lcodesk.in/p/abcd1234ef`
+
+#### Telugu (`te`)
+
+```
+నమస్కారం {{1}}, మేము {{2}} నుండి.
+
+{{3}} నెల మీ కేబుల్ టీవీ బిల్లు ₹{{4}}. ఛానెల్స్ ఆగకుండా ఉండటానికి దయచేసి {{5}} లోపు చెల్లించండి.
+
+{{6}}
+
+ధన్యవాదాలు!
+```
+
+Sample for {{6}}: `ఆన్‌లైన్‌లో చెల్లించండి: https://lcodesk.in/p/abcd1234ef`
+
+#### Kannada (`kn`)
+
+```
+ನಮಸ್ಕಾರ {{1}}, ನಾವು {{2}}.
+
+{{3}} ತಿಂಗಳ ನಿಮ್ಮ ಕೇಬಲ್ ಟಿವಿ ಬಿಲ್ ₹{{4}}. ಚಾನೆಲ್‌ಗಳು ನಿಲ್ಲದಂತೆ ದಯವಿಟ್ಟು {{5}} ಒಳಗೆ ಪಾವತಿಸಿ.
+
+{{6}}
+
+ಧನ್ಯವಾದಗಳು!
+```
+
+Sample for {{6}}: `ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಪಾವತಿಸಿ: https://lcodesk.in/p/abcd1234ef`
+
+#### Malayalam (`ml`)
+
+```
+നമസ്കാരം {{1}}, ഞങ്ങൾ {{2}}.
+
+{{3}} മാസത്തെ നിങ്ങളുടെ കേബിൾ ടിവി ബിൽ ₹{{4}} ആണ്. ചാനലുകൾ തടസ്സമില്ലാതെ ലഭിക്കാൻ ദയവായി {{5}}-നകം അടയ്ക്കുക.
+
+{{6}}
+
+നന്ദി!
+```
+
+Sample for {{6}}: `ഓൺലൈനായി അടയ്ക്കാം: https://lcodesk.in/p/abcd1234ef`
+
+**Switch it on** only after all 6 languages show **Active**: add `WHATSAPP_CABLE_DUE_TEMPLATE=lco_cable_due` to the
+server `backend/.env` and recreate web + scheduler. Until then, an operator with SMS off gets no cable reminders.
+
 ### After approval
 
 1. Superadmin → Organizations → Edit operator → Messages to customers → switch on **WhatsApp to customers**.
 2. The operator opens Settings → Billing & Reminders → switches on **Send customer messages on WhatsApp** and picks the broadband reminder day (1–4 days before; default 3).
 3. Optional per customer: Customers → Edit → Connection → **WhatsApp language**. Empty = the customer's SMS language, else the operator's language.
-4. Each WhatsApp uses 1 SMS credit from the operator (free SMS first). Cable customers get the PDF receipt on WhatsApp instead of the SMS receipt; cable reminders stay SMS. The 8 PM owner day summary (`lco_day_summary`) stays free: it never uses the operator's SMS.
+4. Each WhatsApp uses 1 SMS credit from the operator (free SMS first). Cable customers get the PDF receipt on WhatsApp instead of the SMS receipt; cable reminders stay SMS, unless you switch the operator's SMS off (then `lco_cable_due` on WhatsApp). The 8 PM owner day summary (`lco_day_summary`) stays free: it never uses the operator's SMS.
 
 How it works (code: `notifications/customer_whatsapp.py`, PDF: `billing/receipt_pdf.py`): messages go through
-the SMS outbox (`channel="whatsapp"`), use 1 SMS credit each (free SMS first), stop when the operator's SMS is
-switched off, are never sent twice (`dedupe_key`) and show in the SMS log. Sent only when the superadmin allowed
+the SMS outbox (`channel="whatsapp"`), use 1 SMS credit each (free SMS first), keep going when the operator's SMS is
+switched off (only SMS stops), are never sent twice (`dedupe_key`) and show in the SMS log. Sent only when the superadmin allowed
 it (`whatsapp_customers_enabled`) AND the operator switched it on (`customer_whatsapp_enabled`).
 - Receipts (cable + broadband): the scheduler makes the PDF in the customer's language, uploads it to Meta
   (`/media`, private, kept 30 days) and sends `lco_payment_receipt` with it as the Document header. It replaces
   the SMS receipt. A payment cancelled before sending is not sent.
-- Broadband reminders: `whatsapp_reminder_days` (1-4, default 3) before a plan / pack ends; cable reminders stay SMS.
+- Broadband reminders: `whatsapp_reminder_days` (1-4, default 3) before a plan / pack ends; cable reminders stay SMS,
+  except for operators with SMS off: `lco_cable_due` on the cable reminder days, no SMS fallback.
 - Language: `Customer.whatsapp_language`, else SMS language, else the operator's app language.
 - The same PDF: staff `GET /api/payments/<id>/receipt-pdf` (agent's WhatsApp share / download), customer
   `GET /api/customer/payments/<id>/receipt.pdf` (Download receipt in their app). Tax Invoice with CGST / SGST
   when the operator has a GSTIN.
 
-Optional `.env`: `WHATSAPP_RENEW_TEMPLATE`, `WHATSAPP_RECEIPT_TEMPLATE`, `WHATSAPP_CUSTOMER_LANGUAGES=ta,en,hi,te,kn,ml`,
+Optional `.env`: `WHATSAPP_RENEW_TEMPLATE`, `WHATSAPP_RECEIPT_TEMPLATE`, `WHATSAPP_CABLE_DUE_TEMPLATE`, `WHATSAPP_CUSTOMER_LANGUAGES=ta,en,hi,te,kn,ml`,
 `PUBLIC_SITE_URL=https://lcodesk.in`.
 
 Check PDFs work on the server after a deploy:

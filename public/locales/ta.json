@@ -3652,5 +3652,9 @@
   "When LCO Desk support opened your account to help you. Support can only look; nothing can be changed, and your password is never used.": "உங்களுக்கு உதவ LCO Desk ஆதரவு உங்கள் கணக்கைத் திறந்த நேரங்கள். ஆதரவு பார்க்க மட்டுமே முடியும்; எதையும் மாற்ற முடியாது, உங்கள் கடவுச்சொல் பயன்படுத்தப்படாது.",
   "No visits yet.": "இதுவரை வருகைகள் இல்லை.",
   "{{n}} min": "{{n}} நிமி.",
-  "Support view is read-only. Nothing can be changed from here.": "ஆதரவு பார்வை பார்வைக்கு மட்டும். இங்கிருந்து எதையும் மாற்ற முடியாது."
+  "Support view is read-only. Nothing can be changed from here.": "ஆதரவு பார்வை பார்வைக்கு மட்டும். இங்கிருந்து எதையும் மாற்ற முடியாது.",
+  "Off: no SMS is sent or charged for this operator. WhatsApp to customers (if on) still goes, and cable bill reminders also go on WhatsApp. The owner sees a note.": "ஆஃப்: இந்த ஆப்பரேட்டருக்கு SMS அனுப்பப்படாது, கட்டணமும் இல்லை. வாடிக்கையாளர்களுக்கு WhatsApp (ஆன் என்றால்) தொடரும்; கேபிள் கட்டண நினைவூட்டல்களும் WhatsApp-ல் போகும். உரிமையாளருக்கு ஒரு குறிப்பு தெரியும்.",
+  "Allowed: the operator can switch on PDF receipts (cable and broadband) and broadband reminders in Settings → Billing & Reminders. When SMS is off, cable bill reminders go on WhatsApp too. Each message uses 1 SMS credit.": "அனுமதி: ஆப்பரேட்டர் Settings → Billing & Reminders-ல் PDF ரசீதுகள் (கேபிள், பிராட்பேண்ட்) மற்றும் பிராட்பேண்ட் நினைவூட்டல்களை ஆன் செய்யலாம். SMS ஆஃப் என்றால், கேபிள் கட்டண நினைவூட்டல்களும் WhatsApp-ல் போகும். ஒவ்வொரு செய்திக்கும் 1 SMS கிரெடிட்.",
+  "SMS is off for your account, so cable bill reminders also go on WhatsApp. Set each customer's WhatsApp language in Customers → Edit → Connection.": "உங்கள் கணக்கில் SMS ஆஃப், எனவே கேபிள் கட்டண நினைவூட்டல்களும் WhatsApp-ல் போகும். ஒவ்வொரு வாடிக்கையாளரின் WhatsApp மொழியை Customers → Edit → Connection-ல் அமைக்கவும்.",
+  "SMS sending is stopped for this account by LCO Desk. Customers still get receipts and reminders on WhatsApp.": "இந்தக் கணக்கிற்கு LCO Desk SMS அனுப்புவதை நிறுத்தியுள்ளது. வாடிக்கையாளர்களுக்கு ரசீதுகளும் நினைவூட்டல்களும் WhatsApp-ல் தொடர்ந்து போகும்."
 }

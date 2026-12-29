@@ -3651,5 +3651,9 @@
   "When LCO Desk support opened your account to help you. Support can only look; nothing can be changed, and your password is never used.": "जब LCO Desk सपोर्ट ने आपकी मदद के लिए आपका खाता खोला। सपोर्ट केवल देख सकता है; कुछ भी बदला नहीं जा सकता, और आपका पासवर्ड कभी इस्तेमाल नहीं होता।",
   "No visits yet.": "अभी तक कोई विज़िट नहीं।",
   "{{n}} min": "{{n}} मिनट",
-  "Support view is read-only. Nothing can be changed from here.": "सपोर्ट व्यू केवल देखने के लिए है। यहाँ से कुछ भी बदला नहीं जा सकता।"
+  "Support view is read-only. Nothing can be changed from here.": "सपोर्ट व्यू केवल देखने के लिए है। यहाँ से कुछ भी बदला नहीं जा सकता।",
+  "Off: no SMS is sent or charged for this operator. WhatsApp to customers (if on) still goes, and cable bill reminders also go on WhatsApp. The owner sees a note.": "बंद: इस ऑपरेटर के लिए कोई SMS नहीं भेजा जाता, न शुल्क लगता है। ग्राहकों को WhatsApp (अगर चालू है) जारी रहेगा, और केबल बिल रिमाइंडर भी WhatsApp पर जाएंगे। मालिक को एक नोट दिखेगा।",
+  "Allowed: the operator can switch on PDF receipts (cable and broadband) and broadband reminders in Settings → Billing & Reminders. When SMS is off, cable bill reminders go on WhatsApp too. Each message uses 1 SMS credit.": "अनुमति: ऑपरेटर Settings → Billing & Reminders में PDF रसीदें (केबल और ब्रॉडबैंड) और ब्रॉडबैंड रिमाइंडर चालू कर सकता है। SMS बंद होने पर केबल बिल रिमाइंडर भी WhatsApp पर जाते हैं। हर संदेश में 1 SMS क्रेडिट लगता है।",
+  "SMS is off for your account, so cable bill reminders also go on WhatsApp. Set each customer's WhatsApp language in Customers → Edit → Connection.": "आपके खाते में SMS बंद है, इसलिए केबल बिल रिमाइंडर भी WhatsApp पर जाते हैं। हर ग्राहक की WhatsApp भाषा Customers → Edit → Connection में सेट करें।",
+  "SMS sending is stopped for this account by LCO Desk. Customers still get receipts and reminders on WhatsApp.": "LCO Desk ने इस खाते के लिए SMS भेजना बंद किया है। ग्राहकों को रसीदें और रिमाइंडर WhatsApp पर मिलते रहेंगे।"
 }
