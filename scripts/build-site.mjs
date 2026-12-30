@@ -20,6 +20,8 @@ const HREFLANG = { en: 'en-IN', ta: 'ta-IN', hi: 'hi-IN', te: 'te-IN', kn: 'kn-I
 const CONTACT = { phone: '+918072787387', phoneShown: '+91 80727 87387', whatsapp: '918072787387', email: 'bankai.tech12@gmail.com' };
 const PLAN_NAMES = ['Starter', 'Growth', 'Pro'];
 const TODAY = new Date().toISOString().slice(0, 10);
+// Google Analytics 4 for the website pages (not the app). Empty = no analytics tag at all.
+const GA_ID = 'G-VM6KCEX9PL';
 
 if (!fs.existsSync(path.join(DIST, 'app.html'))) {
   console.error('dist/app.html is missing: run `vite build` first.');
@@ -94,7 +96,7 @@ function copyAsset(name) {
   fs.writeFileSync(path.join(DIST, 'site', name), data);
   ASSET[name] = `/site/${name}?v=${crypto.createHash('sha256').update(data).digest('hex').slice(0, 10)}`;
 }
-['site.css', 'site.js', 'og.png'].forEach(copyAsset);
+['site.css', 'site.js', 'analytics.js', 'og.png'].forEach(copyAsset);
 // App screenshots (sample data only), site/assets/shots/*.webp. kind: desk = 1200x750, mob = 600x1298, doc = 641x640.
 const SHOTS = { dashboard: 'desk', customers: 'desk', cash: 'desk', complaints: 'desk', cutoff: 'desk',
   'dashboard-hi': 'desk', 'collect-te': 'mob', collect: 'mob', pay: 'mob', receipt: 'mob', 'customer-app': 'mob',
@@ -111,8 +113,12 @@ const TOUR = ['dashboard', 'customers', 'collect-te', 'pay', 'receipt', 'receipt
 ASSET['logo'] = '/lcodesk-icon-192.png';
 
 // ---------- layout ----------
-const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; "
-  + "connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests";
+// Google Analytics hosts (developers.google.com/tag-platform/security/guides/csp), only when GA_ID is set.
+const GA_SRC = GA_ID ? ' https://www.googletagmanager.com' : '';
+const GA_IMG = GA_ID ? ' https://*.google-analytics.com https://*.googletagmanager.com https://*.g.doubleclick.net https://www.google.com https://www.google.co.in' : '';
+const GA_CONNECT = GA_ID ? ' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://www.google.com' : '';
+const CSP = `default-src 'self'; script-src 'self'${GA_SRC}; style-src 'self'; img-src 'self' data:${GA_IMG}; font-src 'self'; `
+  + `connect-src 'self'${GA_CONNECT}; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests`;
 
 function layout({ lang, page, title, description, body, ld = [], alternates = true, crumbs = null }) {
   const t = TEXT[lang].common;
@@ -131,7 +137,7 @@ function layout({ lang, page, title, description, body, ld = [], alternates = tr
   }] : [];
   const footFeatures = FEATURES.map((f) => `<li><a href="${url(lang, `features/${EN.features[f].slug}/`)}">${esc(TEXT[lang].features[f].h1)}</a></li>`).join('');
   return `<!doctype html>
-<html lang="${lang}">
+<html lang="${lang}"${GA_ID ? ` data-ga="${GA_ID}"` : ''}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -157,6 +163,8 @@ ${alt}
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="${ASSET['site.css']}">
 <script src="${ASSET['site.js']}" defer></script>
+${GA_ID ? `<script src="https://www.googletagmanager.com/gtag/js?id=${GA_ID}" async></script>
+<script src="${ASSET['analytics.js']}" defer></script>` : ''}
 ${[...ld, ...crumbsLd].map(jsonLd).join('\n')}
 </head>
 <body>
