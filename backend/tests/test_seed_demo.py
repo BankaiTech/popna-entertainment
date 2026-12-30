@@ -64,7 +64,9 @@ class BroadbandDashboardTests(TestCase):
         _, net = make_plans(org)
         owner = make_user("bbd_owner", Roles.OWNER, org)
         today = timezone.localdate()
-        c = make_customer(org, net, mobile="9000000801", stb_number="ONU801", valid_until=today + timedelta(days=2))
+        # Plan ends today, so the renewal starts today: inside this month on any date (a plan ending in 2 days made
+        # the test fail in the last 2 days of every month, when the renewal belongs to next month).
+        c = make_customer(org, net, mobile="9000000801", stb_number="ONU801", valid_until=today)
         packs.collect(user=owner, customer=c, keys=["main"], method="cash")
         r = client_for(owner).get("/api/dashboard/stats")
         self.assertEqual(r.status_code, 200, r.content[:200])
