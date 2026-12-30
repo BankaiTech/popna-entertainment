@@ -95,7 +95,7 @@ export default function PayStickers() {
           </label>
           <label className="block text-sm">
             <span className="block font-medium mb-1">{tr('Note (optional)')}</span>
-            <Input value={label} maxLength={40} onChange={(e) => setLabel(e.target.value)} placeholder={tr('e.g. Roll 1 for Popna')} />
+            <Input value={label} maxLength={40} onChange={(e) => setLabel(e.target.value)} placeholder={tr('e.g. Roll 1 – January')} />
           </label>
           <Button onClick={make} disabled={busy}>{tr('Make')}</Button>
         </div>

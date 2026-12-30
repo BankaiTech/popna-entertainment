@@ -1215,7 +1215,6 @@
   "plans.service": "సేవ",
   "plans.subtitle": "మా సమగ్ర ప్లాన్ల నుండి ఎంచుకోండి",
   "plans.title": "అన్ని ప్లాన్లు",
-  "Popna": "LCO Desk",
   "pos.addCustomer": "కస్టమర్‌ను జోడించండి",
   "pos.addProduct": "Add Product",
   "pos.allProducts": "అన్నీ",
@@ -3150,7 +3149,6 @@
   "What makes LCO Desk different": "LCO Desk ప్రత్యేకత ఏమిటి",
   "Included in every plan": "ప్రతి ప్లాన్‌లో చేర్చబడినవి",
   "Questions": "ప్రశ్నలు",
-  "Trusted by Popna Entertainments, Chengalpattu": "చెంగల్‌పట్టు Popna Entertainments నమ్మకంగా వాడుతోంది",
   "You now have {{n}} customers; your plan covers {{max}}. From your next renewal: ₹{{amount}} / month with {{sms}} SMS included every month.": "ఇప్పుడు మీకు {{n}} కస్టమర్లు ఉన్నారు; మీ ప్లాన్ {{max}} వరకు. తదుపరి రిన్యూ నుండి: నెలకు ₹{{amount}}, ప్రతి నెలా {{sms}} SMS.",
   "From your next renewal: ₹{{amount}} / month for up to {{max}} customers, with {{sms}} SMS included every month.": "తదుపరి రిన్యూ నుండి: {{max}} కస్టమర్ల వరకు నెలకు ₹{{amount}}, ప్రతి నెలా {{sms}} SMS.",
   "Price is by customers and is checked when you renew. Counted: active customers, plus any that paid in the last {{days}} days.": "ధర కస్టమర్ల సంఖ్యను బట్టి; రిన్యూ చేసినప్పుడు తనిఖీ. లెక్కలో: యాక్టివ్ కస్టమర్లు, గత {{days}} రోజుల్లో చెల్లించినవారు.",
@@ -3338,7 +3336,6 @@
   "Blank QR stickers for the back of set-top boxes. An agent links one to a customer on site; the customer scans it to pay the operator online.": "సెట్-టాప్ బాక్స్ వెనుక అతికించే ఖాళీ QR స్టిక్కర్లు. ఏజెంట్ అక్కడే కస్టమర్‌కు లింక్ చేస్తారు; కస్టమర్ స్కాన్ చేసి ఆపరేటర్‌కు ఆన్‌లైన్‌లో చెల్లిస్తారు.",
   "Make new stickers": "కొత్త స్టిక్కర్లు తయారు చేయండి",
   "How many": "ఎన్ని",
-  "e.g. Roll 1 for Popna": "ఉదా. Popna కోసం రోల్ 1",
   "Make": "తయారు చేయి",
   "Numbers continue from the last sticker ({{n}}). An A4 sheet holds 21 labels.": "నంబర్లు చివరి స్టిక్కర్ ({{n}}) నుండి కొనసాగుతాయి. ఒక A4 షీట్‌లో 21 లేబుళ్లు.",
   "Show": "చూపించు",
@@ -3691,5 +3688,7 @@
   "One language for all customers, and WhatsApp switched on": "అందరు కస్టమర్లకు ఒకే భాష, WhatsApp ఆన్",
   "WhatsApp for all": "అందరికీ WhatsApp",
   "Each customer's own (else your app language)": "ప్రతి కస్టమర్ సొంత భాష (లేకపోతే మీ యాప్ భాష)",
-  "Set for all customers…": "అందరికీ సెట్ చేయండి…"
+  "Set for all customers…": "అందరికీ సెట్ చేయండి…",
+  "Used by cable TV and broadband operators across India": "భారతదేశం అంతటా కేబుల్ టీవీ, బ్రాడ్‌బ్యాండ్ ఆపరేటర్లు ఉపయోగిస్తున్నారు",
+  "e.g. Roll 1 – January": "ఉదా. రోల్ 1 – జనవరి"
 }

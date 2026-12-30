@@ -36,15 +36,18 @@
     "skip": "Skip to content",
     "customer_login": "Customer login",
     "nav_tour": "Demo tour",
-    "take_tour": "Take the free demo tour"
+    "take_tour": "Take the free demo tour",
+    "by_state": "By state",
+    "more_about": "More about LCO Desk",
+    "questions": "Questions"
   },
   "home": {
-    "title": "LCO Desk – Cable TV & Broadband Billing and Collection App for Operators",
-    "description": "Billing, collection and customer app for cable TV and broadband operators (LCO) across India. Offline collection, receipts in 6 Indian languages on Bluetooth printers, WhatsApp receipts and reminders, QR-verified receipts. From ₹499 a month.",
+    "title": "LCO Desk (lcodesk) – Cable TV & Broadband Billing Software and Collection App",
+    "description": "LCO Desk (lcodesk.in): Billing, collection and customer app for cable TV and broadband operators (LCO) across India. Offline collection, receipts in 6 Indian languages on Bluetooth printers, WhatsApp receipts and reminders, QR-verified receipts. From ₹499 a month.",
     "hero_title": "Billing and collection app for cable TV and broadband operators",
     "hero_text": "Collect payments in the field, give receipts in your customers' language, send WhatsApp reminders and track every rupee from agent to owner. Works even without internet.",
     "hero_note": "From ₹499 a month · SMS included · Every feature in every plan",
-    "trust": "Popna Entertainments, Chengalpattu, run by Mr. Srinivasan, manages 1,500 customers on LCO Desk.",
+    "trust": "Used by cable TV and broadband operators across India",
     "how_title": "How it works",
     "how_1_t": "We set you up",
     "how_1_d": "We import your customers, plans and areas, and create logins for your managers, agents and technicians.",

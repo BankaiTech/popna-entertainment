@@ -1215,7 +1215,6 @@
   "plans.service": "സേവനം",
   "plans.subtitle": "ഞങ്ങളുടെ സമഗ്ര പ്ലാനുകളിൽ നിന്ന് തിരഞ്ഞെടുക്കുക",
   "plans.title": "എല്ലാ പ്ലാനുകളും",
-  "Popna": "LCO Desk",
   "pos.addCustomer": "ഉപഭോക്താവിനെ ചേർക്കുക",
   "pos.addProduct": "Add Product",
   "pos.allProducts": "എല്ലാം",
@@ -3150,7 +3149,6 @@
   "What makes LCO Desk different": "LCO Desk-നെ വ്യത്യസ്തമാക്കുന്നത്",
   "Included in every plan": "എല്ലാ പ്ലാനിലും ഉൾപ്പെടുന്നവ",
   "Questions": "ചോദ്യങ്ങൾ",
-  "Trusted by Popna Entertainments, Chengalpattu": "ചെങ്കൽപ്പട്ടിലെ Popna Entertainments വിശ്വസിച്ച് ഉപയോഗിക്കുന്നു",
   "You now have {{n}} customers; your plan covers {{max}}. From your next renewal: ₹{{amount}} / month with {{sms}} SMS included every month.": "ഇപ്പോൾ നിങ്ങൾക്ക് {{n}} ഉപഭോക്താക്കളുണ്ട്; നിങ്ങളുടെ പ്ലാൻ {{max}} വരെ. അടുത്ത പുതുക്കൽ മുതൽ: മാസം ₹{{amount}}, ഓരോ മാസവും {{sms}} SMS.",
   "From your next renewal: ₹{{amount}} / month for up to {{max}} customers, with {{sms}} SMS included every month.": "അടുത്ത പുതുക്കൽ മുതൽ: {{max}} ഉപഭോക്താക്കൾ വരെ മാസം ₹{{amount}}, ഓരോ മാസവും {{sms}} SMS.",
   "Price is by customers and is checked when you renew. Counted: active customers, plus any that paid in the last {{days}} days.": "വില ഉപഭോക്താക്കളുടെ എണ്ണം അനുസരിച്ച്; പുതുക്കുമ്പോൾ പരിശോധിക്കും. എണ്ണുന്നത്: സജീവ ഉപഭോക്താക്കളും കഴിഞ്ഞ {{days}} ദിവസം പണമടച്ചവരും.",
@@ -3338,7 +3336,6 @@
   "Blank QR stickers for the back of set-top boxes. An agent links one to a customer on site; the customer scans it to pay the operator online.": "സെറ്റ്-ടോപ്പ് ബോക്സിന്റെ പിന്നിൽ ഒട്ടിക്കാനുള്ള ശൂന്യ QR സ്റ്റിക്കറുകൾ. ഏജന്റ് സ്ഥലത്തുവെച്ച് ഉപഭോക്താവുമായി ബന്ധിപ്പിക്കും; ഉപഭോക്താവ് സ്കാൻ ചെയ്ത് ഓപ്പറേറ്റർക്ക് ഓൺലൈനായി പണമടയ്ക്കും.",
   "Make new stickers": "പുതിയ സ്റ്റിക്കറുകൾ ഉണ്ടാക്കുക",
   "How many": "എത്ര",
-  "e.g. Roll 1 for Popna": "ഉദാ. Popna-യ്ക്ക് റോൾ 1",
   "Make": "ഉണ്ടാക്കുക",
   "Numbers continue from the last sticker ({{n}}). An A4 sheet holds 21 labels.": "നമ്പറുകൾ അവസാന സ്റ്റിക്കറിൽ ({{n}}) നിന്ന് തുടരും. ഒരു A4 ഷീറ്റിൽ 21 ലേബലുകൾ.",
   "Show": "കാണിക്കുക",
@@ -3691,5 +3688,7 @@
   "One language for all customers, and WhatsApp switched on": "എല്ലാ ഉപഭോക്താക്കൾക്കും ഒരേ ഭാഷ, WhatsApp ഓൺ",
   "WhatsApp for all": "എല്ലാവർക്കും WhatsApp",
   "Each customer's own (else your app language)": "ഓരോ ഉപഭോക്താവിന്റെയും സ്വന്തം ഭാഷ (അല്ലെങ്കിൽ നിങ്ങളുടെ ആപ്പ് ഭാഷ)",
-  "Set for all customers…": "എല്ലാവർക്കും സജ്ജമാക്കുക…"
+  "Set for all customers…": "എല്ലാവർക്കും സജ്ജമാക്കുക…",
+  "Used by cable TV and broadband operators across India": "ഇന്ത്യയിലുടനീളമുള്ള കേബിൾ ടിവി, ബ്രോഡ്ബാൻഡ് ഓപ്പറേറ്റർമാർ ഉപയോഗിക്കുന്നു",
+  "e.g. Roll 1 – January": "ഉദാ. റോൾ 1 – ജനുവരി"
 }

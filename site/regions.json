@@ -1,0 +1,344 @@
+{
+ "tn": {
+  "slug": "cable-tv-billing-software-tamil-nadu",
+  "langs": [
+   "en",
+   "ta"
+  ],
+  "shots": [
+   "collect",
+   "receipt",
+   "dashboard"
+  ],
+  "name": {
+   "en": "Tamil Nadu",
+   "ta": "தமிழ்நாடு",
+   "hi": "तमिलनाडु",
+   "te": "తమిళనాడు",
+   "kn": "ತಮಿಳುನಾಡು",
+   "ml": "തമിഴ്‌നാട്"
+  },
+  "text": {
+   "en": {
+    "title": "Cable TV & Broadband Billing Software in Tamil Nadu – LCO Desk (lcodesk)",
+    "description": "LCO Desk is cable TV and broadband billing software for operators in Tamil Nadu: Tamil app, Tamil receipts on Bluetooth printers, Tamil SMS and WhatsApp reminders, offline collection. From ₹499 a month.",
+    "h1": "Cable TV and broadband billing software for Tamil Nadu operators",
+    "lead": "Made in Tamil Nadu and used by local cable operators here. Your office, agents and customers can all use it in Tamil.",
+    "points": [
+     [
+      "Fully in Tamil",
+      "Menus, bills, reports and the customer app in Tamil. Each staff member can also switch to English."
+     ],
+     [
+      "Tamil receipts on your printer",
+      "Agents print Tamil receipts on Bluetooth thermal printers right at the customer's door."
+     ],
+     [
+      "Tamil SMS today",
+      "Payment receipts and due reminders go by normal SMS in Tamil, from your own DLT header."
+     ],
+     [
+      "WhatsApp in Tamil",
+      "PDF receipts and payment reminders on WhatsApp, in Tamil."
+     ],
+     [
+      "Collect even without signal",
+      "The collection app works offline in villages and syncs when the network is back."
+     ],
+     [
+      "Any MSO, any plan",
+      "Bills by provider and package, set-top box numbers, and the cut-off list before each provider's date."
+     ]
+    ],
+    "faq": [
+     [
+      "Does LCO Desk work for cable operators in small towns of Tamil Nadu?",
+      "Yes. It runs on any Android phone and in the browser. Collection works offline, and you can start with any number of customers."
+     ],
+     [
+      "Can my agents use it in Tamil?",
+      "Yes. Each person picks their own language. Agents can use Tamil while the office uses English."
+     ],
+     [
+      "Do you help with setup?",
+      "Yes. We import your customer list from Excel, set up your plans and train your staff. Call or WhatsApp us."
+     ]
+    ]
+   },
+   "ta": {
+    "title": "தமிழ்நாட்டில் கேபிள் டிவி & பிராட்பேண்ட் பில்லிங் சாஃப்ட்வேர் – LCO Desk (lcodesk)",
+    "description": "தமிழ்நாட்டு கேபிள் டிவி மற்றும் பிராட்பேண்ட் ஆப்பரேட்டர்களுக்கான பில்லிங் சாஃப்ட்வேர் LCO Desk: தமிழில் ஆப், புளூடூத் பிரிண்டரில் தமிழ் ரசீது, தமிழ் SMS மற்றும் WhatsApp நினைவூட்டல்கள், இணையம் இல்லாமலும் வசூல். மாதம் ₹499 முதல்.",
+    "h1": "தமிழ்நாட்டு ஆப்பரேட்டர்களுக்கான கேபிள் டிவி மற்றும் பிராட்பேண்ட் பில்லிங் சாஃப்ட்வேர்",
+    "lead": "தமிழ்நாட்டில் உருவாக்கப்பட்டது, இங்குள்ள உள்ளூர் கேபிள் ஆப்பரேட்டர்கள் பயன்படுத்துகிறார்கள். உங்கள் அலுவலகம், ஏஜென்ட்கள், வாடிக்கையாளர்கள் அனைவரும் தமிழிலேயே பயன்படுத்தலாம்.",
+    "points": [
+     [
+      "முழுவதும் தமிழில்",
+      "மெனு, பில்கள், ரிப்போர்ட்கள், வாடிக்கையாளர் ஆப் அனைத்தும் தமிழில். ஒவ்வொரு ஊழியரும் ஆங்கிலத்துக்கும் மாற்றிக்கொள்ளலாம்."
+     ],
+     [
+      "உங்கள் பிரிண்டரில் தமிழ் ரசீது",
+      "ஏஜென்ட்கள் வாடிக்கையாளர் வீட்டிலேயே புளூடூத் தெர்மல் பிரிண்டரில் தமிழ் ரசீது அச்சிடலாம்."
+     ],
+     [
+      "தமிழ் SMS இப்போதே",
+      "பணம் பெற்ற ரசீதும் நிலுவை நினைவூட்டலும் உங்கள் சொந்த DLT ஹெடரில் இருந்து தமிழ் SMS ஆக செல்லும்."
+     ],
+     [
+      "தமிழில் WhatsApp",
+      "PDF ரசீதுகளும் பணம் செலுத்த நினைவூட்டல்களும் WhatsApp-இல், தமிழில்."
+     ],
+     [
+      "சிக்னல் இல்லாவிட்டாலும் வசூல்",
+      "வசூல் ஆப் கிராமங்களில் இணையம் இல்லாமலும் வேலை செய்யும்; நெட்வொர்க் வந்ததும் தானாக சேமிக்கும்."
+     ],
+     [
+      "எந்த MSO, எந்த பிளானும்",
+      "புரொவைடர் மற்றும் பேக்கேஜ் வாரியாக பில்கள், செட்-டாப் பாக்ஸ் எண்கள், ஒவ்வொரு புரொவைடரின் கட்-ஆஃப் தேதிக்கு முன் கட்-ஆஃப் பட்டியல்."
+     ]
+    ],
+    "faq": [
+     [
+      "தமிழ்நாட்டின் சிறு நகரங்களில் உள்ள கேபிள் ஆப்பரேட்டர்களுக்கு LCO Desk பொருந்துமா?",
+      "ஆம். எந்த Android போனிலும் பிரவுசரிலும் இயங்கும். வசூல் இணையம் இல்லாமலும் வேலை செய்யும். எத்தனை வாடிக்கையாளர்களுடனும் தொடங்கலாம்."
+     ],
+     [
+      "என் ஏஜென்ட்கள் தமிழில் பயன்படுத்த முடியுமா?",
+      "ஆம். ஒவ்வொருவரும் தங்கள் மொழியைத் தேர்ந்தெடுக்கலாம். ஏஜென்ட்கள் தமிழிலும் அலுவலகம் ஆங்கிலத்திலும் பயன்படுத்தலாம்."
+     ],
+     [
+      "அமைப்பதற்கு உதவுவீர்களா?",
+      "ஆம். உங்கள் வாடிக்கையாளர் பட்டியலை Excel-இல் இருந்து ஏற்றி, பிளான்களை அமைத்து, ஊழியர்களுக்கு பயிற்சி தருகிறோம். அழைக்கவும் அல்லது WhatsApp செய்யவும்."
+     ]
+    ]
+   }
+  }
+ },
+ "ap": {
+  "slug": "cable-tv-billing-software-andhra-pradesh",
+  "langs": [
+   "en",
+   "te"
+  ],
+  "shots": [
+   "collect-te",
+   "receipt-te",
+   "dashboard"
+  ],
+  "name": {
+   "en": "Andhra Pradesh",
+   "ta": "ஆந்திரப் பிரதேசம்",
+   "hi": "आंध्र प्रदेश",
+   "te": "ఆంధ్రప్రదేశ్",
+   "kn": "ಆಂಧ್ರಪ್ರದೇಶ",
+   "ml": "ആന്ധ്രാപ്രദേശ്"
+  },
+  "text": {
+   "en": {
+    "title": "Cable TV & Broadband Billing Software in Andhra Pradesh & Telangana – LCO Desk (lcodesk)",
+    "description": "Billing and collection software for cable TV and broadband operators in Andhra Pradesh and Telangana: Telugu app, Telugu receipts on Bluetooth printers, WhatsApp receipts and reminders in Telugu. From ₹499 a month.",
+    "h1": "Cable TV and broadband billing software for Andhra Pradesh and Telangana",
+    "lead": "Operators in Andhra Pradesh run their billing and collection on LCO Desk, with the app and receipts in Telugu.",
+    "points": [
+     [
+      "Telugu app",
+      "Menus, bills, reports and the customer app in Telugu. Each staff member can also switch to English."
+     ],
+     [
+      "Telugu receipts",
+      "Agents print Telugu receipts on Bluetooth thermal printers at the customer's door."
+     ],
+     [
+      "WhatsApp in Telugu",
+      "PDF receipts and payment reminders on WhatsApp, in Telugu."
+     ],
+     [
+      "Telugu SMS coming soon",
+      "Normal SMS in Telugu is coming soon. Until then, reminders go on WhatsApp."
+     ],
+     [
+      "Collect even without signal",
+      "The collection app works offline in villages and syncs when the network is back."
+     ],
+     [
+      "Import from Excel",
+      "Send us your customer list in Excel. We load it with box numbers, plans and mobile numbers."
+     ]
+    ],
+    "faq": [
+     [
+      "Does LCO Desk work for cable operators in small towns of Andhra Pradesh?",
+      "Yes. It runs on any Android phone and in the browser. Collection works offline, and you can start with any number of customers."
+     ],
+     [
+      "Can my agents use it in Telugu?",
+      "Yes. Each person picks their own language. Agents can use Telugu while the office uses English."
+     ],
+     [
+      "Do you help with setup?",
+      "Yes. We import your customer list from Excel, set up your plans and train your staff. Call or WhatsApp us."
+     ]
+    ]
+   },
+   "te": {
+    "title": "ఆంధ్రప్రదేశ్ & తెలంగాణలో కేబుల్ టీవీ & బ్రాడ్‌బ్యాండ్ బిల్లింగ్ సాఫ్ట్‌వేర్ – LCO Desk (lcodesk)",
+    "description": "ఆంధ్రప్రదేశ్, తెలంగాణ కేబుల్ టీవీ మరియు బ్రాడ్‌బ్యాండ్ ఆపరేటర్ల కోసం బిల్లింగ్, కలెక్షన్ సాఫ్ట్‌వేర్: తెలుగులో యాప్, బ్లూటూత్ ప్రింటర్‌పై తెలుగు రసీదులు, తెలుగులో WhatsApp రసీదులు, రిమైండర్లు. నెలకు ₹499 నుండి.",
+    "h1": "ఆంధ్రప్రదేశ్, తెలంగాణ కోసం కేబుల్ టీవీ మరియు బ్రాడ్‌బ్యాండ్ బిల్లింగ్ సాఫ్ట్‌వేర్",
+    "lead": "ఆంధ్రప్రదేశ్‌లోని ఆపరేటర్లు తమ బిల్లింగ్, కలెక్షన్‌ను LCO Desk పై నడుపుతున్నారు. యాప్, రసీదులు తెలుగులోనే.",
+    "points": [
+     [
+      "తెలుగులో యాప్",
+      "మెనూలు, బిల్లులు, రిపోర్టులు, కస్టమర్ యాప్ అన్నీ తెలుగులో. ప్రతి స్టాఫ్ సభ్యుడు ఇంగ్లీష్‌కు కూడా మార్చుకోవచ్చు."
+     ],
+     [
+      "తెలుగు రసీదులు",
+      "ఏజెంట్లు కస్టమర్ ఇంటి దగ్గరే బ్లూటూత్ థర్మల్ ప్రింటర్‌పై తెలుగు రసీదు ప్రింట్ చేస్తారు."
+     ],
+     [
+      "తెలుగులో WhatsApp",
+      "PDF రసీదులు, చెల్లింపు రిమైండర్లు WhatsApp లో, తెలుగులో."
+     ],
+     [
+      "తెలుగు SMS త్వరలో",
+      "సాధారణ SMS తెలుగులో త్వరలో వస్తుంది. అప్పటివరకు రిమైండర్లు WhatsApp లో వెళ్తాయి."
+     ],
+     [
+      "సిగ్నల్ లేకున్నా కలెక్షన్",
+      "కలెక్షన్ యాప్ గ్రామాల్లో ఇంటర్నెట్ లేకున్నా పనిచేస్తుంది. నెట్‌వర్క్ రాగానే సింక్ అవుతుంది."
+     ],
+     [
+      "Excel నుండి దిగుమతి",
+      "మీ కస్టమర్ లిస్ట్ Excel లో పంపండి. బాక్స్ నంబర్లు, ప్లాన్లు, మొబైల్ నంబర్లతో మేమే ఎక్కిస్తాం."
+     ]
+    ],
+    "faq": [
+     [
+      "ఆంధ్రప్రదేశ్‌లోని చిన్న పట్టణాల కేబుల్ ఆపరేటర్లకు LCO Desk సరిపోతుందా?",
+      "అవును. ఏ Android ఫోన్‌లోనైనా, బ్రౌజర్‌లోనూ పనిచేస్తుంది. కలెక్షన్ ఇంటర్నెట్ లేకున్నా పనిచేస్తుంది. ఎంతమంది కస్టమర్లతోనైనా ప్రారంభించవచ్చు."
+     ],
+     [
+      "నా ఏజెంట్లు తెలుగులో వాడగలరా?",
+      "అవును. ప్రతి ఒక్కరూ తమ భాషను ఎంచుకోవచ్చు. ఏజెంట్లు తెలుగులో, ఆఫీస్ ఇంగ్లీష్‌లో వాడవచ్చు."
+     ],
+     [
+      "సెటప్‌లో సహాయం చేస్తారా?",
+      "అవును. మీ కస్టమర్ లిస్ట్‌ను Excel నుండి దిగుమతి చేసి, ప్లాన్లు సెట్ చేసి, మీ స్టాఫ్‌కు శిక్షణ ఇస్తాం. కాల్ లేదా WhatsApp చేయండి."
+     ]
+    ]
+   }
+  }
+ },
+ "up": {
+  "slug": "cable-tv-billing-software-uttar-pradesh",
+  "langs": [
+   "en",
+   "hi"
+  ],
+  "shots": [
+   "dashboard-hi",
+   "collect",
+   "receipt"
+  ],
+  "name": {
+   "en": "Uttar Pradesh",
+   "ta": "உத்தரப் பிரதேசம்",
+   "hi": "उत्तर प्रदेश",
+   "te": "ఉత్తరప్రదేశ్",
+   "kn": "ಉತ್ತರ ಪ್ರದೇಶ",
+   "ml": "ഉത്തർപ്രദേശ്"
+  },
+  "text": {
+   "en": {
+    "title": "Cable TV & Broadband Billing Software in Uttar Pradesh – LCO Desk (lcodesk)",
+    "description": "Billing and collection software for cable TV and broadband operators in Uttar Pradesh: Hindi app, Hindi receipts on Bluetooth printers, WhatsApp receipts and reminders in Hindi. From ₹499 a month.",
+    "h1": "Cable TV and broadband billing software for Uttar Pradesh",
+    "lead": "Operators in Uttar Pradesh use LCO Desk for billing and collection, with the app and receipts in Hindi.",
+    "points": [
+     [
+      "Hindi app",
+      "Menus, bills, reports and the customer app in Hindi. Each staff member can also switch to English."
+     ],
+     [
+      "Hindi receipts",
+      "Agents print Hindi receipts on Bluetooth thermal printers at the customer's door."
+     ],
+     [
+      "WhatsApp in Hindi",
+      "PDF receipts and payment reminders on WhatsApp, in Hindi."
+     ],
+     [
+      "Hindi SMS coming soon",
+      "Normal SMS in Hindi is coming soon. Until then, reminders go on WhatsApp."
+     ],
+     [
+      "Broadband billing too",
+      "Internet plans, due dates, online payments, and complaints with technicians, in the same app."
+     ],
+     [
+      "Collect even without signal",
+      "The collection app works offline in villages and syncs when the network is back."
+     ]
+    ],
+    "faq": [
+     [
+      "Does LCO Desk work for cable and broadband operators in Uttar Pradesh?",
+      "Yes. It runs on any Android phone and in the browser. Collection works offline, and you can start with any number of customers."
+     ],
+     [
+      "Can my staff use it in Hindi?",
+      "Yes. Each person picks their own language. Agents can use Hindi while the office uses English."
+     ],
+     [
+      "Do you help with setup?",
+      "Yes. We import your customer list from Excel, set up your plans and train your staff. Call or WhatsApp us."
+     ]
+    ]
+   },
+   "hi": {
+    "title": "उत्तर प्रदेश में केबल टीवी और ब्रॉडबैंड बिलिंग सॉफ्टवेयर – LCO Desk (lcodesk)",
+    "description": "उत्तर प्रदेश के केबल टीवी और ब्रॉडबैंड ऑपरेटरों के लिए बिलिंग और कलेक्शन सॉफ्टवेयर: हिंदी में ऐप, ब्लूटूथ प्रिंटर पर हिंदी रसीद, हिंदी में WhatsApp रसीद और रिमाइंडर। ₹499 प्रति माह से।",
+    "h1": "उत्तर प्रदेश के लिए केबल टीवी और ब्रॉडबैंड बिलिंग सॉफ्टवेयर",
+    "lead": "उत्तर प्रदेश के ऑपरेटर बिलिंग और कलेक्शन के लिए LCO Desk इस्तेमाल करते हैं। ऐप और रसीदें हिंदी में।",
+    "points": [
+     [
+      "हिंदी में ऐप",
+      "मेन्यू, बिल, रिपोर्ट और ग्राहक ऐप सब हिंदी में। हर स्टाफ सदस्य अंग्रेज़ी में भी बदल सकता है।"
+     ],
+     [
+      "हिंदी रसीद",
+      "एजेंट ग्राहक के घर पर ही ब्लूटूथ थर्मल प्रिंटर से हिंदी रसीद प्रिंट करते हैं।"
+     ],
+     [
+      "हिंदी में WhatsApp",
+      "PDF रसीदें और भुगतान रिमाइंडर WhatsApp पर, हिंदी में।"
+     ],
+     [
+      "हिंदी SMS जल्द",
+      "सामान्य SMS हिंदी में जल्द आ रहा है। तब तक रिमाइंडर WhatsApp पर जाते हैं।"
+     ],
+     [
+      "ब्रॉडबैंड बिलिंग भी",
+      "इंटरनेट प्लान, ड्यू डेट, ऑनलाइन भुगतान और तकनीशियन के साथ शिकायतें, एक ही ऐप में।"
+     ],
+     [
+      "नेटवर्क न हो तब भी कलेक्शन",
+      "कलेक्शन ऐप गाँवों में इंटरनेट के बिना भी चलता है और नेटवर्क आने पर सिंक हो जाता है।"
+     ]
+    ],
+    "faq": [
+     [
+      "क्या LCO Desk उत्तर प्रदेश के केबल और ब्रॉडबैंड ऑपरेटरों के लिए काम करता है?",
+      "हाँ। यह किसी भी Android फ़ोन और ब्राउज़र में चलता है। कलेक्शन इंटरनेट के बिना भी चलता है, और आप कितने भी ग्राहकों के साथ शुरू कर सकते हैं।"
+     ],
+     [
+      "क्या मेरा स्टाफ इसे हिंदी में चला सकता है?",
+      "हाँ। हर व्यक्ति अपनी भाषा चुनता है। एजेंट हिंदी में और ऑफिस अंग्रेज़ी में चला सकता है।"
+     ],
+     [
+      "क्या आप सेटअप में मदद करते हैं?",
+      "हाँ। हम आपकी ग्राहक सूची Excel से डालते हैं, प्लान सेट करते हैं और स्टाफ को ट्रेनिंग देते हैं। कॉल या WhatsApp करें।"
+     ]
+    ]
+   }
+  }
+ }
+}

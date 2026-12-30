@@ -397,7 +397,7 @@ export default function Pricing() {
         </section>
 
         <section className="mt-14 rounded-2xl bg-primary/10 p-6 text-center">
-          <p className="font-semibold">{tr('Trusted by Popna Entertainments, Chengalpattu')}</p>
+          <p className="font-semibold">{tr('Used by cable TV and broadband operators across India')}</p>
           {!isStaff && <Link to={signupLink(Number(count) || 0)}
             className="mt-4 inline-flex rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
             {tr('Get started')}

@@ -1215,7 +1215,6 @@
   "plans.service": "சேவை",
   "plans.subtitle": "எங்கள் விரிவான திட்டங்களிலிருந்து தேர்ந்தெடுக்கவும்",
   "plans.title": "அனைத்து திட்டங்கள்",
-  "Popna": "LCO Desk",
   "pos.addCustomer": "வாடிக்கையாளரைச் சேர்",
   "pos.addProduct": "Add Product",
   "pos.allProducts": "அனைத்தும்",
@@ -3151,7 +3150,6 @@
   "What makes LCO Desk different": "LCO Desk-ஐ தனித்துவமாக்குவது என்ன",
   "Included in every plan": "ஒவ்வொரு திட்டத்திலும் அடங்கியவை",
   "Questions": "கேள்விகள்",
-  "Trusted by Popna Entertainments, Chengalpattu": "செங்கல்பட்டு பாப்னா என்டர்டெயின்மென்ட்ஸ் நம்பிக்கையுடன் பயன்படுத்துகிறது",
   "You now have {{n}} customers; your plan covers {{max}}. From your next renewal: ₹{{amount}} / month with {{sms}} SMS included every month.": "இப்போது உங்களிடம் {{n}} வாடிக்கையாளர்கள் உள்ளனர்; உங்கள் திட்டம் {{max}} வரை. அடுத்த புதுப்பித்தல் முதல்: மாதம் ₹{{amount}}, ஒவ்வொரு மாதமும் {{sms}} SMS அடங்கும்.",
   "From your next renewal: ₹{{amount}} / month for up to {{max}} customers, with {{sms}} SMS included every month.": "அடுத்த புதுப்பித்தல் முதல்: {{max}} வாடிக்கையாளர்கள் வரை மாதம் ₹{{amount}}, ஒவ்வொரு மாதமும் {{sms}} SMS அடங்கும்.",
   "Price is by customers and is checked when you renew. Counted: active customers, plus any that paid in the last {{days}} days.": "விலை வாடிக்கையாளர் எண்ணிக்கைப்படி; புதுப்பிக்கும்போது சரிபார்க்கப்படும். கணக்கில்: செயலில் உள்ளவர்கள், கடந்த {{days}} நாட்களில் பணம் செலுத்தியவர்களும்.",
@@ -3339,7 +3337,6 @@
   "Blank QR stickers for the back of set-top boxes. An agent links one to a customer on site; the customer scans it to pay the operator online.": "செட்-டாப் பாக்ஸின் பின்புறம் ஒட்டும் வெற்று QR ஸ்டிக்கர்கள். ஏஜென்ட் இடத்திலேயே வாடிக்கையாளருடன் இணைப்பார்; வாடிக்கையாளர் ஸ்கேன் செய்து ஆப்பரேட்டருக்கு ஆன்லைனில் செலுத்துவார்.",
   "Make new stickers": "புதிய ஸ்டிக்கர்கள் உருவாக்கு",
   "How many": "எத்தனை",
-  "e.g. Roll 1 for Popna": "எ.கா. Popna-வுக்கு ரோல் 1",
   "Make": "உருவாக்கு",
   "Numbers continue from the last sticker ({{n}}). An A4 sheet holds 21 labels.": "எண்கள் கடைசி ஸ்டிக்கரிலிருந்து ({{n}}) தொடரும். ஒரு A4 தாளில் 21 லேபிள்கள்.",
   "Show": "காட்டு",
@@ -3692,5 +3689,7 @@
   "One language for all customers, and WhatsApp switched on": "அனைத்து வாடிக்கையாளர்களுக்கும் ஒரே மொழி, WhatsApp இயக்கத்தில்",
   "WhatsApp for all": "அனைவருக்கும் WhatsApp",
   "Each customer's own (else your app language)": "ஒவ்வொரு வாடிக்கையாளரின் சொந்த மொழி (இல்லையெனில் உங்கள் ஆப் மொழி)",
-  "Set for all customers…": "அனைவருக்கும் அமை…"
+  "Set for all customers…": "அனைவருக்கும் அமை…",
+  "Used by cable TV and broadband operators across India": "இந்தியா முழுவதும் உள்ள கேபிள் டிவி மற்றும் பிராட்பேண்ட் ஆப்பரேட்டர்கள் பயன்படுத்துகிறார்கள்",
+  "e.g. Roll 1 – January": "எ.கா. ரோல் 1 – ஜனவரி"
 }

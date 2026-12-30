@@ -1215,7 +1215,6 @@
   "plans.service": "सेवा",
   "plans.subtitle": "हमारी व्यापक योजनाओं में से चुनें",
   "plans.title": "सभी योजनाएं",
-  "Popna": "LCO Desk",
   "pos.addCustomer": "ग्राहक जोड़ें",
   "pos.addProduct": "Add Product",
   "pos.allProducts": "सभी",
@@ -3150,7 +3149,6 @@
   "What makes LCO Desk different": "LCO Desk को अलग क्या बनाता है",
   "Included in every plan": "हर प्लान में शामिल",
   "Questions": "सवाल",
-  "Trusted by Popna Entertainments, Chengalpattu": "चेंगलपट्टू की Popna Entertainments इस पर भरोसा करती है",
   "You now have {{n}} customers; your plan covers {{max}}. From your next renewal: ₹{{amount}} / month with {{sms}} SMS included every month.": "अब आपके {{n}} ग्राहक हैं; आपका प्लान {{max}} तक है। अगले रिन्यू से: ₹{{amount}} / महीना, हर महीने {{sms}} SMS शामिल।",
   "From your next renewal: ₹{{amount}} / month for up to {{max}} customers, with {{sms}} SMS included every month.": "अगले रिन्यू से: {{max}} ग्राहकों तक ₹{{amount}} / महीना, हर महीने {{sms}} SMS शामिल।",
   "Price is by customers and is checked when you renew. Counted: active customers, plus any that paid in the last {{days}} days.": "कीमत ग्राहकों के हिसाब से है और रिन्यू पर जाँची जाती है। गिनती: सक्रिय ग्राहक, और पिछले {{days}} दिनों में भुगतान करने वाले।",
@@ -3338,7 +3336,6 @@
   "Blank QR stickers for the back of set-top boxes. An agent links one to a customer on site; the customer scans it to pay the operator online.": "सेट-टॉप बॉक्स के पीछे लगाने के खाली QR स्टिकर। एजेंट मौके पर इसे ग्राहक से जोड़ता है; ग्राहक स्कैन करके ऑपरेटर को ऑनलाइन भुगतान करता है।",
   "Make new stickers": "नए स्टिकर बनाएँ",
   "How many": "कितने",
-  "e.g. Roll 1 for Popna": "जैसे Popna के लिए रोल 1",
   "Make": "बनाएँ",
   "Numbers continue from the last sticker ({{n}}). An A4 sheet holds 21 labels.": "नंबर पिछले स्टिकर ({{n}}) से आगे चलेंगे। एक A4 शीट में 21 लेबल आते हैं।",
   "Show": "दिखाएँ",
@@ -3691,5 +3688,7 @@
   "One language for all customers, and WhatsApp switched on": "सभी ग्राहकों के लिए एक भाषा, और WhatsApp चालू",
   "WhatsApp for all": "सबके लिए WhatsApp",
   "Each customer's own (else your app language)": "हर ग्राहक की अपनी भाषा (वरना आपकी ऐप भाषा)",
-  "Set for all customers…": "सबके लिए सेट करें…"
+  "Set for all customers…": "सबके लिए सेट करें…",
+  "Used by cable TV and broadband operators across India": "पूरे भारत में केबल टीवी और ब्रॉडबैंड ऑपरेटर इस्तेमाल करते हैं",
+  "e.g. Roll 1 – January": "जैसे रोल 1 – जनवरी"
 }

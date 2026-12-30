@@ -1215,7 +1215,6 @@
   "plans.service": "ಸೇವೆ",
   "plans.subtitle": "ನಮ್ಮ ಸಮಗ್ರ ಯೋಜನೆಗಳಿಂದ ಆಯ್ಕೆಮಾಡಿ",
   "plans.title": "ಎಲ್ಲಾ ಯೋಜನೆಗಳು",
-  "Popna": "LCO Desk",
   "pos.addCustomer": "ಗ್ರಾಹಕರನ್ನು ಸೇರಿಸಿ",
   "pos.addProduct": "Add Product",
   "pos.allProducts": "ಎಲ್ಲಾ",
@@ -3150,7 +3149,6 @@
   "What makes LCO Desk different": "LCO Desk ಅನ್ನು ವಿಭಿನ್ನವಾಗಿಸುವುದು ಏನು",
   "Included in every plan": "ಪ್ರತಿ ಪ್ಲಾನ್‌ನಲ್ಲೂ ಸೇರಿರುವುದು",
   "Questions": "ಪ್ರಶ್ನೆಗಳು",
-  "Trusted by Popna Entertainments, Chengalpattu": "ಚೆಂಗಲ್ಪಟ್ಟುವಿನ Popna Entertainments ನಂಬಿಕೆಯಿಂದ ಬಳಸುತ್ತಿದೆ",
   "You now have {{n}} customers; your plan covers {{max}}. From your next renewal: ₹{{amount}} / month with {{sms}} SMS included every month.": "ಈಗ ನಿಮಗೆ {{n}} ಗ್ರಾಹಕರಿದ್ದಾರೆ; ನಿಮ್ಮ ಪ್ಲಾನ್ {{max}} ವರೆಗೆ. ಮುಂದಿನ ನವೀಕರಣದಿಂದ: ತಿಂಗಳಿಗೆ ₹{{amount}}, ಪ್ರತಿ ತಿಂಗಳು {{sms}} SMS.",
   "From your next renewal: ₹{{amount}} / month for up to {{max}} customers, with {{sms}} SMS included every month.": "ಮುಂದಿನ ನವೀಕರಣದಿಂದ: {{max}} ಗ್ರಾಹಕರವರೆಗೆ ತಿಂಗಳಿಗೆ ₹{{amount}}, ಪ್ರತಿ ತಿಂಗಳು {{sms}} SMS.",
   "Price is by customers and is checked when you renew. Counted: active customers, plus any that paid in the last {{days}} days.": "ಬೆಲೆ ಗ್ರಾಹಕರ ಸಂಖ್ಯೆಯ ಮೇಲೆ; ನವೀಕರಿಸುವಾಗ ಪರಿಶೀಲನೆ. ಎಣಿಕೆ: ಸಕ್ರಿಯ ಗ್ರಾಹಕರು, ಕಳೆದ {{days}} ದಿನಗಳಲ್ಲಿ ಪಾವತಿಸಿದವರು.",
@@ -3338,7 +3336,6 @@
   "Blank QR stickers for the back of set-top boxes. An agent links one to a customer on site; the customer scans it to pay the operator online.": "ಸೆಟ್-ಟಾಪ್ ಬಾಕ್ಸ್ ಹಿಂಭಾಗಕ್ಕೆ ಖಾಲಿ QR ಸ್ಟಿಕರ್‌ಗಳು. ಏಜೆಂಟ್ ಸ್ಥಳದಲ್ಲೇ ಗ್ರಾಹಕರಿಗೆ ಲಿಂಕ್ ಮಾಡುತ್ತಾರೆ; ಗ್ರಾಹಕರು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ ಆಪರೇಟರ್‌ಗೆ ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಪಾವತಿಸುತ್ತಾರೆ.",
   "Make new stickers": "ಹೊಸ ಸ್ಟಿಕರ್‌ಗಳನ್ನು ಮಾಡಿ",
   "How many": "ಎಷ್ಟು",
-  "e.g. Roll 1 for Popna": "ಉದಾ. Popna ಗಾಗಿ ರೋಲ್ 1",
   "Make": "ಮಾಡಿ",
   "Numbers continue from the last sticker ({{n}}). An A4 sheet holds 21 labels.": "ಸಂಖ್ಯೆಗಳು ಕೊನೆಯ ಸ್ಟಿಕರ್ ({{n}}) ನಿಂದ ಮುಂದುವರಿಯುತ್ತವೆ. ಒಂದು A4 ಹಾಳೆಯಲ್ಲಿ 21 ಲೇಬಲ್‌ಗಳು.",
   "Show": "ತೋರಿಸಿ",
@@ -3691,5 +3688,7 @@
   "One language for all customers, and WhatsApp switched on": "ಎಲ್ಲಾ ಗ್ರಾಹಕರಿಗೆ ಒಂದೇ ಭಾಷೆ, WhatsApp ಆನ್",
   "WhatsApp for all": "ಎಲ್ಲರಿಗೂ WhatsApp",
   "Each customer's own (else your app language)": "ಪ್ರತಿ ಗ್ರಾಹಕರ ಸ್ವಂತ ಭಾಷೆ (ಇಲ್ಲದಿದ್ದರೆ ನಿಮ್ಮ ಆ್ಯಪ್ ಭಾಷೆ)",
-  "Set for all customers…": "ಎಲ್ಲರಿಗೂ ಹೊಂದಿಸಿ…"
+  "Set for all customers…": "ಎಲ್ಲರಿಗೂ ಹೊಂದಿಸಿ…",
+  "Used by cable TV and broadband operators across India": "ಭಾರತದಾದ್ಯಂತ ಕೇಬಲ್ ಟಿವಿ ಮತ್ತು ಬ್ರಾಡ್‌ಬ್ಯಾಂಡ್ ಆಪರೇಟರ್‌ಗಳು ಬಳಸುತ್ತಿದ್ದಾರೆ",
+  "e.g. Roll 1 – January": "ಉದಾ. ರೋಲ್ 1 – ಜನವರಿ"
 }
