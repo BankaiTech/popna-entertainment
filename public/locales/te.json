@@ -3666,5 +3666,13 @@
   "Print with RawBT": "RawBTతో ముద్రించండి",
   "Get RawBT": "RawBT పొందండి",
   "It uses Bluetooth Classic, which a computer browser cannot reach. Add it in Windows with its driver (or a USB cable) and use Normal print, or print from the phone with RawBT.": "ఇది Bluetooth Classic వాడుతుంది, కంప్యూటర్ బ్రౌజర్ దానిని చేరలేదు. దాని డ్రైవర్‌తో (లేదా USB కేబుల్) Windowsలో జోడించి సాధారణ ప్రింట్ వాడండి, లేదా ఫోన్ నుండి RawBTతో ముద్రించండి.",
-  "Use normal print": "సాధారణ ప్రింట్ వాడండి"
+  "Use normal print": "సాధారణ ప్రింట్ వాడండి",
+  "Printer type": "ప్రింటర్ రకం",
+  "Standard": "సాధారణం",
+  "Most printers. Prints in every language.": "చాలా ప్రింటర్లు. అన్ని భాషల్లో ముద్రిస్తుంది.",
+  "Older printer": "పాత ప్రింటర్",
+  "If the printer gets the receipt but prints nothing. Prints in every language.": "ప్రింటర్‌కు రసీదు వెళ్లినా ఏమీ ముద్రించకపోతే. అన్ని భాషల్లో ముద్రిస్తుంది.",
+  "Text only (English)": "టెక్స్ట్ మాత్రమే (ఇంగ్లీష్)",
+  "Last option, for printers that print no pictures. English, no QR code.": "చివరి ఎంపిక, చిత్రాలు ముద్రించని ప్రింటర్ల కోసం. ఇంగ్లీష్, QR కోడ్ లేదు.",
+  "If RawBT sends the receipt but nothing prints, open Printer below and choose Printer type: Older printer.": "RawBT రసీదు పంపినా ఏమీ ముద్రించకపోతే, కింద ప్రింటర్ తెరిచి ప్రింటర్ రకం: పాత ప్రింటర్ ఎంచుకోండి."
 }

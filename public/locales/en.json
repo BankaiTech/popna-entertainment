@@ -3345,5 +3345,13 @@
   "Print with RawBT": "Print with RawBT",
   "Get RawBT": "Get RawBT",
   "It uses Bluetooth Classic, which a computer browser cannot reach. Add it in Windows with its driver (or a USB cable) and use Normal print, or print from the phone with RawBT.": "It uses Bluetooth Classic, which a computer browser cannot reach. Add it in Windows with its driver (or a USB cable) and use Normal print, or print from the phone with RawBT.",
-  "Use normal print": "Use normal print"
+  "Use normal print": "Use normal print",
+  "Printer type": "Printer type",
+  "Standard": "Standard",
+  "Most printers. Prints in every language.": "Most printers. Prints in every language.",
+  "Older printer": "Older printer",
+  "If the printer gets the receipt but prints nothing. Prints in every language.": "If the printer gets the receipt but prints nothing. Prints in every language.",
+  "Text only (English)": "Text only (English)",
+  "Last option, for printers that print no pictures. English, no QR code.": "Last option, for printers that print no pictures. English, no QR code.",
+  "If RawBT sends the receipt but nothing prints, open Printer below and choose Printer type: Older printer.": "If RawBT sends the receipt but nothing prints, open Printer below and choose Printer type: Older printer."
 }

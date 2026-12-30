@@ -62,7 +62,7 @@ export default function ReceiptPanel({ receipt, compact = false }: { receipt: Re
     if (!canvas) return;
     setPrinting(true);
     try {
-      await printCanvas(canvas, use);
+      await printCanvas(canvas, use, receipt);
       setClassic(false);
       if (use.mode === 'bluetooth') showSuccess(tr('Sent to the printer'));
     } catch (e) {
@@ -73,7 +73,7 @@ export default function ReceiptPanel({ receipt, compact = false }: { receipt: Re
     } finally {
       setPrinting(false);
     }
-  }, [canvas, prefs, tr]);
+  }, [canvas, prefs, tr, receipt]);
 
   const pick = async () => {
     try {
@@ -133,6 +133,7 @@ export default function ReceiptPanel({ receipt, compact = false }: { receipt: Re
                 <li>{tr('Install RawBT, open it once and pick the printer.')}</li>
                 <li>{tr('Tap "Print with RawBT" below.')}</li>
               </ol>
+              <p className="text-xs text-gray-600 dark:text-gray-400">{tr('If RawBT sends the receipt but nothing prints, open Printer below and choose Printer type: Older printer.')}</p>
               <div className="flex flex-wrap gap-2 pt-1">
                 <button type="button" onClick={() => { const next = { ...prefs, mode: 'rawbt' as const }; update({ mode: 'rawbt' }); setClassic(false); print(next); }}
                   className="min-h-[40px] rounded-lg bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 px-3 font-medium">{tr('Print with RawBT')}</button>
@@ -177,6 +178,22 @@ export default function ReceiptPanel({ receipt, compact = false }: { receipt: Re
                   ? 'border-blue-600 bg-blue-600 text-white' : 'border-gray-300 dark:border-gray-600'}`}>{w} mm</button>
             ))}
           </div>
+          {prefs.mode !== 'browser' && (
+            <fieldset className="space-y-1.5">
+              <legend className="text-xs font-medium uppercase tracking-wide text-gray-500 mb-1">{tr('Printer type')}</legend>
+              {([
+                ['raster', tr('Standard'), tr('Most printers. Prints in every language.')],
+                ['bitimage', tr('Older printer'), tr('If the printer gets the receipt but prints nothing. Prints in every language.')],
+                ['text', tr('Text only (English)'), tr('Last option, for printers that print no pictures. English, no QR code.')],
+              ] as const).map(([key, label, hint]) => (
+                <label key={key} className={`flex items-start gap-2 rounded-lg border p-2 cursor-pointer ${(prefs.encoding ?? 'raster') === key
+                  ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/50' : 'border-gray-200 dark:border-gray-700'}`}>
+                  <input type="radio" name="print-encoding" className="mt-1" checked={(prefs.encoding ?? 'raster') === key} onChange={() => update({ encoding: key })} />
+                  <span><span className="block font-medium">{label}</span><span className="block text-xs text-gray-500">{hint}</span></span>
+                </label>
+              ))}
+            </fieldset>
+          )}
           {prefs.mode === 'bluetooth' && (
             <button type="button" onClick={pick}
               className="w-full inline-flex items-center justify-center gap-2 min-h-[40px] rounded-lg border border-blue-300 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-sm font-medium">

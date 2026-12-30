@@ -3666,5 +3666,13 @@
   "Print with RawBT": "RawBT ഉപയോഗിച്ച് പ്രിന്റ് ചെയ്യുക",
   "Get RawBT": "RawBT നേടുക",
   "It uses Bluetooth Classic, which a computer browser cannot reach. Add it in Windows with its driver (or a USB cable) and use Normal print, or print from the phone with RawBT.": "ഇത് Bluetooth Classic ഉപയോഗിക്കുന്നു, കമ്പ്യൂട്ടർ ബ്രൗസറിന് അതിൽ എത്താനാകില്ല. അതിന്റെ ഡ്രൈവർ (അല്ലെങ്കിൽ USB കേബിൾ) ഉപയോഗിച്ച് Windows-ൽ ചേർത്ത് സാധാരണ പ്രിന്റ് ഉപയോഗിക്കുക, അല്ലെങ്കിൽ ഫോണിൽ നിന്ന് RawBT വഴി പ്രിന്റ് ചെയ്യുക.",
-  "Use normal print": "സാധാരണ പ്രിന്റ് ഉപയോഗിക്കുക"
+  "Use normal print": "സാധാരണ പ്രിന്റ് ഉപയോഗിക്കുക",
+  "Printer type": "പ്രിന്റർ തരം",
+  "Standard": "സാധാരണ",
+  "Most printers. Prints in every language.": "മിക്ക പ്രിന്ററുകളും. എല്ലാ ഭാഷയിലും പ്രിന്റ് ചെയ്യും.",
+  "Older printer": "പഴയ പ്രിന്റർ",
+  "If the printer gets the receipt but prints nothing. Prints in every language.": "പ്രിന്ററിന് രസീത് ലഭിച്ചിട്ടും ഒന്നും പ്രിന്റ് ആകുന്നില്ലെങ്കിൽ. എല്ലാ ഭാഷയിലും പ്രിന്റ് ചെയ്യും.",
+  "Text only (English)": "ടെക്സ്റ്റ് മാത്രം (ഇംഗ്ലീഷ്)",
+  "Last option, for printers that print no pictures. English, no QR code.": "അവസാന ഓപ്ഷൻ, ചിത്രം പ്രിന്റ് ചെയ്യാത്ത പ്രിന്ററുകൾക്ക്. ഇംഗ്ലീഷ്, QR കോഡ് ഇല്ല.",
+  "If RawBT sends the receipt but nothing prints, open Printer below and choose Printer type: Older printer.": "RawBT രസീത് അയച്ചിട്ടും ഒന്നും പ്രിന്റ് ആകുന്നില്ലെങ്കിൽ, താഴെ പ്രിന്റർ തുറന്ന് പ്രിന്റർ തരം: പഴയ പ്രിന്റർ തിരഞ്ഞെടുക്കുക."
 }

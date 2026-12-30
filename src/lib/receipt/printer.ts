@@ -6,8 +6,13 @@
  * The receipt is sent as a picture (ESC/POS raster), so Tamil prints correctly on printers without Tamil fonts.
  */
 
+import { receiptRows, rupees, translatorFor, verifyUrl, type ReceiptData } from './receipt';
 export type PrintMode = 'bluetooth' | 'rawbt' | 'browser';
-export interface PrinterPrefs { mode: PrintMode; width: 58 | 80; deviceName?: string }
+/** How the receipt is sent to a Bluetooth / RawBT printer:
+ *  raster = picture with GS v 0 (most printers); bitimage = picture with ESC * (older printers, e.g. many Indian
+ *  handheld / POS units); text = plain English text (printers that print no pictures at all). */
+export type PrintEncoding = 'raster' | 'bitimage' | 'text';
+export interface PrinterPrefs { mode: PrintMode; width: 58 | 80; deviceName?: string; encoding?: PrintEncoding }
 
 const KEY = 'lcodesk.printer';
 
@@ -18,7 +23,9 @@ export const isAndroid = () => /Android/i.test(navigator.userAgent);
 export function loadPrefs(): PrinterPrefs {
   try {
     const p = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (p && ['bluetooth', 'rawbt', 'browser'].includes(p.mode) && [58, 80].includes(p.width)) return p;
+    if (p && ['bluetooth', 'rawbt', 'browser'].includes(p.mode) && [58, 80].includes(p.width)) {
+      return { ...p, encoding: ['raster', 'bitimage', 'text'].includes(p.encoding) ? p.encoding : 'raster' };
+    }
   } catch { /* ignore */ }
   return { mode: bluetoothSupported() ? 'bluetooth' : 'browser', width: 58 };
 }
@@ -60,6 +67,60 @@ export function canvasToEscPos(canvas: HTMLCanvasElement, cut = true): Uint8Arra
   parts.push(0x1b, 0x64, 0x04); // feed 4 lines
   if (cut) parts.push(0x1d, 0x56, 0x42, 0x00); // partial cut (printers without a cutter ignore it)
   return Uint8Array.from(parts);
+}
+
+/** Canvas -> ESC/POS with the older ESC * 24-dot bit-image command (column by column, 24 rows per line). */
+export function canvasToBitImage(canvas: HTMLCanvasElement, cut = true): Uint8Array {
+  const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
+  const { width: w, height: h } = canvas;
+  const px = ctx.getImageData(0, 0, w, h).data;
+  const dark = (x: number, y: number) => {
+    if (y >= h) return false;
+    const i = (y * w + x) * 4;
+    return px[i + 3] > 128 && 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2] < 150;
+  };
+  const parts: number[] = [0x1b, 0x40, 0x1b, 0x33, 24]; // reset, line spacing 24 dots
+  for (let y0 = 0; y0 < h; y0 += 24) {
+    parts.push(0x1b, 0x2a, 33, w & 0xff, (w >> 8) & 0xff); // ESC * m=33 (24-dot double density), width
+    for (let x = 0; x < w; x += 1) {
+      for (let k = 0; k < 3; k += 1) {
+        let byte = 0;
+        for (let bit = 0; bit < 8; bit += 1) if (dark(x, y0 + k * 8 + bit)) byte |= 0x80 >> bit;
+        parts.push(byte);
+      }
+    }
+    parts.push(0x0a);
+  }
+  parts.push(0x1b, 0x32, 0x1b, 0x64, 0x04); // default spacing, feed 4 lines
+  if (cut) parts.push(0x1d, 0x56, 0x42, 0x00);
+  return Uint8Array.from(parts);
+}
+
+/** Plain-text receipt (English, ASCII only) for printers that cannot print pictures. */
+export function receiptToEscPosText(r: ReceiptData, width: 58 | 80): Uint8Array {
+  const cols = width === 80 ? 48 : 32;
+  const t = translatorFor('en');
+  const ascii = (s: string) => s.replace(/₹\s?/g, 'Rs.').normalize('NFKD').replace(/[^\x20-\x7e]/g, '').trim();
+  const row = (k: string, v: string) => {
+    const a = ascii(k); const b = ascii(v);
+    return a.length + b.length + 1 <= cols ? `${a}${' '.repeat(cols - a.length - b.length)}${b}` : `${a}:\n${' '.repeat(Math.max(0, cols - b.length))}${b}`;
+  };
+  const enc = (s: string) => Array.from(s, (c) => c.charCodeAt(0));
+  const line = '-'.repeat(cols);
+  const out: number[] = [0x1b, 0x40, 0x1b, 0x61, 1, 0x1b, 0x45, 1, ...enc(`${ascii(r.operatorName).slice(0, cols)}\n`), 0x1b, 0x45, 0];
+  if (r.operatorPhone) out.push(...enc(`${ascii(t('Phone'))}: ${ascii(r.operatorPhone)}\n`));
+  out.push(...enc(`${ascii(t('Payment receipt'))}${r.copy ? ' (COPY)' : ''}${r.pending ? ` (${ascii(t('Pending'))})` : ''}\n`), 0x1b, 0x61, 0);
+  out.push(...enc(`${line}\n`));
+  for (const [k, v] of receiptRows(r, t)) out.push(...enc(`${row(k, v)}\n`));
+  out.push(...enc(`${line}\n`), 0x1b, 0x45, 1, ...enc(`${row(t('Amount paid'), rupees(r.amount))}\n`), 0x1b, 0x45, 0);
+  if (r.discount > 0) out.push(...enc(`${row(t('Discount'), rupees(r.discount))}\n`));
+  if (r.balanceAfter != null) out.push(...enc(`${row(t('Balance due'), rupees(r.balanceAfter))}\n`));
+  out.push(...enc(`${row(t('Collected by'), r.collectedBy)}\n${line}\n`));
+  if (r.verifyCode && !r.pending) out.push(...enc(`${ascii(t('Check this receipt'))}:\n${ascii(verifyUrl(r.verifyCode))}\n`));
+  if (r.operatorGstin) out.push(...enc(`GSTIN: ${ascii(r.operatorGstin)}\n`));
+  out.push(0x1b, 0x61, 1, ...enc(`${ascii(t('Thank you!'))}\n`), 0x1b, 0x61, 0, 0x1b, 0x64, 0x04);
+  if (width === 80) out.push(0x1d, 0x56, 0x42, 0x00);
+  return Uint8Array.from(out);
 }
 
 /* ---------------- Bluetooth (BLE) ---------------- */
@@ -199,9 +260,11 @@ function browserPrint(canvas: HTMLCanvasElement, widthMm: number) {
   document.body.appendChild(frame);
 }
 
-export async function printCanvas(canvas: HTMLCanvasElement, prefs: PrinterPrefs = loadPrefs()) {
+export async function printCanvas(canvas: HTMLCanvasElement, prefs: PrinterPrefs = loadPrefs(), receipt?: ReceiptData) {
   if (prefs.mode === 'browser') return browserPrint(canvas, prefs.width === 80 ? 72 : 48);
-  const bytes = canvasToEscPos(canvas, prefs.width === 80);
+  const cut = prefs.width === 80;
+  const bytes = prefs.encoding === 'text' && receipt ? receiptToEscPosText(receipt, prefs.width)
+    : prefs.encoding === 'bitimage' ? canvasToBitImage(canvas, cut) : canvasToEscPos(canvas, cut);
   if (prefs.mode === 'rawbt') return sendRawBt(bytes);
   if (!bluetoothSupported()) throw new Error('Bluetooth printing works in Chrome on Android. Use the RawBT app or the normal print.');
   return sendBle(bytes);

@@ -3667,5 +3667,13 @@
   "Print with RawBT": "RawBT மூலம் அச்சிடு",
   "Get RawBT": "RawBT பெறுக",
   "It uses Bluetooth Classic, which a computer browser cannot reach. Add it in Windows with its driver (or a USB cable) and use Normal print, or print from the phone with RawBT.": "இது Bluetooth Classic பயன்படுத்துகிறது, கணினி பிரவுசரால் அதை அணுக முடியாது. அதன் டிரைவருடன் (அல்லது USB கேபிள்) Windows-ல் சேர்த்து சாதாரண அச்சு பயன்படுத்தவும், அல்லது போனில் RawBT மூலம் அச்சிடவும்.",
-  "Use normal print": "சாதாரண அச்சு பயன்படுத்து"
+  "Use normal print": "சாதாரண அச்சு பயன்படுத்து",
+  "Printer type": "பிரிண்டர் வகை",
+  "Standard": "சாதாரணம்",
+  "Most printers. Prints in every language.": "பெரும்பாலான பிரிண்டர்கள். எல்லா மொழியிலும் அச்சிடும்.",
+  "Older printer": "பழைய பிரிண்டர்",
+  "If the printer gets the receipt but prints nothing. Prints in every language.": "பிரிண்டருக்கு ரசீது சென்றும் எதுவும் அச்சாகவில்லை என்றால். எல்லா மொழியிலும் அச்சிடும்.",
+  "Text only (English)": "எழுத்து மட்டும் (ஆங்கிலம்)",
+  "Last option, for printers that print no pictures. English, no QR code.": "கடைசி வழி, படங்களை அச்சிடாத பிரிண்டர்களுக்கு. ஆங்கிலம், QR குறியீடு இல்லை.",
+  "If RawBT sends the receipt but nothing prints, open Printer below and choose Printer type: Older printer.": "RawBT ரசீதை அனுப்பியும் எதுவும் அச்சாகவில்லை என்றால், கீழே பிரிண்டரைத் திறந்து பிரிண்டர் வகை: பழைய பிரிண்டர் என்பதைத் தேர்ந்தெடுக்கவும்."
 }
