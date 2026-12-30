@@ -43,12 +43,68 @@ def _word(table, lang, d):
     return table.get(lang, table["en"]).format(d=_day(d))
 
 
+def allowed_languages():
+    return [x.strip() for x in settings.WHATSAPP_CUSTOMER_LANGUAGES.split(",") if x.strip()] or ["ta"]
+
+
+def apply_to_all(org, user, *, language, switch_on, include_opted_out, platform):
+    """One operator's customers: one WhatsApp language for all (each customer's own choice is cleared, so new
+    customers follow it too) and, with switch_on, WhatsApp switched on for the operator. include_opted_out also
+    switches messages back on for broadband customers who had them off. platform = the app owner (may also allow
+    WhatsApp for the operator)."""
+    from django.db import transaction
+    from rest_framework.exceptions import ValidationError
+
+    from core.models import AuditLog
+    from customers.models import Customer
+
+    if language not in allowed_languages():
+        raise ValidationError({"language": "Choose a language the WhatsApp templates are approved in."})
+    fields = ["customer_whatsapp_language"]
+    if switch_on:
+        if platform:
+            org.whatsapp_customers_enabled = True
+            fields.append("whatsapp_customers_enabled")
+        elif not org.whatsapp_customers_enabled:
+            raise ValidationError({"detail": "WhatsApp to customers is not allowed for your account yet. Contact LCO Desk."})
+        org.customer_whatsapp_enabled = True
+        fields.append("customer_whatsapp_enabled")
+    with transaction.atomic():
+        org.customer_whatsapp_language = language
+        org.save(update_fields=fields)
+        customers = Customer.objects.filter(organization=org)
+        changed = customers.exclude(whatsapp_language="").update(whatsapp_language="")
+        opted_in = 0
+        if switch_on and include_opted_out:
+            opted_in = customers.filter(plan__category="internet", sms_opt_in=False).update(sms_opt_in=True)
+        AuditLog.objects.create(organization=org, user=user, action="whatsapp_customers_apply_all", entity="Organization",
+                                entity_id=str(org.pk), details={"language": language, "switch_on": str(bool(switch_on)),
+                                                                "cleared_own_language": str(changed), "opted_in": str(opted_in)})
+    return summary(org) | {"cleared_own_language": changed, "opted_in": opted_in}
+
+
+def summary(org):
+    """For the "Apply to all customers" dialog."""
+    from customers.models import Customer
+
+    customers = Customer.objects.filter(organization=org)
+    return {
+        "language": org.customer_whatsapp_language, "languages": allowed_languages(),
+        "allowed": org.whatsapp_customers_enabled, "on": org.customer_whatsapp_on(),
+        "customers": customers.count(),
+        "own_language": customers.exclude(whatsapp_language="").count(),
+        "opted_out": customers.filter(plan__category="internet", sms_opt_in=False).count(),
+    }
+
+
 def _language(customer):
-    """The customer's WhatsApp language (set by the owner / manager), else their SMS language, else the
-    operator's app language. Only languages the templates are approved in (WHATSAPP_CUSTOMER_LANGUAGES)."""
-    allowed = [x.strip() for x in settings.WHATSAPP_CUSTOMER_LANGUAGES.split(",") if x.strip()] or ["ta"]
+    """The customer's own WhatsApp language (Customers -> Edit), else the operator's customer WhatsApp language
+    (Settings), else their SMS language, else the operator's app language. Only languages the templates are
+    approved in (WHATSAPP_CUSTOMER_LANGUAGES)."""
+    allowed = allowed_languages()
     org = customer.organization
-    for lang in (customer.whatsapp_language, customer.sms_language, (org.app_language or "")[:2], org.sms_language):
+    for lang in (customer.whatsapp_language, org.customer_whatsapp_language, customer.sms_language,
+                 (org.app_language or "")[:2], org.sms_language):
         if lang and lang in allowed:
             return lang
     return allowed[0]

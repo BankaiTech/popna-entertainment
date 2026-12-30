@@ -3674,5 +3674,22 @@
   "If the printer gets the receipt but prints nothing. Prints in every language.": "ప్రింటర్‌కు రసీదు వెళ్లినా ఏమీ ముద్రించకపోతే. అన్ని భాషల్లో ముద్రిస్తుంది.",
   "Text only (English)": "టెక్స్ట్ మాత్రమే (ఇంగ్లీష్)",
   "Last option, for printers that print no pictures. English, no QR code.": "చివరి ఎంపిక, చిత్రాలు ముద్రించని ప్రింటర్ల కోసం. ఇంగ్లీష్, QR కోడ్ లేదు.",
-  "If RawBT sends the receipt but nothing prints, open Printer below and choose Printer type: Older printer.": "RawBT రసీదు పంపినా ఏమీ ముద్రించకపోతే, కింద ప్రింటర్ తెరిచి ప్రింటర్ రకం: పాత ప్రింటర్ ఎంచుకోండి."
+  "If RawBT sends the receipt but nothing prints, open Printer below and choose Printer type: Older printer.": "RawBT రసీదు పంపినా ఏమీ ముద్రించకపోతే, కింద ప్రింటర్ తెరిచి ప్రింటర్ రకం: పాత ప్రింటర్ ఎంచుకోండి.",
+  "WhatsApp for all customers": "అందరు కస్టమర్లకు WhatsApp",
+  "Language of WhatsApp messages": "WhatsApp సందేశాల భాష",
+  "All {{n}} customers get their WhatsApp receipts and reminders in this language. New customers too.": "అందరు {{n}} కస్టమర్లకు WhatsApp రసీదులు, రిమైండర్లు ఈ భాషలో వస్తాయి. కొత్త కస్టమర్లకు కూడా.",
+  "{{n}} customers who had their own language set will use this one.": "సొంత భాష సెట్ చేసిన {{n}} కస్టమర్లు కూడా ఇదే వాడతారు.",
+  "You can still change one customer later in Customers → Edit.": "ఒక కస్టమర్‌ను తర్వాత Customers → Edit లో మార్చవచ్చు.",
+  "Switch WhatsApp messages on": "WhatsApp సందేశాలు ఆన్ చేయండి",
+  "Already on.": "ఇప్పటికే ఆన్‌లో ఉంది.",
+  "Also allows WhatsApp to customers for this operator.": "ఈ ఆపరేటర్‌కు కస్టమర్ WhatsApp ను కూడా అనుమతిస్తుంది.",
+  "WhatsApp to customers is not allowed for your account yet. Contact LCO Desk.": "మీ ఖాతాకు కస్టమర్ WhatsApp ఇంకా అనుమతించబడలేదు. LCO Desk ను సంప్రదించండి.",
+  "Also switch messages on for {{n}} broadband customers who had them off": "సందేశాలు ఆఫ్ చేసిన {{n}} బ్రాడ్‌బ్యాండ్ కస్టమర్లకు కూడా ఆన్ చేయండి",
+  "The WhatsApp templates must be approved in this language in Meta, or the messages fail.": "WhatsApp టెంప్లేట్‌లు ఈ భాషలో Meta లో ఆమోదం పొంది ఉండాలి, లేకపోతే సందేశాలు విఫలమవుతాయి.",
+  "Apply to all {{n}} customers": "అందరు {{n}} కస్టమర్లకు వర్తింపజేయండి",
+  "Done: {{n}} customers get WhatsApp in {{lang}}.": "పూర్తయింది: {{n}} కస్టమర్లకు {{lang}} లో WhatsApp వస్తుంది.",
+  "One language for all customers, and WhatsApp switched on": "అందరు కస్టమర్లకు ఒకే భాష, WhatsApp ఆన్",
+  "WhatsApp for all": "అందరికీ WhatsApp",
+  "Each customer's own (else your app language)": "ప్రతి కస్టమర్ సొంత భాష (లేకపోతే మీ యాప్ భాష)",
+  "Set for all customers…": "అందరికీ సెట్ చేయండి…"
 }

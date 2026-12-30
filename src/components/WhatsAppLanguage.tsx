@@ -1,5 +1,6 @@
-// Broadband customer: the language of their WhatsApp messages (renewal reminder, receipt). Owner / manager only;
-// saved straight away. Empty = their SMS language, else the operator's language. Server: customers whatsapp_language.
+// Cable or broadband customer: the language of their WhatsApp messages (receipt, reminders). Owner / manager only;
+// saved straight away. Empty = the operator's WhatsApp language (Settings), else their SMS / the app language.
+// Server: customers whatsapp_language.
 import { useState } from 'react';
 import { MessageCircle } from 'lucide-react';
 import apiClient from '@/lib/apiClient';

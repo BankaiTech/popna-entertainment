@@ -19,7 +19,7 @@ OWNER_EDITABLE = [
     "second_reminder_days_before",
     "internet_reminders_enabled", "internet_payment_sms_enabled", "owner_alert_mode", "tracking_enabled",
     "require_gps_for_collection", "require_checkin_for_collection",
-    "customer_whatsapp_enabled", "whatsapp_reminder_days",
+    "customer_whatsapp_enabled", "whatsapp_reminder_days", "customer_whatsapp_language",
 ]
 # Only the platform admin (app owner) may change these.
 PLATFORM_CONTROLLED = [

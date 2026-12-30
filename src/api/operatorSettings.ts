@@ -37,6 +37,8 @@ export interface OperatorSettings {
   customerWhatsappEnabled: boolean;
   /** 1-4 days before a plan / pack ends */
   whatsappReminderDays: number;
+  /** Language of customers' WhatsApp messages for every customer without their own ('' = their SMS / app language) */
+  customerWhatsappLanguage?: string;
   // Field staff
   trackingEnabled: boolean;
   requireGpsForCollection: boolean;

@@ -3674,5 +3674,22 @@
   "If the printer gets the receipt but prints nothing. Prints in every language.": "अगर प्रिंटर को रसीद मिलती है पर कुछ प्रिंट नहीं होता। हर भाषा में प्रिंट होता है।",
   "Text only (English)": "सिर्फ़ टेक्स्ट (अंग्रेज़ी)",
   "Last option, for printers that print no pictures. English, no QR code.": "आख़िरी विकल्प, उन प्रिंटरों के लिए जो तस्वीर प्रिंट नहीं करते। अंग्रेज़ी, QR कोड नहीं।",
-  "If RawBT sends the receipt but nothing prints, open Printer below and choose Printer type: Older printer.": "अगर RawBT रसीद भेजता है पर कुछ प्रिंट नहीं होता, तो नीचे प्रिंटर खोलें और प्रिंटर का प्रकार: पुराना प्रिंटर चुनें।"
+  "If RawBT sends the receipt but nothing prints, open Printer below and choose Printer type: Older printer.": "अगर RawBT रसीद भेजता है पर कुछ प्रिंट नहीं होता, तो नीचे प्रिंटर खोलें और प्रिंटर का प्रकार: पुराना प्रिंटर चुनें।",
+  "WhatsApp for all customers": "सभी ग्राहकों के लिए WhatsApp",
+  "Language of WhatsApp messages": "WhatsApp संदेशों की भाषा",
+  "All {{n}} customers get their WhatsApp receipts and reminders in this language. New customers too.": "सभी {{n}} ग्राहकों को WhatsApp रसीदें और रिमाइंडर इसी भाषा में मिलेंगे। नए ग्राहकों को भी।",
+  "{{n}} customers who had their own language set will use this one.": "जिन {{n}} ग्राहकों की अपनी भाषा सेट थी, वे भी यही इस्तेमाल करेंगे।",
+  "You can still change one customer later in Customers → Edit.": "किसी एक ग्राहक को बाद में Customers → Edit में बदल सकते हैं।",
+  "Switch WhatsApp messages on": "WhatsApp संदेश चालू करें",
+  "Already on.": "पहले से चालू है।",
+  "Also allows WhatsApp to customers for this operator.": "इस ऑपरेटर के लिए ग्राहकों को WhatsApp की अनुमति भी देगा।",
+  "WhatsApp to customers is not allowed for your account yet. Contact LCO Desk.": "आपके खाते के लिए ग्राहकों को WhatsApp अभी अनुमत नहीं है। LCO Desk से संपर्क करें।",
+  "Also switch messages on for {{n}} broadband customers who had them off": "जिन {{n}} ब्रॉडबैंड ग्राहकों के संदेश बंद थे, उनके लिए भी चालू करें",
+  "The WhatsApp templates must be approved in this language in Meta, or the messages fail.": "WhatsApp टेम्पलेट इस भाषा में Meta में मंज़ूर होने चाहिए, नहीं तो संदेश फेल होंगे।",
+  "Apply to all {{n}} customers": "सभी {{n}} ग्राहकों पर लागू करें",
+  "Done: {{n}} customers get WhatsApp in {{lang}}.": "हो गया: {{n}} ग्राहकों को {{lang}} में WhatsApp मिलेगा।",
+  "One language for all customers, and WhatsApp switched on": "सभी ग्राहकों के लिए एक भाषा, और WhatsApp चालू",
+  "WhatsApp for all": "सबके लिए WhatsApp",
+  "Each customer's own (else your app language)": "हर ग्राहक की अपनी भाषा (वरना आपकी ऐप भाषा)",
+  "Set for all customers…": "सबके लिए सेट करें…"
 }

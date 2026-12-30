@@ -3674,5 +3674,22 @@
   "If the printer gets the receipt but prints nothing. Prints in every language.": "ಪ್ರಿಂಟರ್‌ಗೆ ರಸೀದಿ ತಲುಪಿದರೂ ಏನೂ ಮುದ್ರಣವಾಗದಿದ್ದರೆ. ಎಲ್ಲ ಭಾಷೆಗಳಲ್ಲಿ ಮುದ್ರಿಸುತ್ತದೆ.",
   "Text only (English)": "ಪಠ್ಯ ಮಾತ್ರ (ಇಂಗ್ಲಿಷ್)",
   "Last option, for printers that print no pictures. English, no QR code.": "ಕೊನೆಯ ಆಯ್ಕೆ, ಚಿತ್ರ ಮುದ್ರಿಸದ ಪ್ರಿಂಟರ್‌ಗಳಿಗೆ. ಇಂಗ್ಲಿಷ್, QR ಕೋಡ್ ಇಲ್ಲ.",
-  "If RawBT sends the receipt but nothing prints, open Printer below and choose Printer type: Older printer.": "RawBT ರಸೀದಿ ಕಳುಹಿಸಿದರೂ ಏನೂ ಮುದ್ರಣವಾಗದಿದ್ದರೆ, ಕೆಳಗೆ ಪ್ರಿಂಟರ್ ತೆರೆದು ಪ್ರಿಂಟರ್ ಪ್ರಕಾರ: ಹಳೆಯ ಪ್ರಿಂಟರ್ ಆರಿಸಿ."
+  "If RawBT sends the receipt but nothing prints, open Printer below and choose Printer type: Older printer.": "RawBT ರಸೀದಿ ಕಳುಹಿಸಿದರೂ ಏನೂ ಮುದ್ರಣವಾಗದಿದ್ದರೆ, ಕೆಳಗೆ ಪ್ರಿಂಟರ್ ತೆರೆದು ಪ್ರಿಂಟರ್ ಪ್ರಕಾರ: ಹಳೆಯ ಪ್ರಿಂಟರ್ ಆರಿಸಿ.",
+  "WhatsApp for all customers": "ಎಲ್ಲಾ ಗ್ರಾಹಕರಿಗೆ WhatsApp",
+  "Language of WhatsApp messages": "WhatsApp ಸಂದೇಶಗಳ ಭಾಷೆ",
+  "All {{n}} customers get their WhatsApp receipts and reminders in this language. New customers too.": "ಎಲ್ಲಾ {{n}} ಗ್ರಾಹಕರಿಗೆ WhatsApp ರಸೀದಿಗಳು ಮತ್ತು ಜ್ಞಾಪನೆಗಳು ಈ ಭಾಷೆಯಲ್ಲಿ ಬರುತ್ತವೆ. ಹೊಸ ಗ್ರಾಹಕರಿಗೂ.",
+  "{{n}} customers who had their own language set will use this one.": "ತಮ್ಮದೇ ಭಾಷೆ ಹೊಂದಿಸಿದ್ದ {{n}} ಗ್ರಾಹಕರೂ ಇದನ್ನೇ ಬಳಸುತ್ತಾರೆ.",
+  "You can still change one customer later in Customers → Edit.": "ಒಬ್ಬ ಗ್ರಾಹಕರನ್ನು ನಂತರ Customers → Edit ನಲ್ಲಿ ಬದಲಾಯಿಸಬಹುದು.",
+  "Switch WhatsApp messages on": "WhatsApp ಸಂದೇಶಗಳನ್ನು ಆನ್ ಮಾಡಿ",
+  "Already on.": "ಈಗಾಗಲೇ ಆನ್ ಆಗಿದೆ.",
+  "Also allows WhatsApp to customers for this operator.": "ಈ ಆಪರೇಟರ್‌ಗೆ ಗ್ರಾಹಕರ WhatsApp ಅನ್ನೂ ಅನುಮತಿಸುತ್ತದೆ.",
+  "WhatsApp to customers is not allowed for your account yet. Contact LCO Desk.": "ನಿಮ್ಮ ಖಾತೆಗೆ ಗ್ರಾಹಕರ WhatsApp ಇನ್ನೂ ಅನುಮತಿಸಲಾಗಿಲ್ಲ. LCO Desk ಅನ್ನು ಸಂಪರ್ಕಿಸಿ.",
+  "Also switch messages on for {{n}} broadband customers who had them off": "ಸಂದೇಶಗಳನ್ನು ಆಫ್ ಮಾಡಿದ್ದ {{n}} ಬ್ರಾಡ್‌ಬ್ಯಾಂಡ್ ಗ್ರಾಹಕರಿಗೂ ಆನ್ ಮಾಡಿ",
+  "The WhatsApp templates must be approved in this language in Meta, or the messages fail.": "WhatsApp ಟೆಂಪ್ಲೇಟ್‌ಗಳು ಈ ಭಾಷೆಯಲ್ಲಿ Meta ದಲ್ಲಿ ಅನುಮೋದನೆ ಪಡೆದಿರಬೇಕು, ಇಲ್ಲದಿದ್ದರೆ ಸಂದೇಶಗಳು ವಿಫಲವಾಗುತ್ತವೆ.",
+  "Apply to all {{n}} customers": "ಎಲ್ಲಾ {{n}} ಗ್ರಾಹಕರಿಗೆ ಅನ್ವಯಿಸಿ",
+  "Done: {{n}} customers get WhatsApp in {{lang}}.": "ಮುಗಿದಿದೆ: {{n}} ಗ್ರಾಹಕರಿಗೆ {{lang}} ನಲ್ಲಿ WhatsApp ಬರುತ್ತದೆ.",
+  "One language for all customers, and WhatsApp switched on": "ಎಲ್ಲಾ ಗ್ರಾಹಕರಿಗೆ ಒಂದೇ ಭಾಷೆ, WhatsApp ಆನ್",
+  "WhatsApp for all": "ಎಲ್ಲರಿಗೂ WhatsApp",
+  "Each customer's own (else your app language)": "ಪ್ರತಿ ಗ್ರಾಹಕರ ಸ್ವಂತ ಭಾಷೆ (ಇಲ್ಲದಿದ್ದರೆ ನಿಮ್ಮ ಆ್ಯಪ್ ಭಾಷೆ)",
+  "Set for all customers…": "ಎಲ್ಲರಿಗೂ ಹೊಂದಿಸಿ…"
 }

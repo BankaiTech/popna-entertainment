@@ -6,9 +6,10 @@ import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import NewCredentialInput from '@/components/ui/NewCredentialInput';
 import Select from '@/components/ui/Select';
-import { Plus, Building2, Check, Settings, Pencil, KeyRound, Trash2, Copy, Eye } from 'lucide-react';
+import { Plus, Building2, Check, Settings, Pencil, KeyRound, Trash2, Copy, Eye, MessageCircle } from 'lucide-react';
 import { useLt, type Lt } from '@/lib/lt';
 import { Dialog, DialogHeader, DialogBody, DialogFooter } from '@/components/ui/Dialog';
+import WhatsAppApplyAll from '@/components/WhatsAppApplyAll';
 import { organizationsApi } from '@/api/organizations';
 import type { Organization, OrganizationStatus, ModuleKey, SettingsTabKey } from '@/models/types';
 import { formatDateIN, getSubscriptionState, todayInIndia } from '@/lib/subscription';
@@ -119,6 +120,7 @@ const Organizations = () => {
 
     // Owner password reset (the new password is shown once) and delete (inactive operators only).
     const [resetOrg, setResetOrg] = useState<Organization | null>(null);
+    const [waOrg, setWaOrg] = useState<Organization | null>(null);
     const [newPassword, setNewPassword] = useState('');
     const [resetResult, setResetResult] = useState<{ username: string; password: string } | null>(null);
     const [deleteOrg, setDeleteOrg] = useState<Organization | null>(null);
@@ -389,6 +391,11 @@ const Organizations = () => {
                                             <option value="suspended">{tr('Suspended')}</option>
                                         </Select>
                                         <Button variant="outline" size="sm" className="text-xs h-8" disabled={saving}
+                                            title={tr('One language for all customers, and WhatsApp switched on')}
+                                            onClick={() => setWaOrg(org)}>
+                                            <MessageCircle className="w-3 h-3 mr-1" /> {tr('WhatsApp for all')}
+                                        </Button>
+                                        <Button variant="outline" size="sm" className="text-xs h-8" disabled={saving}
                                             title={tr('Open this operator read-only for 30 minutes. Their password is not changed.')}
                                             onClick={() => viewAsOperator(org)}>
                                             <Eye className="w-3 h-3 mr-1" /> {tr('View as operator')}
@@ -650,6 +657,10 @@ const Organizations = () => {
                 </Dialog>
             )}
 
+            {waOrg && (
+                <WhatsAppApplyAll orgId={waOrg.id} orgName={waOrg.name} platform open onClose={() => setWaOrg(null)}
+                    onDone={() => void load()} />
+            )}
             {resetOrg && (
                 <Dialog open onClose={closeReset}>
                     <DialogHeader title={`${tr('Reset password')} — ${resetOrg.name}`} onClose={closeReset} />

@@ -133,6 +133,11 @@ class Organization(TimeStampedModel):
     # (customer_whatsapp_enabled) and picks how many days before a plan / pack ends the reminder goes.
     whatsapp_customers_enabled = models.BooleanField(default=False)
     customer_whatsapp_enabled = models.BooleanField(default=False)
+    # Language of customers' WhatsApp messages, for every customer without their own (Customers -> Edit).
+    # Blank = their SMS language, else the operator's app language.
+    customer_whatsapp_language = models.CharField(
+        max_length=2, blank=True,
+        choices=[("ta", "Tamil"), ("en", "English"), ("hi", "Hindi"), ("te", "Telugu"), ("kn", "Kannada"), ("ml", "Malayalam")])
     whatsapp_reminder_days = models.PositiveSmallIntegerField(
         default=3, validators=[MinValueValidator(1), MaxValueValidator(4)])
 

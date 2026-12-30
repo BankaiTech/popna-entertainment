@@ -3675,5 +3675,22 @@
   "If the printer gets the receipt but prints nothing. Prints in every language.": "பிரிண்டருக்கு ரசீது சென்றும் எதுவும் அச்சாகவில்லை என்றால். எல்லா மொழியிலும் அச்சிடும்.",
   "Text only (English)": "எழுத்து மட்டும் (ஆங்கிலம்)",
   "Last option, for printers that print no pictures. English, no QR code.": "கடைசி வழி, படங்களை அச்சிடாத பிரிண்டர்களுக்கு. ஆங்கிலம், QR குறியீடு இல்லை.",
-  "If RawBT sends the receipt but nothing prints, open Printer below and choose Printer type: Older printer.": "RawBT ரசீதை அனுப்பியும் எதுவும் அச்சாகவில்லை என்றால், கீழே பிரிண்டரைத் திறந்து பிரிண்டர் வகை: பழைய பிரிண்டர் என்பதைத் தேர்ந்தெடுக்கவும்."
+  "If RawBT sends the receipt but nothing prints, open Printer below and choose Printer type: Older printer.": "RawBT ரசீதை அனுப்பியும் எதுவும் அச்சாகவில்லை என்றால், கீழே பிரிண்டரைத் திறந்து பிரிண்டர் வகை: பழைய பிரிண்டர் என்பதைத் தேர்ந்தெடுக்கவும்.",
+  "WhatsApp for all customers": "அனைத்து வாடிக்கையாளர்களுக்கும் WhatsApp",
+  "Language of WhatsApp messages": "WhatsApp செய்திகளின் மொழி",
+  "All {{n}} customers get their WhatsApp receipts and reminders in this language. New customers too.": "அனைத்து {{n}} வாடிக்கையாளர்களும் WhatsApp ரசீதுகள் மற்றும் நினைவூட்டல்களை இந்த மொழியில் பெறுவார்கள். புதிய வாடிக்கையாளர்களும்.",
+  "{{n}} customers who had their own language set will use this one.": "சொந்த மொழி அமைத்திருந்த {{n}} வாடிக்கையாளர்களும் இதையே பயன்படுத்துவார்கள்.",
+  "You can still change one customer later in Customers → Edit.": "ஒரு வாடிக்கையாளரை பின்னர் Customers → Edit இல் மாற்றலாம்.",
+  "Switch WhatsApp messages on": "WhatsApp செய்திகளை இயக்கு",
+  "Already on.": "ஏற்கனவே இயக்கத்தில் உள்ளது.",
+  "Also allows WhatsApp to customers for this operator.": "இந்த ஆப்பரேட்டருக்கு வாடிக்கையாளர் WhatsApp-ஐயும் அனுமதிக்கும்.",
+  "WhatsApp to customers is not allowed for your account yet. Contact LCO Desk.": "உங்கள் கணக்கிற்கு வாடிக்கையாளர் WhatsApp இன்னும் அனுமதிக்கப்படவில்லை. LCO Desk-ஐ தொடர்பு கொள்ளவும்.",
+  "Also switch messages on for {{n}} broadband customers who had them off": "செய்திகளை நிறுத்தியிருந்த {{n}} பிராட்பேண்ட் வாடிக்கையாளர்களுக்கும் இயக்கு",
+  "The WhatsApp templates must be approved in this language in Meta, or the messages fail.": "WhatsApp டெம்ப்ளேட்டுகள் இந்த மொழியில் Meta-வில் அங்கீகரிக்கப்பட்டிருக்க வேண்டும், இல்லையெனில் செய்திகள் தோல்வியடையும்.",
+  "Apply to all {{n}} customers": "அனைத்து {{n}} வாடிக்கையாளர்களுக்கும் பயன்படுத்து",
+  "Done: {{n}} customers get WhatsApp in {{lang}}.": "முடிந்தது: {{n}} வாடிக்கையாளர்கள் {{lang}} இல் WhatsApp பெறுவார்கள்.",
+  "One language for all customers, and WhatsApp switched on": "அனைத்து வாடிக்கையாளர்களுக்கும் ஒரே மொழி, WhatsApp இயக்கத்தில்",
+  "WhatsApp for all": "அனைவருக்கும் WhatsApp",
+  "Each customer's own (else your app language)": "ஒவ்வொரு வாடிக்கையாளரின் சொந்த மொழி (இல்லையெனில் உங்கள் ஆப் மொழி)",
+  "Set for all customers…": "அனைவருக்கும் அமை…"
 }

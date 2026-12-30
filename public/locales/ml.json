@@ -3674,5 +3674,22 @@
   "If the printer gets the receipt but prints nothing. Prints in every language.": "പ്രിന്ററിന് രസീത് ലഭിച്ചിട്ടും ഒന്നും പ്രിന്റ് ആകുന്നില്ലെങ്കിൽ. എല്ലാ ഭാഷയിലും പ്രിന്റ് ചെയ്യും.",
   "Text only (English)": "ടെക്സ്റ്റ് മാത്രം (ഇംഗ്ലീഷ്)",
   "Last option, for printers that print no pictures. English, no QR code.": "അവസാന ഓപ്ഷൻ, ചിത്രം പ്രിന്റ് ചെയ്യാത്ത പ്രിന്ററുകൾക്ക്. ഇംഗ്ലീഷ്, QR കോഡ് ഇല്ല.",
-  "If RawBT sends the receipt but nothing prints, open Printer below and choose Printer type: Older printer.": "RawBT രസീത് അയച്ചിട്ടും ഒന്നും പ്രിന്റ് ആകുന്നില്ലെങ്കിൽ, താഴെ പ്രിന്റർ തുറന്ന് പ്രിന്റർ തരം: പഴയ പ്രിന്റർ തിരഞ്ഞെടുക്കുക."
+  "If RawBT sends the receipt but nothing prints, open Printer below and choose Printer type: Older printer.": "RawBT രസീത് അയച്ചിട്ടും ഒന്നും പ്രിന്റ് ആകുന്നില്ലെങ്കിൽ, താഴെ പ്രിന്റർ തുറന്ന് പ്രിന്റർ തരം: പഴയ പ്രിന്റർ തിരഞ്ഞെടുക്കുക.",
+  "WhatsApp for all customers": "എല്ലാ ഉപഭോക്താക്കൾക്കും WhatsApp",
+  "Language of WhatsApp messages": "WhatsApp സന്ദേശങ്ങളുടെ ഭാഷ",
+  "All {{n}} customers get their WhatsApp receipts and reminders in this language. New customers too.": "എല്ലാ {{n}} ഉപഭോക്താക്കൾക്കും WhatsApp രസീതുകളും ഓർമ്മപ്പെടുത്തലുകളും ഈ ഭാഷയിൽ ലഭിക്കും. പുതിയ ഉപഭോക്താക്കൾക്കും.",
+  "{{n}} customers who had their own language set will use this one.": "സ്വന്തം ഭാഷ സജ്ജമാക്കിയിരുന്ന {{n}} ഉപഭോക്താക്കളും ഇതുതന്നെ ഉപയോഗിക്കും.",
+  "You can still change one customer later in Customers → Edit.": "ഒരു ഉപഭോക്താവിനെ പിന്നീട് Customers → Edit ൽ മാറ്റാം.",
+  "Switch WhatsApp messages on": "WhatsApp സന്ദേശങ്ങൾ ഓൺ ചെയ്യുക",
+  "Already on.": "ഇതിനകം ഓൺ ആണ്.",
+  "Also allows WhatsApp to customers for this operator.": "ഈ ഓപ്പറേറ്റർക്ക് ഉപഭോക്തൃ WhatsApp ഉം അനുവദിക്കും.",
+  "WhatsApp to customers is not allowed for your account yet. Contact LCO Desk.": "നിങ്ങളുടെ അക്കൗണ്ടിന് ഉപഭോക്തൃ WhatsApp ഇതുവരെ അനുവദിച്ചിട്ടില്ല. LCO Desk-നെ ബന്ധപ്പെടുക.",
+  "Also switch messages on for {{n}} broadband customers who had them off": "സന്ദേശങ്ങൾ ഓഫ് ചെയ്തിരുന്ന {{n}} ബ്രോഡ്ബാൻഡ് ഉപഭോക്താക്കൾക്കും ഓൺ ചെയ്യുക",
+  "The WhatsApp templates must be approved in this language in Meta, or the messages fail.": "WhatsApp ടെംപ്ലേറ്റുകൾ ഈ ഭാഷയിൽ Meta-യിൽ അംഗീകരിച്ചിരിക്കണം, അല്ലെങ്കിൽ സന്ദേശങ്ങൾ പരാജയപ്പെടും.",
+  "Apply to all {{n}} customers": "എല്ലാ {{n}} ഉപഭോക്താക്കൾക്കും ബാധകമാക്കുക",
+  "Done: {{n}} customers get WhatsApp in {{lang}}.": "പൂർത്തിയായി: {{n}} ഉപഭോക്താക്കൾക്ക് {{lang}} ൽ WhatsApp ലഭിക്കും.",
+  "One language for all customers, and WhatsApp switched on": "എല്ലാ ഉപഭോക്താക്കൾക്കും ഒരേ ഭാഷ, WhatsApp ഓൺ",
+  "WhatsApp for all": "എല്ലാവർക്കും WhatsApp",
+  "Each customer's own (else your app language)": "ഓരോ ഉപഭോക്താവിന്റെയും സ്വന്തം ഭാഷ (അല്ലെങ്കിൽ നിങ്ങളുടെ ആപ്പ് ഭാഷ)",
+  "Set for all customers…": "എല്ലാവർക്കും സജ്ജമാക്കുക…"
 }

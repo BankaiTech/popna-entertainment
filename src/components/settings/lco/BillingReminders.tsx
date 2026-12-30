@@ -6,6 +6,10 @@ import { useStore } from '@/store/useStore';
 import { Field, inputClass, SaveBar, Section, Toggle, useOperatorSettings } from './SettingsUI';
 import { tr } from '@/lib/lt';
 import { useOrganizationStore } from '@/store/useOrganizationStore';
+import { useState } from 'react';
+import WhatsAppApplyAll from '@/components/WhatsAppApplyAll';
+import { WHATSAPP_LANGUAGES } from '@/components/WhatsAppLanguage';
+import { useAuthStore } from '@/store/useAuthStore';
 
 const FIELDS: (keyof OperatorSettings)[] = [
   'reminderDaysBefore', 'secondReminderDaysBefore', 'internetRemindersEnabled',
@@ -17,6 +21,8 @@ const days = (n: number) => (n === 0 ? tr('On the due date') : n === 1 ? tr('1 d
 const BillingReminders = () => {
   const { settings: s, set, save, saving, errors, dirty } = useOperatorSettings();
   const smsOff = useOrganizationStore((o) => o.currentOrganization?.smsEnabled === false);
+  const orgId = useAuthStore((a) => a.organizationId);
+  const [waAll, setWaAll] = useState(false);
   const { products, fetchProducts } = useStore();
   useEffect(() => { fetchProducts(); }, [fetchProducts]);
   const cable = (Array.isArray(products) ? products : []).filter((p) => p.productType === 'cable' && p.isActive !== false);
@@ -92,6 +98,18 @@ const BillingReminders = () => {
                 : tr('Cable reminders stay SMS. Set each customer\'s WhatsApp language in Customers → Edit → Connection.')}
               checked={s.customerWhatsappEnabled} onChange={(v) => set('customerWhatsappEnabled', v)} />
           </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 py-2">
+            <p className="text-sm">
+              <span className="font-medium">{tr('Language of WhatsApp messages')}: </span>
+              {WHATSAPP_LANGUAGES.find((l) => l.code === s.customerWhatsappLanguage)?.label ?? tr('Each customer\'s own (else your app language)')}
+            </p>
+            <button type="button" disabled={!orgId} onClick={() => setWaAll(true)}
+              className="h-9 px-3 rounded-lg border border-border text-sm font-medium">{tr('Set for all customers…')}</button>
+          </div>
+          {orgId && (
+            <WhatsAppApplyAll orgId={orgId} platform={false} open={waAll} onClose={() => setWaAll(false)}
+              onDone={() => window.location.reload()} />
+          )}
           <Field label={tr('Broadband renewal reminder')} error={errors.whatsappReminderDays}
             hint={tr('One WhatsApp at 10 AM, before the plan or OTT / IPTV pack ends.')}>
             <select className={inputClass} value={s.whatsappReminderDays} disabled={!s.customerWhatsappEnabled}

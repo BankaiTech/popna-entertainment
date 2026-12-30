@@ -548,7 +548,7 @@ const CustomerSheet = ({ isOpen, onClose, customer, onSave, prefillData }: Custo
                     <CustomerDevices customerId={customer.id} customerName={customer.name} />
                   </div>
                 )}
-                {showIspFields && customer?.id != null && role === 'admin'
+                {customer?.id != null && role === 'admin'
                   && currentOrganization?.whatsappCustomersEnabled && currentOrganization?.customerWhatsappEnabled && (
                   <div className="sm:col-span-2">
                     <WhatsAppLanguage customerId={customer.id} value={customer.whatsappLanguage} />

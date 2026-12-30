@@ -150,6 +150,21 @@ class OrganizationViewSet(viewsets.ModelViewSet):
         audit(request.user, "owner_password_reset", org, username=owner.username)
         return Response({"username": owner.username, "password": password})
 
+    @action(detail=True, methods=["get", "post"], url_path="whatsapp-customers",
+            permission_classes=[role_in(Roles.PLATFORM_ADMIN, Roles.OWNER, Roles.MANAGER)])
+    def whatsapp_customers(self, request, pk=None):
+        """GET: counts for the dialog. POST {language, switch_on, include_opted_out}: one WhatsApp language for
+        all this operator's customers, and WhatsApp switched on (the app owner may also allow it here)."""
+        from notifications import customer_whatsapp as cw
+
+        org = self.get_object()
+        if request.method == "GET":
+            return Response(cw.summary(org))
+        d = request.data
+        return Response(cw.apply_to_all(
+            org, request.user, language=str(d.get("language") or ""), switch_on=bool(d.get("switch_on")),
+            include_opted_out=bool(d.get("include_opted_out")), platform=request.user.role == Roles.PLATFORM_ADMIN))
+
     @action(detail=True, methods=["post"], url_path="support-view",
             permission_classes=[role_in(Roles.PLATFORM_ADMIN)])
     def support_view(self, request, pk=None):
