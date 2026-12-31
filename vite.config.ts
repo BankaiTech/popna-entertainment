@@ -4,11 +4,11 @@ import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import { VitePWA } from 'vite-plugin-pwa';
+import { frontsitePatterns } from './scripts/frontsite-paths.mjs';
 
 // Frontsite pages (/, /ta/, /pricing/ ...) are static HTML made after the build (scripts/build-site.mjs).
 // The app is app.html: any other page address (/login, /admin/...) is the app, like S3's error document.
-const FRONTSITE = [/^\/$/, /^\/(ta|hi|te|kn|ml)(\/|$)/, /^\/(pricing|features|terms|privacy|refund-policy)(\/|$)/,
-  /^\/(sitemap\.xml|robots\.txt)$/, /^\/site\//];
+const FRONTSITE = frontsitePatterns();  // list lives in scripts/frontsite-paths.mjs
 
 function appShell(): Plugin {
   const rewrite = (fromDist: boolean): Connect.NextHandleFunction => (req, _res, next) => {

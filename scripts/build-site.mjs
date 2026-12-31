@@ -10,6 +10,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { frontsitePatterns } from './frontsite-paths.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
@@ -541,6 +542,16 @@ for (const page of LEGAL) {
     body: `<article class="wrap legal">${raw}</article>`, alternates: false }));
 }
 
+// Every website page must be on the service worker's "always from the network" list, or people who
+// have the app installed get the app instead of the page (vite.config.ts navigateFallbackDenylist).
+{
+  const pats = frontsitePatterns();
+  const missing = [...PAGES, ...LEGAL].flatMap((pg) => LANGS.map((l) => url(l, pg.path))).filter((u) => !pats.some((re) => re.test(u)));
+  if (missing.length) {
+    console.error(`These website pages are not in scripts/frontsite-paths.mjs: ${[...new Set(missing)].join(', ')}`);
+    process.exit(1);
+  }
+}
 // sitemap + robots
 const sm = [`<?xml version="1.0" encoding="UTF-8"?>`,
   `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">`];
