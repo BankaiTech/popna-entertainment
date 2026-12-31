@@ -5,6 +5,7 @@ import { Bell, BellOff, Loader2 } from 'lucide-react';
 import { disablePush, enablePush, pushState, type PushState } from '@/lib/push';
 import { useLt } from '@/lib/lt';
 import { showError, showSuccess } from '@/utils/toast';
+import { isNativeApp } from '@/lib/native';
 
 interface Props {
   /** Shown while off, e.g. "Get this summary on this phone at 8 PM" */
@@ -29,9 +30,11 @@ export default function PushSwitch({ offLabel, onLabel, doneMessage, className =
       const next = state === 'on' ? await disablePush() : await enablePush();
       setState(next);
       if (next === 'on') showSuccess(doneMessage);
-      if (next === 'blocked') showError(tr('Notifications are blocked for this site. Allow them in the browser settings.'));
+      if (next === 'blocked') showError(isNativeApp()
+        ? tr('Notifications are off for LCO Desk. Turn them on in phone Settings > Apps > LCO Desk > Notifications.')
+        : tr('Notifications are blocked for this site. Allow them in the browser settings.'));
     } catch (e) {
-      showError(e instanceof Error ? e.message : tr('Could not turn on notifications.'));
+      showError(e instanceof Error && e.message ? tr(e.message) : tr('Could not turn on notifications.'));
     } finally {
       setBusy(false);
     }
@@ -40,7 +43,9 @@ export default function PushSwitch({ offLabel, onLabel, doneMessage, className =
   const hint: Partial<Record<PushState, string>> = {
     'ios-install': tr('On iPhone: tap Share, then "Add to Home Screen", and open LCO Desk from there to get notifications.'),
     unsupported: tr('This browser cannot show notifications. Use Chrome on Android, or the installed app.'),
-    blocked: tr('Notifications are blocked for this site. Allow them in the browser settings.'),
+    blocked: isNativeApp()
+      ? tr('Notifications are off for LCO Desk. Turn them on in phone Settings > Apps > LCO Desk > Notifications.')
+      : tr('Notifications are blocked for this site. Allow them in the browser settings.'),
   };
   return (
     <div className={`${className} flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted/50 p-3 text-sm`}>

@@ -32,3 +32,6 @@ dev-dist/
 
 # TypeScript build cache
 *.tsbuildinfo
+
+# Android app build output (made by npm run build:android)
+dist-app

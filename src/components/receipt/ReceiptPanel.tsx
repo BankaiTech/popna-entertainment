@@ -1,5 +1,5 @@
 // Receipt after a collection (or a reprint): picture preview, Print, WhatsApp, and printer setup.
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Bluetooth, Loader2, MessageCircle, Printer, Settings2, Check, FileDown } from 'lucide-react';
 import { useLt } from '@/lib/lt';
 import { drawReceipt, whatsappText, whatsappUrl, type ReceiptData } from '@/lib/receipt/receipt';
@@ -10,6 +10,7 @@ import {
   printCanvas, savePrefs, type PrinterPrefs, type PrintMode,
 } from '@/lib/receipt/printer';
 import { showError, showSuccess } from '@/utils/toast';
+import { isNativeApp, LcoNative, nativeErrorText, type PairedPrinter } from '@/lib/native';
 
 export default function ReceiptPanel({ receipt, compact = false }: { receipt: ReceiptData; compact?: boolean }) {
   const tr = useLt();
@@ -20,6 +21,26 @@ export default function ReceiptPanel({ receipt, compact = false }: { receipt: Re
   const [setup, setSetup] = useState(false);
   // Bluetooth Classic printer found (Chrome can't print to it): show how to print with RawBT / normal print.
   const [classic, setClassic] = useState(false);
+  // App only: printers paired in phone Bluetooth settings (null = list not open).
+  const native = isNativeApp();
+  const [paired, setPaired] = useState<PairedPrinter[] | null>(null);
+  const [listing, setListing] = useState(false);
+  const listRef = useRef<HTMLDivElement>(null);
+  // The list opens below the receipt: bring it into view so the first Print tap is not a dead end.
+  useEffect(() => { if (paired) listRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, [paired]);
+  const loadPaired = useCallback(async () => {
+    setListing(true);
+    try {
+      const { printers } = await LcoNative.listPrinters();
+      // Devices that say "printer" first; phones / earbuds still listed, as cheap printers often say nothing.
+      setPaired([...printers].sort((a, b) => Number(b.likelyPrinter) - Number(a.likelyPrinter)));
+    } catch (e) {
+      setPaired(null);
+      showError(tr(nativeErrorText(e, 'Could not connect to the printer.')));
+    } finally {
+      setListing(false);
+    }
+  }, [tr]);
   // PDF receipt of a saved payment, fetched ahead so the share screen opens straight from the tap
   // (phones only allow sharing right after a tap, not after a slow download).
   const [pdf, setPdf] = useState<File | null>(null);
@@ -60,20 +81,39 @@ export default function ReceiptPanel({ receipt, compact = false }: { receipt: Re
 
   const print = useCallback(async (use: PrinterPrefs = prefs) => {
     if (!canvas) return;
+    if (use.mode === 'app' && !use.address) {
+      // First print in the app: open the setup with the paired printers to choose from.
+      setSetup(true);
+      loadPaired();
+      return;
+    }
     setPrinting(true);
     try {
       await printCanvas(canvas, use, receipt);
       setClassic(false);
-      if (use.mode === 'bluetooth') showSuccess(tr('Sent to the printer'));
+      if (use.mode === 'bluetooth' || use.mode === 'app') showSuccess(tr('Sent to the printer'));
     } catch (e) {
       if (isClassicPrinterError(e)) { setClassic(true); return; }
+      if (use.mode === 'app') {
+        showError(tr(nativeErrorText(e, 'Could not print. Check the printer is on and near the phone.')));
+        return;
+      }
       const msg = (e as Error)?.message || '';
       // The phone's own "choose a device" box was closed: not an error.
       if (!/cancel|User cancelled|chooser/i.test(msg)) showError(tr(msg || 'Could not print. Check the printer is on and near the phone.'));
     } finally {
       setPrinting(false);
     }
-  }, [canvas, prefs, tr, receipt]);
+  }, [canvas, prefs, tr, receipt, loadPaired]);
+
+  const chooseNative = (p: PairedPrinter) => {
+    disconnectPrinter();
+    const next: PrinterPrefs = { ...prefs, mode: 'app', address: p.address, deviceName: p.name };
+    setPrefs(next);
+    savePrefs(next);
+    setPaired(null);
+    showSuccess(tr('Printer connected: {{name}}', { name: p.name }));
+  };
 
   const pick = async () => {
     try {
@@ -89,9 +129,11 @@ export default function ReceiptPanel({ receipt, compact = false }: { receipt: Re
   };
 
   const modes: { key: PrintMode; label: string; hint: string; show: boolean }[] = [
-    { key: 'bluetooth', label: tr('Bluetooth printer'), hint: tr('Newer (BLE) printers, straight from Chrome on Android.'), show: bluetoothSupported() },
-    { key: 'rawbt', label: tr('RawBT app'), hint: tr('Handheld / POS printers (Bluetooth Classic), or if your printer does not connect. Install "RawBT" from Play Store once.'), show: isAndroid() },
-    { key: 'browser', label: tr('Normal print'), hint: tr('Computer printer, or save as PDF.'), show: true },
+    // The app: its own Bluetooth printing, and Android's print screen for "Normal print" (no RawBT / Web Bluetooth).
+    { key: 'app', label: tr('Bluetooth printer'), hint: tr('Printers paired in phone Bluetooth settings. Most 58 / 80 mm printers.'), show: native },
+    { key: 'bluetooth', label: tr('Bluetooth printer'), hint: tr('Newer (BLE) printers, straight from Chrome on Android.'), show: !native && bluetoothSupported() },
+    { key: 'rawbt', label: tr('RawBT app'), hint: tr('Handheld / POS printers (Bluetooth Classic), or if your printer does not connect. Install "RawBT" from Play Store once.'), show: !native && isAndroid() },
+    { key: 'browser', label: tr('Normal print'), hint: native ? tr('Wi-Fi printer, or save as PDF.') : tr('Computer printer, or save as PDF.'), show: true },
   ];
 
   return (
@@ -155,7 +197,7 @@ export default function ReceiptPanel({ receipt, compact = false }: { receipt: Re
         className="w-full inline-flex items-center justify-center gap-1.5 text-xs font-medium text-gray-600 dark:text-gray-300">
         <Settings2 className="w-3.5 h-3.5" />
         {tr('Printer')}: {modes.find((m) => m.key === prefs.mode)?.label} · {prefs.width} mm
-        {prefs.mode === 'bluetooth' && prefs.deviceName ? ` · ${prefs.deviceName}` : ''}
+        {(prefs.mode === 'bluetooth' || prefs.mode === 'app') && prefs.deviceName ? ` · ${prefs.deviceName}` : ''}
       </button>
 
       {setup && (
@@ -200,6 +242,32 @@ export default function ReceiptPanel({ receipt, compact = false }: { receipt: Re
               {prefs.deviceName ? <Check className="w-4 h-4" /> : <Bluetooth className="w-4 h-4" />}
               {prefs.deviceName ? tr('Change printer ({{name}})', { name: prefs.deviceName }) : tr('Connect printer')}
             </button>
+          )}
+          {prefs.mode === 'app' && (
+            <div className="space-y-2">
+              <button type="button" onClick={loadPaired} disabled={listing}
+                className="w-full inline-flex items-center justify-center gap-2 min-h-[40px] rounded-lg border border-blue-300 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-sm font-medium disabled:opacity-50">
+                {listing ? <Loader2 className="w-4 h-4 animate-spin" /> : prefs.deviceName ? <Check className="w-4 h-4" /> : <Bluetooth className="w-4 h-4" />}
+                {prefs.deviceName ? tr('Change printer ({{name}})', { name: prefs.deviceName }) : tr('Choose printer')}
+              </button>
+              {paired && (
+                <div ref={listRef} className="rounded-lg border border-gray-200 dark:border-gray-700 divide-y divide-gray-200 dark:divide-gray-700">
+                  {paired.length === 0 ? (
+                    <p className="p-2.5 text-xs text-gray-600 dark:text-gray-300">{tr('No paired printer. Pair it in phone Bluetooth settings first (PIN is often 0000 or 1234), then come back.')}</p>
+                  ) : paired.map((p) => (
+                    <button key={p.address} type="button" onClick={() => chooseNative(p)}
+                      className={`w-full text-left p-2.5 flex items-center gap-2 min-h-[44px] ${prefs.address === p.address ? 'bg-blue-50 dark:bg-blue-950/50' : ''}`}>
+                      <Printer className="w-4 h-4 shrink-0 text-gray-500" />
+                      <span className="flex-1 min-w-0"><span className="block font-medium truncate">{p.name}</span>
+                        <span className="block text-xs text-gray-500">{p.address}</span></span>
+                      {prefs.address === p.address && <Check className="w-4 h-4 text-blue-600" />}
+                    </button>
+                  ))}
+                  <button type="button" onClick={() => LcoNative.openBluetoothSettings().catch(() => undefined)}
+                    className="w-full p-2.5 text-xs font-medium text-blue-700 dark:text-blue-300 text-left">{tr('Pair a new printer (Bluetooth settings)')}</button>
+                </div>
+              )}
+            </div>
           )}
           <p className="text-xs text-gray-500">{tr('Turn on the printer and Bluetooth first. Your choice is saved on this phone.')}</p>
         </div>

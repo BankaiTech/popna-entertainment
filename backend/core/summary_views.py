@@ -17,7 +17,7 @@ from rest_framework.response import Response
 
 from . import daily_summary, push
 from .mixins import require_org
-from .models import DailySummary, PushSubscription
+from .models import DailySummary, NativePushToken, PushSubscription
 from .permissions import Roles, role_in
 
 # The server POSTs to a subscription's endpoint, so only real browser push services are accepted
@@ -65,9 +65,10 @@ def summary(request):
 
 @api_view(["GET"])
 def push_config(request):
-    mine = PushSubscription.objects.filter(user=request.user).count()
+    mine = (PushSubscription.objects.filter(user=request.user).count()
+            + NativePushToken.objects.filter(user=request.user).count())
     return Response({"enabled": push.enabled(), "public_key": settings.VAPID_PUBLIC_KEY if push.enabled() else "",
-                     "devices": mine})
+                     "native_enabled": push.native_enabled(), "devices": mine})
 
 
 class _SubIn(serializers.Serializer):
@@ -95,6 +96,32 @@ def push_subscriptions(request):
         endpoint=s.validated_data["endpoint"],
         defaults={"user": request.user, "p256dh": s.validated_data["p256dh"], "auth": s.validated_data["auth"],
                   "user_agent": request.META.get("HTTP_USER_AGENT", "")[:200]})
+    return Response({"ok": True}, status=status.HTTP_201_CREATED)
+
+
+class _NativeTokenIn(serializers.Serializer):
+    # FCM tokens are ~150-200 characters of letters, digits, - _ : (never spaces).
+    token = serializers.RegexField(r"^[A-Za-z0-9_:\-]{20,512}$", max_length=512)
+    platform = serializers.ChoiceField(choices=NativePushToken.Platform.choices, default=NativePushToken.Platform.ANDROID)
+    app_version = serializers.CharField(max_length=40, required=False, allow_blank=True, default="")
+
+
+@api_view(["POST", "DELETE"])
+def push_native_tokens(request):
+    """The Android app's notification token for this phone (POST = on, DELETE = off)."""
+    if request.method == "DELETE":
+        token = str(request.data.get("token", ""))[:512]
+        NativePushToken.objects.filter(user=request.user, token=token).delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+    if not push.native_enabled():
+        return Response({"detail": "Notifications are not set up on the server yet."}, status=status.HTTP_409_CONFLICT)
+    s = _NativeTokenIn(data=request.data if isinstance(request.data, dict) else {})
+    s.is_valid(raise_exception=True)
+    # Same phone, different staff member logged in: the newest login gets the notifications.
+    NativePushToken.objects.update_or_create(
+        token=s.validated_data["token"],
+        defaults={"user": request.user, "platform": s.validated_data["platform"],
+                  "app_version": s.validated_data["app_version"]})
     return Response({"ok": True}, status=status.HTTP_201_CREATED)
 
 

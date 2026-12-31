@@ -59,6 +59,8 @@ import Pricing from './pages/Pricing';
 import ProtectedRoute from './components/ProtectedRoute';
 import ScrollToTop from './components/ScrollToTop';
 import { PWAFeatures } from './components/PWAFeatures';
+import { NativeAppFeatures } from './components/NativeAppFeatures';
+import { isNativeApp } from './lib/native';
 import { useAuthStore } from './store/useAuthStore';
 
 function App() {
@@ -88,7 +90,7 @@ function App() {
   return (
     <>
       <ScrollToTop />
-      <PWAFeatures />
+      {isNativeApp() ? <NativeAppFeatures /> : <PWAFeatures />}
       <Routes key={i18n.language}>
         {/* Public Routes */}
         {/* No public marketing site: the address opens the login page */}

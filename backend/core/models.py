@@ -116,6 +116,21 @@ class PushSubscription(models.Model):
     last_sent_at = models.DateTimeField(null=True, blank=True)
 
 
+class NativePushToken(models.Model):
+    """One phone with the LCO Desk Android app that agreed to notifications (Firebase Cloud Messaging token).
+    Deleted when Firebase says the token is gone (app uninstalled, user logged out, permission removed)."""
+
+    class Platform(models.TextChoices):
+        ANDROID = "android", "Android"
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="native_push_tokens")
+    token = models.CharField(max_length=512, unique=True)
+    platform = models.CharField(max_length=10, choices=Platform.choices, default=Platform.ANDROID)
+    app_version = models.CharField(max_length=40, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_sent_at = models.DateTimeField(null=True, blank=True)
+
+
 class WhatsAppDelivery(models.Model):
     """What Meta says happened to one WhatsApp message after it accepted it (core/whatsapp_webhook.py).
 

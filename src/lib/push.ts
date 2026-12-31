@@ -1,6 +1,9 @@
 // Phone / browser notifications (Web Push). Backend: core/push.py, core/summary_views.py; worker: public/push-sw.js.
+// Inside the Android app: Firebase instead (src/lib/native/push.ts), same switch and same server notifications.
 import apiClient from '@/lib/apiClient';
 import { unwrapApiData } from '@/lib/apiHelpers';
+import { isNativeApp } from '@/lib/native';
+import { disableNative, enableNative, nativePermission, refreshNative, savedToken } from '@/lib/native/push';
 
 export type PushState =
   | 'unsupported'   // this browser can't
@@ -27,9 +30,21 @@ async function registration() {
   return navigator.serviceWorker.getRegistration();
 }
 
-async function config(): Promise<{ enabled: boolean; publicKey: string }> {
-  const d = unwrapApiData<{ enabled: boolean; public_key: string }>(await apiClient.get('/push/config'));
-  return { enabled: d.enabled, publicKey: d.public_key };
+async function config(): Promise<{ enabled: boolean; publicKey: string; nativeEnabled: boolean }> {
+  const d = unwrapApiData<{ enabled: boolean; public_key: string; native_enabled?: boolean }>(await apiClient.get('/push/config'));
+  return { enabled: d.enabled, publicKey: d.public_key, nativeEnabled: !!d.native_enabled };
+}
+
+const saveNative = async (token: string, appVersion: string) => {
+  await apiClient.post('/push/native-tokens', { token, platform: 'android', app_version: appVersion });
+};
+const removeNative = async (token: string) => {
+  await apiClient.delete('/push/native-tokens', { data: { token } });
+};
+
+/** App start: Firebase may have changed this phone's token since last time. */
+export function refreshAppPush() {
+  if (isNativeApp()) refreshNative(saveNative).catch(() => undefined);
 }
 
 async function save(sub: PushSubscription) {
@@ -38,6 +53,14 @@ async function save(sub: PushSubscription) {
 }
 
 export async function pushState(): Promise<PushState> {
+  if (isNativeApp()) {
+    if (!(await config()).nativeEnabled) return 'off-server';
+    const perm = await nativePermission();
+    if (perm === 'denied') return 'blocked';
+    if (perm !== 'granted' || !savedToken()) return 'off';
+    refreshNative(saveNative).catch(() => undefined); // same phone, maybe another login before
+    return 'on';
+  }
   const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
   if (!supported) return isIos() && !standalone() ? 'ios-install' : 'unsupported';
   const reg = await registration();
@@ -52,6 +75,12 @@ export async function pushState(): Promise<PushState> {
 
 /** Ask permission, subscribe, tell the server, send a test notification. */
 export async function enablePush(): Promise<PushState> {
+  if (isNativeApp()) {
+    if (!(await config()).nativeEnabled) return 'off-server';
+    const r = await enableNative(saveNative);
+    if (r === 'on') apiClient.post('/push/test').catch(() => undefined);
+    return r;
+  }
   const reg = await registration();
   const cfg = await config();
   if (!reg || !cfg.enabled) return 'unsupported';
@@ -65,6 +94,10 @@ export async function enablePush(): Promise<PushState> {
 }
 
 export async function disablePush(): Promise<PushState> {
+  if (isNativeApp()) {
+    await disableNative(removeNative);
+    return 'off';
+  }
   const sub = await (await registration())?.pushManager.getSubscription();
   if (sub) {
     await apiClient.delete('/push/subscriptions', { data: { endpoint: sub.endpoint } }).catch(() => undefined);

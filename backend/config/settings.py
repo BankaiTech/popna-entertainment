@@ -377,6 +377,9 @@ PUBLIC_SITE_URL = env("PUBLIC_SITE_URL", "https://lcodesk.in").rstrip("/")
 VAPID_PUBLIC_KEY = env("VAPID_PUBLIC_KEY", "")
 VAPID_PRIVATE_KEY = env("VAPID_PRIVATE_KEY", "")
 VAPID_SUBJECT = env("VAPID_SUBJECT", "mailto:support@lcodesk.in")
+# Android app notifications (Firebase Cloud Messaging). The Firebase service-account key, base64 of the whole
+# JSON file on ONE line (server .env only, never git). Empty = the app gets no notifications; nothing breaks.
+FCM_SERVICE_ACCOUNT_B64 = env("FCM_SERVICE_ACCOUNT_B64", "")
 BILL_GENERATION_DAY = int(env("BILL_GENERATION_DAY", "1"))
 
 # ── Tracking ────────────────────────────────────────────────────────────────

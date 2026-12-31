@@ -114,6 +114,7 @@ api = [
     path("operators/<str:code>/page", operator_page),
     path("push/config", summary_views.push_config),
     path("push/subscriptions", summary_views.push_subscriptions),
+    path("push/native-tokens", summary_views.push_native_tokens),
     path("push/test", summary_views.push_test),
     path("tracking/status", tracking.duty_status),
     path("tracking/check-in", tracking.check_in),

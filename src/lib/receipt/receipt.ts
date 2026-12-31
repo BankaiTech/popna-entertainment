@@ -2,6 +2,7 @@
  * Payment receipt: one set of data, used for the thermal print, WhatsApp text and the screen preview.
  * Printed in the customer's language (their SMS language, else the app language).
  */
+import { webOrigin } from '@/lib/native';
 import QRCode from 'qrcode';
 import i18n from '@/i18n';
 import type { PaymentReceipt } from '@/api/collections';
@@ -57,7 +58,8 @@ export const receiptLanguage = (customerLang?: string | null) => {
   return ui === 'ta' ? 'ta' : 'en';
 };
 
-export const verifyUrl = (code: string) => `${window.location.origin}/r/${encodeURIComponent(code)}`;
+// Printed on receipts as a QR code: always the public site (inside the app the page address is the app's own).
+export const verifyUrl = (code: string) => `${webOrigin()}/r/${encodeURIComponent(code)}`;
 
 export const rupees = (n: number) =>
   `₹${n.toLocaleString('en-IN', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;

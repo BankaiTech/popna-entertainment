@@ -73,8 +73,9 @@ export default defineConfig(({ mode, command }) => {
         // Allow large assets (e.g. hero image) to be precached; default is 2 MiB
         maximumFileSizeToCacheInBytes: 10 * 1024 * 1024, // 10 MiB
         navigateFallback: 'app.html',
-        // Not for /api, /v1 or /.well-known/ (assetlinks.json for the Play Store app must come from the server).
-        navigateFallbackAllowlist: [/^(?!\/(api|v1|\.well-known)(\/|$))/],
+        // Not for /api, /v1 or /.well-known/ (assetlinks.json for the Play Store app must come from the server),
+        // nor /downloads/ (the Android app's APK and release file: a download must get the file, not app.html).
+        navigateFallbackAllowlist: [/^(?!\/(api|v1|\.well-known|downloads)(\/|$))/],
         // Frontsite pages always come from the network (never the app shell).
         navigateFallbackDenylist: FRONTSITE,
         // API responses are NOT cached by the service worker on purpose: they contain customer data,

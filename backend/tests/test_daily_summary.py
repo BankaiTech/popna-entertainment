@@ -163,7 +163,7 @@ class PushSubscriptionTests(TestCase):
         self.sub(self.agent, FCM)
         self.assertEqual(PushSubscription.objects.get().user, self.agent)
         cfg = client_for(self.agent).get("/api/push/config").json()
-        self.assertEqual(cfg, {"enabled": True, "public_key": "BPUBLICKEY", "devices": 1})
+        self.assertEqual(cfg, {"enabled": True, "public_key": "BPUBLICKEY", "native_enabled": False, "devices": 1})
         client_for(self.owner).delete("/api/push/subscriptions", {"endpoint": FCM}, format="json")
         self.assertEqual(PushSubscription.objects.count(), 1)  # not the owner's any more: untouched
         client_for(self.agent).delete("/api/push/subscriptions", {"endpoint": FCM}, format="json")

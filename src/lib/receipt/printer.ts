@@ -3,16 +3,24 @@
  *  - "bluetooth": straight to a Bluetooth (BLE) printer from Chrome on Android. Most 58 / 80 mm printers.
  *  - "rawbt":     through the free RawBT app, for older "Bluetooth classic" printers Chrome cannot reach.
  *  - "browser":   the normal print dialog (desktop / USB / Wi-Fi printers, or Save as PDF).
+ *  - "app":       inside the LCO Desk Android app: straight to a printer paired in phone Bluetooth settings
+ *                 (Bluetooth Classic, native code). Replaces RawBT there.
  * The receipt is sent as a picture (ESC/POS raster), so Tamil prints correctly on printers without Tamil fonts.
  */
 
 import { receiptRows, rupees, translatorFor, verifyUrl, type ReceiptData } from './receipt';
-export type PrintMode = 'bluetooth' | 'rawbt' | 'browser';
+import { isNativeApp, LcoNative, NATIVE_PRINT_ERRORS } from '@/lib/native';
+import { printHtmlNative } from '@/lib/native/print';
+export type PrintMode = 'bluetooth' | 'rawbt' | 'browser' | 'app';
 /** How the receipt is sent to a Bluetooth / RawBT printer:
  *  raster = picture with GS v 0 (most printers); bitimage = picture with ESC * (older printers, e.g. many Indian
  *  handheld / POS units); text = plain English text (printers that print no pictures at all). */
 export type PrintEncoding = 'raster' | 'bitimage' | 'text';
-export interface PrinterPrefs { mode: PrintMode; width: 58 | 80; deviceName?: string; encoding?: PrintEncoding }
+export interface PrinterPrefs {
+  mode: PrintMode; width: 58 | 80; deviceName?: string; encoding?: PrintEncoding;
+  /** Bluetooth address of the paired printer (app mode). */
+  address?: string;
+}
 
 const KEY = 'lcodesk.printer';
 
@@ -21,12 +29,18 @@ export const bluetoothSupported = () =>
 export const isAndroid = () => /Android/i.test(navigator.userAgent);
 
 export function loadPrefs(): PrinterPrefs {
+  const native = isNativeApp();
   try {
     const p = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (p && ['bluetooth', 'rawbt', 'browser'].includes(p.mode) && [58, 80].includes(p.width)) {
-      return { ...p, encoding: ['raster', 'bitimage', 'text'].includes(p.encoding) ? p.encoding : 'raster' };
+    if (p && ['bluetooth', 'rawbt', 'browser', 'app'].includes(p.mode) && [58, 80].includes(p.width)) {
+      const encoding = ['raster', 'bitimage', 'text'].includes(p.encoding) ? p.encoding : 'raster';
+      // The app prints through its own Bluetooth code or Android's print screen; a browser cannot use app mode.
+      if (native && (p.mode === 'bluetooth' || p.mode === 'rawbt')) return { mode: 'app', width: p.width, encoding };
+      if (!native && p.mode === 'app') return { mode: bluetoothSupported() ? 'bluetooth' : 'browser', width: p.width, encoding };
+      return { ...p, encoding };
     }
   } catch { /* ignore */ }
+  if (native) return { mode: 'app', width: 58 };
   return { mode: bluetoothSupported() ? 'bluetooth' : 'browser', width: 58 };
 }
 
@@ -244,12 +258,20 @@ function sendRawBt(data: Uint8Array) {
   window.location.href = `intent:base64,${toBase64(data)}#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;`;
 }
 
+function receiptPageHtml(canvas: HTMLCanvasElement, widthMm: number) {
+  return `<!doctype html><html><head><style>@page{margin:0}body{margin:0}img{width:${widthMm}mm;display:block}</style></head><body><img alt="" src="${canvas.toDataURL('image/png')}"></body></html>`;
+}
+
 function browserPrint(canvas: HTMLCanvasElement, widthMm: number) {
+  if (isNativeApp()) {
+    printHtmlNative(receiptPageHtml(canvas, widthMm), 'Receipt');
+    return;
+  }
   const frame = document.createElement('iframe');
   frame.setAttribute('aria-hidden', 'true');
   frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
   // Only our own picture goes in (a data: URL we just drew), never user text as HTML.
-  frame.srcdoc = `<!doctype html><html><head><style>@page{margin:0}body{margin:0}img{width:${widthMm}mm;display:block}</style></head><body><img alt="" src="${canvas.toDataURL('image/png')}"></body></html>`;
+  frame.srcdoc = receiptPageHtml(canvas, widthMm);
   frame.onload = () => {
     const w = frame.contentWindow;
     if (!w) return;
@@ -265,11 +287,17 @@ export async function printCanvas(canvas: HTMLCanvasElement, prefs: PrinterPrefs
   const cut = prefs.width === 80;
   const bytes = prefs.encoding === 'text' && receipt ? receiptToEscPosText(receipt, prefs.width)
     : prefs.encoding === 'bitimage' ? canvasToBitImage(canvas, cut) : canvasToEscPos(canvas, cut);
+  if (prefs.mode === 'app') {
+    if (!prefs.address) throw new Error(NATIVE_PRINT_ERRORS.NO_PRINTER);
+    await LcoNative.print({ address: prefs.address, data: toBase64(bytes) });
+    return;
+  }
   if (prefs.mode === 'rawbt') return sendRawBt(bytes);
   if (!bluetoothSupported()) throw new Error('Bluetooth printing works in Chrome on Android. Use the RawBT app or the normal print.');
   return sendBle(bytes);
 }
 
 export function disconnectPrinter() {
+  if (isNativeApp()) LcoNative.disconnectPrinter().catch(() => undefined);
   current = null;
 }

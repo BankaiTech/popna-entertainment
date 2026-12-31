@@ -10,8 +10,12 @@ import { useStore } from './store/useStore';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { startAppHealth } from './lib/appHealth';
 import { detectStoreApp } from './lib/storeApp';
+import { installNativeDownloads } from './lib/native/files';
+import { installNativePrint } from './lib/native/print';
 
 detectStoreApp();
+installNativeDownloads(); // Android app only: downloads -> share screen
+installNativePrint(); // Android app only: print windows -> Android print screen
 import { ThemeProvider, ThemeRouteSync } from './components/ThemeProvider';
 import { reportError } from './lib/errorReporter';
 import { env } from './lib/env';

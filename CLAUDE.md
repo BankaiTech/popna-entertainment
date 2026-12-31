@@ -6,6 +6,7 @@ Levels: platform admin → distributor → operator owner → manager / collecti
 ## Layout
 - `/` — frontend: React 18 + TypeScript + Vite + Zustand + Tailwind + i18next, installable PWA
 - `/backend` — Django 5.2 + Django REST Framework + SimpleJWT + PostgreSQL (SQLite for local/tests)
+- `/android` — Android app (Capacitor 8, package `in.lcodesk.twa`), same web code; native bits in `src/lib/native/`. Guide: `android/README-APP.md`
 - Docs: `backend/README.md`, `backend/docs/FRONTEND_INTEGRATION.md`, `backend/docs/DLT_SMS_TEMPLATES.md`
 - Paths in `backend/README.md` that say `lco-desk-backend` mean the `backend/` folder.
 
