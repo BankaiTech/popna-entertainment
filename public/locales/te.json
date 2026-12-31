@@ -3724,5 +3724,14 @@
   "The amount is applied to the oldest month first.": "మొత్తం ముందుగా పాత నెలకు జమ అవుతుంది.",
   "+ ₹{{amount}} from earlier months": "+ గత నెలల ₹{{amount}}",
   "old due": "పాత బాకీ",
-  "Old due ₹{{amount}}": "పాత బాకీ ₹{{amount}}"
+  "Old due ₹{{amount}}": "పాత బాకీ ₹{{amount}}",
+  "Old due (before LCO Desk)": "పాత బాకీ (LCO Desk కంటే ముందు)",
+  "Old due": "పాత బాకీ",
+  "Add old due": "పాత బాకీ జోడించండి",
+  "Add another month": "మరో నెల జోడించండి",
+  "Month": "నెల",
+  "Year": "సంవత్సరం",
+  "Amount (₹)": "మొత్తం (₹)",
+  "Enter the old due amount for each month.": "ప్రతి నెలకు పాత బాకీ మొత్తం ఇవ్వండి.",
+  "Only for months before {{month}}, when this customer was added to LCO Desk. Each month gets its own receipt line.": "ఈ కస్టమర్ LCO Desk లో చేరిన {{month}} కంటే ముందు నెలలకు మాత్రమే. ప్రతి నెల రసీదులో వేరే లైన్‌గా వస్తుంది."
 }

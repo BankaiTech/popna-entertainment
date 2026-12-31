@@ -288,7 +288,7 @@ const Login = () => {
         </div>
 
         <div className="flex-1 flex items-center justify-center p-6 sm:p-10">
-          <div className="w-full max-w-md">
+          <div className={`w-full ${isSignup ? 'max-w-md sm:max-w-xl' : 'max-w-md'}`}>
             <div className="flex justify-center mb-8 lg:hidden">
               <Logo size="lg" />
             </div>
@@ -481,6 +481,7 @@ const Login = () => {
                     className="absolute -left-[9999px] w-px h-px opacity-0"
                   />
 
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-1.5">{tr('Your name')} *</label>
                     <div className="relative">
@@ -502,7 +503,9 @@ const Login = () => {
                     </div>
                     {selfSignup && <p className="mt-1 text-xs text-gray-500">{tr('You will log in with this mobile number.')}</p>}
                   </div>
+                  </div>
 
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-1.5">{tr('Business name')} *</label>
                     <div className="relative">
@@ -523,6 +526,7 @@ const Login = () => {
                         className={inputClass} disabled={signupLoading} />
                     </div>
                   </div>
+                  </div>
 
                   <div>
                     <span className="block text-sm font-semibold text-gray-700 mb-1.5">{tr('What do you provide?')} *</span>
@@ -541,6 +545,7 @@ const Login = () => {
                     </div>
                   </div>
 
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-1.5">{tr('How many customers?')}</label>
                     <select value={signupForm.customerCount} disabled={signupLoading}
@@ -565,9 +570,10 @@ const Login = () => {
                         className={inputClass} disabled={signupLoading} />
                     </div>
                   </div>
+                  </div>
 
                   {selfSignup ? (
-                    <div className="space-y-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
                       <div>
                         <label className="block text-sm font-semibold text-gray-700 mb-1.5">{tr('Password')} *</label>
                         <div className="relative">

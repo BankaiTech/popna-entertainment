@@ -145,9 +145,17 @@ const CollectRoute = () => {
                 )}
               </div>
               {c.paymentStatus === 'paid' && !(c.packsDue ?? 0) && !(c.olderDue ?? 0) ? (
-                <span className="shrink-0 px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-200 text-sm font-semibold">
-                  {tr('Paid')}
-                </span>
+                c.category !== 'internet' ? (
+                  // Tappable: a paid cable customer can still bring old dues from before LCO Desk.
+                  <button type="button" onClick={() => startCollect(c)} title={tr('Add old due')}
+                    className="shrink-0 px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-200 text-sm font-semibold">
+                    {tr('Paid')}
+                  </button>
+                ) : (
+                  <span className="shrink-0 px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-200 text-sm font-semibold">
+                    {tr('Paid')}
+                  </span>
+                )
               ) : (
                 <button type="button" onClick={() => startCollect(c)}
                   className="shrink-0 px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold">

@@ -3725,5 +3725,14 @@
   "The amount is applied to the oldest month first.": "தொகை முதலில் பழைய மாதத்துக்கு வரவு வைக்கப்படும்.",
   "+ ₹{{amount}} from earlier months": "+ முந்தைய மாதங்களின் ₹{{amount}}",
   "old due": "பழைய நிலுவை",
-  "Old due ₹{{amount}}": "பழைய நிலுவை ₹{{amount}}"
+  "Old due ₹{{amount}}": "பழைய நிலுவை ₹{{amount}}",
+  "Old due (before LCO Desk)": "பழைய நிலுவை (LCO Desk-க்கு முன்)",
+  "Old due": "பழைய நிலுவை",
+  "Add old due": "பழைய நிலுவை சேர்",
+  "Add another month": "இன்னொரு மாதம் சேர்",
+  "Month": "மாதம்",
+  "Year": "ஆண்டு",
+  "Amount (₹)": "தொகை (₹)",
+  "Enter the old due amount for each month.": "ஒவ்வொரு மாதத்துக்கும் பழைய நிலுவைத் தொகையை உள்ளிடவும்.",
+  "Only for months before {{month}}, when this customer was added to LCO Desk. Each month gets its own receipt line.": "இந்த வாடிக்கையாளர் LCO Desk-இல் சேர்க்கப்பட்ட {{month}}-க்கு முந்தைய மாதங்களுக்கு மட்டும். ஒவ்வொரு மாதமும் ரசீதில் தனி வரியாக வரும்."
 }

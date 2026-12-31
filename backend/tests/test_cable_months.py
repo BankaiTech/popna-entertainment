@@ -8,6 +8,7 @@ from django.utils import timezone
 
 from billing.models import Bill, Payment
 from billing.services import get_or_create_bill, month_start
+from core.models import AuditLog
 from core.permissions import Roles
 from notifications.models import SmsMessage
 
@@ -106,3 +107,74 @@ class OlderDueListTests(CableMonthsTests):
         rows = self.api.get("/api/customers").json()
         rows = rows["results"] if isinstance(rows, dict) else rows
         self.assertEqual(next(r for r in rows if r["id"] == self.cust.id)["older_due"], "0.00")
+
+
+class OldDueTests(TestCase):
+    """Old dues typed while collecting: months before the customer was in LCO Desk."""
+
+    def setUp(self):
+        cache.clear()
+        self.today = timezone.localdate()
+        self.this = month_start(self.today)
+        self.org = make_org("OD1", sms_credits=20, require_checkin_for_collection=False, require_gps_for_collection=False)
+        self.cable, _ = make_plans(self.org)
+        self.agent = make_user("od1_agent", Roles.AGENT, self.org)
+        self.cust = make_customer(self.org, self.cable, mobile="9000000801", name="Meena")
+        self.api = client_for(self.agent)
+        self.url = f"/api/customers/{self.cust.id}/months"
+        get_or_create_bill(self.cust, self.this)  # joined this month: only this month in LCO Desk
+
+    def ym(self, months_back):
+        d = self.this
+        for _ in range(months_back):
+            d = month_start(d - timedelta(days=1))
+        return d
+
+    def test_first_month_reported(self):
+        self.assertEqual(self.api.get(self.url).json()["first_month"], self.this.isoformat())
+
+    def test_this_month_plus_two_old_months_one_receipt(self):
+        cur = self.api.get(self.url).json()["months"][0]["bill_id"]
+        r = self.api.post(self.url, {"bill_ids": [cur], "amount": "660", "method": "cash", "old_dues": [
+            {"period": self.ym(1).strftime("%Y-%m"), "amount": "230"},
+            {"period": self.ym(2).strftime("%Y-%m"), "amount": "200"}]}, format="json")
+        self.assertEqual(r.status_code, 201, r.content)
+        pays = list(Payment.objects.filter(customer=self.cust).order_by("bill__period"))
+        self.assertEqual([p.bill.period for p in pays], [self.ym(2), self.ym(1), self.this])
+        self.assertEqual([p.amount for p in pays], [Decimal("200"), Decimal("230"), Decimal("230")])
+        self.assertEqual(len({p.group_ref for p in pays}), 1)
+        self.assertEqual(AuditLog.objects.filter(action="old_due_added").count(), 2)
+        self.assertEqual(SmsMessage.objects.filter(customer=self.cust, kind="payment_receipt").count(), 1)
+
+    def test_only_old_due_when_this_month_already_paid(self):
+        Bill.objects.filter(customer=self.cust, period=self.this).update(status="paid", amount_paid=Decimal("230"))
+        r = self.api.post(self.url, {"bill_ids": [], "amount": "230", "method": "upi",
+                                     "old_dues": [{"period": self.ym(1).strftime("%Y-%m"), "amount": "230"}]}, format="json")
+        self.assertEqual(r.status_code, 201, r.content)
+        self.assertEqual(Bill.objects.get(customer=self.cust, period=self.ym(1)).status, "paid")
+
+    def test_short_payment_pays_old_due_first_and_rest_stays_unpaid(self):
+        cur = self.api.get(self.url).json()["months"][0]["bill_id"]
+        r = self.api.post(self.url, {"bill_ids": [cur], "amount": "300", "method": "cash",
+                                     "old_dues": [{"period": self.ym(1).strftime("%Y-%m"), "amount": "230"}]}, format="json")
+        self.assertEqual(r.status_code, 201, r.content)
+        self.assertEqual(Bill.objects.get(customer=self.cust, period=self.ym(1)).status, "paid")
+        self.assertEqual(Bill.objects.get(customer=self.cust, period=self.this).balance, Decimal("160"))
+
+    def test_refused_months(self):
+        cur = self.api.get(self.url).json()["months"][0]["bill_id"]
+        bad = [
+            [{"period": self.this.strftime("%Y-%m"), "amount": "230"}],                    # already in LCO Desk
+            [{"period": (self.this + timedelta(days=40)).strftime("%Y-%m"), "amount": "230"}],  # future
+            [{"period": self.ym(30).strftime("%Y-%m"), "amount": "230"}],                  # older than 2 years
+            [{"period": self.ym(1).strftime("%Y-%m"), "amount": "0"}],                     # no amount
+            [{"period": self.ym(1).strftime("%Y-%m"), "amount": "230"},
+             {"period": self.ym(1).strftime("%Y-%m"), "amount": "230"}],                   # twice
+            [{"period": "garbage", "amount": "230"}],
+        ]
+        for old in bad:
+            r = self.api.post(self.url, {"bill_ids": [cur], "amount": "230", "method": "cash", "old_dues": old}, format="json")
+            self.assertEqual(r.status_code, 400, (old, r.content))
+            self.assertIn("old_dues", r.json())
+        self.assertFalse(Payment.objects.exists())
+        self.assertEqual(Bill.objects.filter(customer=self.cust).count(), 1)  # nothing half-saved

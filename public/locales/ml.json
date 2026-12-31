@@ -3724,5 +3724,14 @@
   "The amount is applied to the oldest month first.": "തുക ആദ്യം ഏറ്റവും പഴയ മാസത്തിലേക്ക് വരവ് വെക്കുന്നു.",
   "+ ₹{{amount}} from earlier months": "+ മുൻ മാസങ്ങളിലെ ₹{{amount}}",
   "old due": "പഴയ കുടിശ്ശിക",
-  "Old due ₹{{amount}}": "പഴയ കുടിശ്ശിക ₹{{amount}}"
+  "Old due ₹{{amount}}": "പഴയ കുടിശ്ശിക ₹{{amount}}",
+  "Old due (before LCO Desk)": "പഴയ കുടിശ്ശിക (LCO Desk-ന് മുമ്പ്)",
+  "Old due": "പഴയ കുടിശ്ശിക",
+  "Add old due": "പഴയ കുടിശ്ശിക ചേർക്കുക",
+  "Add another month": "മറ്റൊരു മാസം ചേർക്കുക",
+  "Month": "മാസം",
+  "Year": "വർഷം",
+  "Amount (₹)": "തുക (₹)",
+  "Enter the old due amount for each month.": "ഓരോ മാസത്തെയും പഴയ കുടിശ്ശിക തുക നൽകുക.",
+  "Only for months before {{month}}, when this customer was added to LCO Desk. Each month gets its own receipt line.": "ഈ ഉപഭോക്താവിനെ LCO Desk-ൽ ചേർത്ത {{month}}-ന് മുമ്പുള്ള മാസങ്ങൾക്ക് മാത്രം. ഓരോ മാസവും രസീതിൽ പ്രത്യേക വരിയായി വരും."
 }

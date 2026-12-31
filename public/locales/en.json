@@ -3404,5 +3404,14 @@
   "The amount is applied to the oldest month first.": "The amount is applied to the oldest month first.",
   "+ ₹{{amount}} from earlier months": "+ ₹{{amount}} from earlier months",
   "old due": "old due",
-  "Old due ₹{{amount}}": "Old due ₹{{amount}}"
+  "Old due ₹{{amount}}": "Old due ₹{{amount}}",
+  "Old due (before LCO Desk)": "Old due (before LCO Desk)",
+  "Old due": "Old due",
+  "Add old due": "Add old due",
+  "Add another month": "Add another month",
+  "Month": "Month",
+  "Year": "Year",
+  "Amount (₹)": "Amount (₹)",
+  "Enter the old due amount for each month.": "Enter the old due amount for each month.",
+  "Only for months before {{month}}, when this customer was added to LCO Desk. Each month gets its own receipt line.": "Only for months before {{month}}, when this customer was added to LCO Desk. Each month gets its own receipt line."
 }

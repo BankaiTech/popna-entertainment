@@ -230,8 +230,9 @@ class CustomerViewSet(OrgScopedViewSet):
     @action(detail=True, methods=["get", "post"], url_path="months",
             permission_classes=[role_in(Roles.OWNER, Roles.MANAGER, Roles.AGENT)])
     def months(self, request, pk=None):
-        """GET: unpaid / part-paid cable months, oldest first.
-        POST {bill_ids: [...], amount, method, latitude, longitude, location_accuracy_m, note}: one collection,
+        """GET: unpaid / part-paid cable months, oldest first, and first_month (earliest month LCO Desk knows).
+        POST {bill_ids: [...], old_dues: [{period: 'YYYY-MM', amount}], amount, method, latitude, longitude,
+        location_accuracy_m, note}: one collection (old dues = months before the customer was in LCO Desk),
         applied to the oldest month first; one receipt per month sharing one group, one message to the customer."""
         from billing import months as months_mod
         from billing.serializers import PaymentSerializer
@@ -239,7 +240,11 @@ class CustomerViewSet(OrgScopedViewSet):
 
         customer = self.get_object()
         if request.method == "GET":
-            return Response({"months": months_mod.serialize(months_mod.due_months(customer))})
+            due = months_mod.due_months(customer)
+            first = months_mod.first_month(customer) if customer.is_cable else None
+            return Response({"months": months_mod.serialize(due),
+                             "first_month": first.isoformat() if first else None,
+                             "monthly_amount": str(customer.monthly_amount())})
         if request.user.role in Roles.FIELD and not has_module(request.user, "collect"):
             raise PermissionDenied("You don't have access to collections. Ask the owner.")
         ids = request.data.get("bill_ids")
@@ -257,7 +262,8 @@ class CustomerViewSet(OrgScopedViewSet):
             acc = None
         payments = months_mod.collect_months(
             user=request.user, customer=customer, bill_ids=ids, amount=request.data.get("amount"), method=method,
-            latitude=lat, longitude=lng, accuracy=acc, note=str(request.data.get("note", ""))[:200])
+            latitude=lat, longitude=lng, accuracy=acc, note=str(request.data.get("note", ""))[:200],
+            old_dues=request.data.get("old_dues") or None)
         data = PaymentSerializer(payments, many=True, context={"request": request}).data
         return Response({"payments": data, "total": str(sum(p.amount for p in payments)),
                          "group_ref": payments[0].group_ref}, status=201)

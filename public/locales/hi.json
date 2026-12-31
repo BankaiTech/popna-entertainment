@@ -3724,5 +3724,14 @@
   "The amount is applied to the oldest month first.": "रकम पहले सबसे पुराने महीने में जमा होती है।",
   "+ ₹{{amount}} from earlier months": "+ पिछले महीनों का ₹{{amount}}",
   "old due": "पुराना बकाया",
-  "Old due ₹{{amount}}": "पुराना बकाया ₹{{amount}}"
+  "Old due ₹{{amount}}": "पुराना बकाया ₹{{amount}}",
+  "Old due (before LCO Desk)": "पुराना बकाया (LCO Desk से पहले)",
+  "Old due": "पुराना बकाया",
+  "Add old due": "पुराना बकाया जोड़ें",
+  "Add another month": "एक और महीना जोड़ें",
+  "Month": "महीना",
+  "Year": "साल",
+  "Amount (₹)": "रकम (₹)",
+  "Enter the old due amount for each month.": "हर महीने का पुराना बकाया रकम डालें।",
+  "Only for months before {{month}}, when this customer was added to LCO Desk. Each month gets its own receipt line.": "सिर्फ़ {{month}} से पहले के महीनों के लिए, जब यह ग्राहक LCO Desk में जोड़ा गया। हर महीना रसीद में अलग लाइन में आएगा।"
 }

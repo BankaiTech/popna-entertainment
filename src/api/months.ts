@@ -16,15 +16,22 @@ export interface DueMonth {
 const base = (id: number) => `/contacts/${id}`;
 
 export const monthsApi = {
-  list: async (customerId: number): Promise<DueMonth[]> =>
-    toCamelCase<{ months: DueMonth[] }>(unwrapApiData(await apiClient.get(`${base(customerId)}/months`, { fresh: true } as object))).months,
+  /** firstMonth: the first month LCO Desk knows for this customer (old dues are only for months before it). */
+  list: async (customerId: number): Promise<{ months: DueMonth[]; firstMonth: string | null; monthlyAmount: number }> => {
+    const r = toCamelCase<{ months: DueMonth[]; firstMonth?: string | null; monthlyAmount?: string }>(
+      unwrapApiData(await apiClient.get(`${base(customerId)}/months`, { fresh: true } as object)));
+    return { months: r.months ?? [], firstMonth: r.firstMonth ?? null, monthlyAmount: Number(r.monthlyAmount ?? 0) };
+  },
   /** One collection for the ticked months, oldest month paid first. One receipt per month, one message. */
   collect: async (customerId: number, body: {
     billIds: number[]; amount: number; method: 'cash' | 'upi' | 'card' | 'other'; note?: string;
+    /** Months before the customer was in LCO Desk: period 'YYYY-MM' + amount (made and paid in this collection). */
+    oldDues?: { period: string; amount: number }[];
     latitude?: number | null; longitude?: number | null; locationAccuracyM?: number | null;
   }): Promise<{ total: string; groupRef: string; payments: PaymentReceipt[] }> =>
     toCamelCase(unwrapApiData(await apiClient.post(`${base(customerId)}/months`, {
       bill_ids: body.billIds, amount: body.amount, method: body.method, note: body.note ?? '',
+      old_dues: (body.oldDues ?? []).map((d) => ({ period: d.period, amount: d.amount })),
       latitude: body.latitude ?? null, longitude: body.longitude ?? null, location_accuracy_m: body.locationAccuracyM ?? null,
     }))),
 };

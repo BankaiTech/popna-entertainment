@@ -628,6 +628,14 @@ const Contacts = () => {
                                                                     >
                                                                         {tr('Old due ₹{{amount}}', { amount: (customer.olderDue ?? 0).toLocaleString('en-IN') })}
                                                                     </button>
+                                                                ) : customer.category !== 'internet' ? (
+                                                                    <button
+                                                                        onClick={(e) => { e.stopPropagation(); setPaymentCustomer(customer); }}
+                                                                        className="px-2 py-1 rounded-full text-xs font-semibold bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200 hover:bg-green-200 dark:hover:bg-green-900/50 cursor-pointer transition-colors"
+                                                                        title={tr('Add old due')}
+                                                                    >
+                                                                        {t('customers.paid', 'Paid')}
+                                                                    </button>
                                                                 ) : (
                                                                     <span className="px-2 py-1 rounded-full text-xs font-semibold bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200">
                                                                         {t('customers.paid', 'Paid')}
