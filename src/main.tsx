@@ -13,7 +13,7 @@ import { detectStoreApp } from './lib/storeApp';
 
 detectStoreApp();
 import { ThemeProvider, ThemeRouteSync } from './components/ThemeProvider';
-import { sendErrorToPage } from './utils/errorPage';
+import { reportError } from './lib/errorReporter';
 import { env } from './lib/env';
 
 // Initialize auth synchronously (reads from localStorage only)
@@ -41,7 +41,7 @@ window.addEventListener('error', (event) => {
     return;
   }
   const err = event.error ?? new Error(event.message);
-  sendErrorToPage(err, 'Uncaught error');
+  reportError(err, 'Uncaught error');
 });
 window.addEventListener('unhandledrejection', (event) => {
   const reason = event.reason as { isAxiosError?: boolean; response?: { status?: number } } | undefined;
@@ -55,7 +55,7 @@ window.addEventListener('unhandledrejection', (event) => {
     return;
   }
   const err = event.reason instanceof Error ? event.reason : new Error(String(event.reason));
-  sendErrorToPage(err, 'Unhandled promise rejection');
+  reportError(err, 'Unhandled promise rejection');
 });
 
 // Defer app store init so first paint is not blocked; run after mount

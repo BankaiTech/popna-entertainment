@@ -173,7 +173,7 @@ aws s3 sync dist s3://<your-bucket> --delete
 - Open the app → log in with your superuser → **Operators** page loads ✅
 
 ## Step 9 — First operator
-Follow section 8 of `DEPLOY_CHECKLIST.md` (add operator → providers & plans → customers → staff), then:
+In the app, add the operator → providers & plans → customers → staff, then:
 ```bash
 docker compose -f docker-compose.aws.yml exec web python manage.py generate_bills
 ```

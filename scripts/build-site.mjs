@@ -19,6 +19,13 @@ const LANGS = ['en', 'ta', 'hi', 'te', 'kn', 'ml'];
 const HREFLANG = { en: 'en-IN', ta: 'ta-IN', hi: 'hi-IN', te: 'te-IN', kn: 'kn-IN', ml: 'ml-IN' };
 const CONTACT = { phone: '+918072787387', phoneShown: '+91 80727 87387', whatsapp: '918072787387', email: 'bankai.tech12@gmail.com' };
 const PLAN_NAMES = ['Starter', 'Growth', 'Pro'];
+// "We build it for you" services (site/i18n services.*). Starting prices in rupees; change them here only.
+const SERVICE_PRICES = {
+  build: [9999, 19999, 49999],                 // Website, Website + payments, Complete package (one-time)
+  hosting: { cloud: { without: 799, with: 1999 }, aws: { without: 1999, with: 3499 } },  // per month
+  hourly: 500,                                 // changes without a support plan
+};
+const waLink = (msg) => `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(msg)}`;
 const TODAY = new Date().toISOString().slice(0, 10);
 // Google Analytics 4 for the website pages (not the app). Empty = no analytics tag at all.
 const GA_ID = 'G-VM6KCEX9PL';
@@ -73,6 +80,7 @@ const PAGES = [
   { id: 'home', path: '' },
   { id: 'pricing', path: 'pricing/' },
   { id: 'tour', path: 'tour/' },
+  { id: 'services', path: 'services/' },
   ...FEATURES.map((f) => ({ id: `feature:${f}`, path: `features/${EN.features[f].slug}/` })),
 ];
 const LEGAL = [
@@ -151,8 +159,8 @@ ${alt}
 <meta property="og:image" content="${BASE}/site/og.png">
 <meta property="og:locale" content="${HREFLANG[lang].replace('-', '_')}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#2563eb">
-<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#6d28d9">
+<meta name="color-scheme" content="light">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="${ASSET['site.css']}">
@@ -172,6 +180,7 @@ ${[...ld, ...crumbsLd].map(jsonLd).join('\n')}
       <a href="${url(lang, '')}#features">${esc(t.nav_features)}</a>
       <a href="${url(lang, 'tour/')}">${esc(t.nav_tour)}</a>
       <a href="${url(lang, 'pricing/')}">${esc(t.nav_pricing)}</a>
+      <a href="${url(lang, 'services/')}">${esc(t.nav_services)}</a>
       <a href="#contact">${esc(t.nav_contact)}</a>
       <details class="lang"><summary>${esc(TEXT[lang].lang_name)}</summary><ul aria-label="${esc(t.language)}">${langMenu}</ul></details>
       <a class="btn ghost" href="/login" data-login data-open-label="${esc(t.open_app)}">${esc(t.login)}</a>
@@ -193,6 +202,7 @@ ${body}
     <div><h2>${esc(t.footer_product)}</h2><ul>
       <li><a href="${url(lang, 'tour/')}">${esc(t.nav_tour)}</a></li>
       <li><a href="${url(lang, 'pricing/')}">${esc(t.nav_pricing)}</a></li>
+      <li><a href="${url(lang, 'services/')}">${esc(t.nav_services)}</a></li>
       <li><a href="/login">${esc(t.login)}</a></li>
       <li><a href="/login?signup=1">${esc(t.get_started)}</a></li>
       <li><a href="/customer/login">${esc(t.customer_login)}</a></li>
@@ -277,6 +287,18 @@ function planCards(lang, { months = 1, withButtons = true } = {}) {
 }
 
 // ---------- page bodies ----------
+// Icons for the "different" cards, in the same order as home.diff (lucide-style, stroke = currentColor).
+const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const DIFF_ICONS = [
+  svg('<path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>'),
+  svg('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'),
+  svg('<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="m9 11 2 2 4-4"/>'),
+  svg('<path d="M12 20h.01"/><path d="M8.5 16.43a5 5 0 0 1 7 0"/><path d="M5 12.86a10 10 0 0 1 5.17-2.69"/><path d="M19 12.86a10 10 0 0 0-2-1.52"/><path d="M2 8.82a15 15 0 0 1 4.18-2.64"/><path d="M22 8.82a15 15 0 0 0-11.29-3.76"/><path d="m2 2 20 20"/>'),
+  svg('<rect x="3" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M16 12h1"/><path d="M12 16v.01"/><path d="M12 21v-1"/>'),
+  svg('<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>'),
+  svg('<path d="M20 10c0 5-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>'),
+  svg('<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>'),
+];
 function homeBody(lang) {
   const t = TEXT[lang];
   const h = t.home;
@@ -295,7 +317,10 @@ function homeBody(lang) {
     ${img('receipt', '', { cls: 'phone', eager: true })}
   </div>
 </div></section>
-<section class="trust"><div class="wrap"><p>${esc(h.trust)}</p></div></section>
+<section class="wrap unique" id="features"><h2>${esc(h.diff_title)}</h2><p class="lead">${esc(h.diff_lead)}</p><div class="cards">
+  ${h.diff.map(([a, d], i) => `<article class="card"><span class="ico" aria-hidden="true">${DIFF_ICONS[i] || ''}</span><h3>${esc(a)}</h3><p>${esc(d)}</p></article>`).join('')}
+</div></section>
+<section class="trust"><div class="wrap"><p>✓ ${esc(h.trust)}</p></div></section>
 <section class="wrap showcase" id="screens"><h2>${esc(h.showcase_title)}</h2><p class="lead">${esc(h.showcase_text)}</p>
   ${h.show.map(([a, b], i) => {
     const pics = [['dashboard'], ['collect', 'receipt'], ['cash'], ['customer-app']][i] || [];
@@ -324,9 +349,6 @@ function homeBody(lang) {
   <li><h3>${esc(h.how_2_t)}</h3><p>${esc(h.how_2_d)}</p></li>
   <li><h3>${esc(h.how_3_t)}</h3><p>${esc(h.how_3_d)}</p></li>
 </ol></section>
-<section class="wrap grid4" id="features"><h2>${esc(h.diff_title)}</h2><div class="cards">
-  ${h.diff.map(([a, b]) => `<article class="card"><h3>${esc(a)}</h3><p>${esc(b)}</p></article>`).join('')}
-</div></section>
 <section class="setup"><div class="wrap"><h2>${esc(h.setup_title)}</h2><div class="cards three">
   ${h.setup.map(([a, b]) => `<article class="card"><h3>${esc(a)}</h3><p>${esc(b)}</p></article>`).join('')}
 </div><p class="small muted">${esc(t.common.tc_apply)} <a href="${featLink('sms')}">${esc(h.learn_more)} →</a></p></div></section>
@@ -335,6 +357,10 @@ function homeBody(lang) {
   <article class="card"><h3>${esc(h.for_bb_t)}</h3><p>${esc(h.for_bb_d)}</p><a href="${featLink('broadband')}">${esc(h.learn_more)} →</a></article>
   <article class="card"><h3>${esc(t.features.collection.h1)}</h3><p>${esc(t.features.collection.lead)}</p><a href="${featLink('collection')}">${esc(h.learn_more)} →</a></article>
   <article class="card"><h3>${esc(t.features.sms.h1)}</h3><p>${esc(t.features.sms.lead)}</p><a href="${featLink('sms')}">${esc(h.learn_more)} →</a></article>
+</div></section>
+<section class="wrap"><div class="svc-teaser">
+  <div><h2>${esc(h.svc_title)}</h2><p>${esc(fill(h.svc_text, { price: inr(SERVICE_PRICES.build[0]) }))}</p></div>
+  <a class="btn primary big" href="${url(lang, 'services/')}">${esc(h.svc_link)} →</a>
 </div></section>
 <section class="wrap"><h2>${esc(h.pricing_title)}</h2><p class="lead">${esc(h.pricing_text)}</p>
 ${planCards(lang)}
@@ -418,6 +444,63 @@ function featureBody(lang, f) {
 ${cta(lang)}`;
 }
 
+const SVC_ICONS = [
+  svg('<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20"/>'),
+  svg('<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>'),
+  svg('<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/>'),
+  svg('<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>'),
+  svg('<path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.78A7 7 0 1 0 6 18.5"/><path d="M6 19h11.5"/>'),
+  svg('<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/>'),
+];
+function servicesBody(lang) {
+  const t = TEXT[lang];
+  const sv = t.services;
+  const wa = waLink(sv.wa_msg);
+  const hostCard = (key, name, note) => `<article class="host">
+    <h3>${esc(name)}</h3><p class="muted small">${esc(note)}</p>
+    <div class="host-row"><span>${esc(sv.row_without)}</span><strong>${inr(SERVICE_PRICES.hosting[key].without)} <small>${esc(sv.per_month)}</small></strong></div>
+    <div class="host-row best"><span>${esc(sv.row_with)}</span><strong>${inr(SERVICE_PRICES.hosting[key].with)} <small>${esc(sv.per_month)}</small></strong></div>
+  </article>`;
+  return `
+<nav class="wrap crumbs" aria-label="Breadcrumb"><a href="${url(lang, '')}">${esc(t.common.home)}</a> › <span>${esc(t.common.nav_services)}</span></nav>
+<section class="hero small-hero"><div class="wrap">
+  <h1>${esc(sv.h1)}</h1><p class="lead">${esc(sv.lead)}</p>
+  <p class="actions"><a class="btn primary big" href="${wa}" target="_blank" rel="noopener">${esc(sv.cta_btn)}</a>
+  <a class="btn ghost big" href="tel:${CONTACT.phone}">${esc(t.common.call_us)}: ${esc(CONTACT.phoneShown)}</a></p>
+</div></section>
+<section class="wrap unique"><h2>${esc(sv.what_title)}</h2><div class="cards">
+  ${sv.what.map(([a, d], i) => `<article class="card"><span class="ico" aria-hidden="true">${SVC_ICONS[i] || ''}</span><h3>${esc(a)}</h3><p>${esc(d)}</p></article>`).join('')}
+</div></section>
+<section class="wrap"><h2>${esc(sv.packages_title)}</h2><div class="plans">
+  ${sv.packages.map((pk, i) => `<article class="plan${i === 1 ? ' popular' : ''}">${i === 1 ? `<span class="badge">${esc(sv.popular)}</span>` : ''}
+    <h3>${esc(pk.name)}</h3><p class="muted">${esc(pk.for)}</p>
+    <p class="price">${inr(SERVICE_PRICES.build[i])} <small>${esc(sv.one_time)}</small></p>
+    <ul class="ticks">${pk.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+    <a class="btn ${i === 1 ? 'primary' : 'ghost'}" href="${waLink(`${sv.wa_msg} (${pk.name})`)}" target="_blank" rel="noopener">${esc(sv.cta_btn)}</a>
+  </article>`).join('')}
+</div></section>
+<section class="wrap"><h2>${esc(sv.hosting_title)}</h2><p class="lead">${esc(sv.hosting_lead)}</p>
+  <div class="hosts">${hostCard('cloud', sv.col_cloud, sv.col_cloud_note)}${hostCard('aws', sv.col_aws, sv.col_aws_note)}</div>
+  <dl class="host-def">
+    <dt>${esc(sv.row_without)}</dt><dd>${esc(fill(sv.row_without_note, { rate: inr(SERVICE_PRICES.hourly) }))}</dd>
+    <dt>${esc(sv.row_with)}</dt><dd>${esc(sv.row_with_note)}</dd>
+  </dl>
+  <ul class="small muted notes">${sv.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>
+</section>
+${faqBlock(sv.faq_title, sv.faq)}
+<section class="cta"><div class="wrap">
+  <h2>${esc(sv.cta_title)}</h2><p>${esc(sv.cta_text)}</p>
+  <p class="actions"><a class="btn primary big" href="${wa}" target="_blank" rel="noopener">${esc(sv.cta_btn)}</a>
+  <a class="btn ghost big" href="tel:${CONTACT.phone}">${esc(t.common.call_us)}: ${esc(CONTACT.phoneShown)}</a></p>
+  <p class="small muted">${esc(t.common.email_us)}: <a href="mailto:${CONTACT.email}">${esc(CONTACT.email)}</a></p>
+</div></section>`;
+}
+const serviceLd = (lang) => ({
+  '@context': 'https://schema.org', '@type': 'Service', name: TEXT[lang].services.h1, serviceType: 'Website, mobile app and payment gateway development',
+  provider: { '@type': 'Organization', name: 'LCO Desk', url: BASE }, areaServed: AREA_LD,
+  offers: TEXT[lang].services.packages.map((pk, i) => ({ '@type': 'Offer', name: pk.name, price: SERVICE_PRICES.build[i], priceCurrency: 'INR' })),
+});
+
 // ---------- write ----------
 function write(rel, html) {
   const file = path.join(DIST, rel, 'index.html');
@@ -435,6 +518,9 @@ for (const lang of LANGS) {
     } else if (page.id === 'tour') {
       html = layout({ lang, page, title: t.tour.title, description: t.tour.description, body: tourBody(lang),
         crumbs: [[t.common.home, url(lang, '')], [t.common.nav_tour, url(lang, page.path)]] });
+    } else if (page.id === 'services') {
+      html = layout({ lang, page, title: t.services.title, description: t.services.description, body: servicesBody(lang),
+        ld: [serviceLd(lang), faqLd(t.services.faq)], crumbs: [[t.common.home, url(lang, '')], [t.common.nav_services, url(lang, page.path)]] });
     } else if (page.id === 'pricing') {
       html = layout({ lang, page, title: t.pricing.title, description: t.pricing.description, body: pricingBody(lang),
         ld: [appLd(lang), faqLd(t.pricing.faq)], crumbs: [[t.common.home, url(lang, '')], [t.common.nav_pricing, url(lang, page.path)]] });

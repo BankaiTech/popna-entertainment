@@ -37,7 +37,8 @@
     "customer_login": "Customer login",
     "nav_tour": "Demo tour",
     "take_tour": "Take the free demo tour",
-    "serves": "Cable TV and broadband billing software for operators in Andhra Pradesh, Bihar, Delhi, Gujarat, Karnataka, Kerala, Madhya Pradesh, Maharashtra (Mumbai, Pune), Odisha, Punjab, Rajasthan, Tamil Nadu, Telangana, Uttar Pradesh, West Bengal and every state of India."
+    "serves": "Cable TV and broadband billing software for operators in Andhra Pradesh, Bihar, Delhi, Gujarat, Karnataka, Kerala, Madhya Pradesh, Maharashtra (Mumbai, Pune), Odisha, Punjab, Rajasthan, Tamil Nadu, Telangana, Uttar Pradesh, West Bengal and every state of India.",
+    "nav_services": "Website & app"
   },
   "home": {
     "title": "LCO Desk (lcodesk) – Cable TV & Broadband Billing Software and Collection App",
@@ -56,16 +57,20 @@
     "diff_title": "What makes LCO Desk different",
     "diff": [
       [
+        "Your language, everywhere",
+        "App, printed receipts and WhatsApp messages in Tamil, Telugu, Hindi, Kannada, Malayalam or English. Each staff member picks their own."
+      ],
+      [
         "SMS included in the price",
         "Every plan includes SMS for receipts and due reminders. No separate SMS bill until you use them up."
       ],
       [
-        "Works without internet",
-        "Agents collect and print receipts with no signal. Payments sync when the phone is back online."
+        "WhatsApp receipts and reminders",
+        "A PDF receipt after every payment and due reminders reach customers on WhatsApp, in their own language."
       ],
       [
-        "Receipts in your language",
-        "Tamil, Telugu, Hindi, Kannada, Malayalam or English receipts, straight from the phone to any Bluetooth printer. No extra printer app."
+        "Works without internet",
+        "Agents collect and print receipts with no signal. Payments sync when the phone is back online."
       ],
       [
         "Receipts no one can fake",
@@ -80,12 +85,8 @@
         "See where agents and technicians are on duty, and where each payment was collected."
       ],
       [
-        "Complaints with technicians",
-        "Customers raise complaints in the app; you assign a technician and track it to closure."
-      ],
-      [
-        "6 Indian languages",
-        "Tamil, English, Hindi, Telugu, Kannada and Malayalam. Each staff member picks their own."
+        "Every feature in every plan",
+        "Nothing locked and no limit on staff: owner, managers, agents and technicians are all included."
       ]
     ],
     "setup_title": "We set it up for you",
@@ -180,7 +181,11 @@
         "Receipts and due reminders by normal SMS are available in Tamil today. SMS in Telugu, Hindi, Kannada, Malayalam and English is coming soon. Until then, use WhatsApp."
       ]
     ],
-    "msg_cap": "WhatsApp receipt (PDF) in Telugu"
+    "msg_cap": "WhatsApp receipt (PDF) in Telugu",
+    "diff_lead": "Built for how cable and broadband operators really work, in your language.",
+    "svc_title": "Want your own website and app?",
+    "svc_text": "Website, payment gateway and mobile app: we build it for you, start to end. From {price}.",
+    "svc_link": "See services and prices"
   },
   "pricing": {
     "title": "Pricing – LCO Desk Cable TV & Broadband Billing App | From ₹499/month",
@@ -419,5 +424,105 @@
     "end_text": "Start today, or message us on WhatsApp for a free live demo on a video call.",
     "whatsapp_demo": "Book a live demo on WhatsApp",
     "wa_text": "Hi, I saw the LCO Desk demo tour. I would like a live demo."
+  },
+  "services": {
+    "title": "Website, App & Payment Gateway Development for Your Business – LCO Desk (lcodesk)",
+    "description": "We build your own website, payment gateway and mobile app from start to end. One-time price, with or without support, on AWS or a low-cost cloud.",
+    "h1": "We build your website, app and online payments, start to end",
+    "lead": "Want your own brand online? We design, build, host and launch it for you, and help you get a payment gateway so customers pay you directly.",
+    "what_title": "What we do",
+    "what": [
+      [
+        "Domain and design",
+        "We register your domain and design pages in your brand colours and your language."
+      ],
+      [
+        "Website",
+        "A fast, mobile-friendly website with your plans, prices, contact and WhatsApp button."
+      ],
+      [
+        "Payment gateway",
+        "We help you get a Cashfree or PayU merchant account and connect UPI, cards and net banking."
+      ],
+      [
+        "Mobile app",
+        "An Android app with your name and logo, published on Google Play."
+      ],
+      [
+        "Hosting and launch",
+        "We set up secure hosting with HTTPS and backups, and take it live."
+      ],
+      [
+        "Handover",
+        "You own the domain, website and app. We train you to use them."
+      ]
+    ],
+    "packages_title": "One-time build price",
+    "one_time": "one-time",
+    "popular": "Most popular",
+    "packages": [
+      {
+        "name": "Website",
+        "for": "To show your business online",
+        "items": [
+          "Up to 5 pages, mobile-friendly",
+          "Contact form and WhatsApp button",
+          "Google search setup"
+        ]
+      },
+      {
+        "name": "Website + payments",
+        "for": "So customers pay you online",
+        "items": [
+          "Everything in Website",
+          "Payment gateway setup (UPI, cards)",
+          "Online payment page with receipts"
+        ]
+      },
+      {
+        "name": "Complete package",
+        "for": "Website + payments + app",
+        "items": [
+          "Everything in Website + payments",
+          "Your Android app on Google Play",
+          "Customer login"
+        ]
+      }
+    ],
+    "hosting_title": "Hosting and support, every month",
+    "hosting_lead": "Choose where it runs, and whether we look after it for you.",
+    "col_cloud": "Low-cost cloud",
+    "col_cloud_note": "DigitalOcean / Hostinger. Enough for most small businesses.",
+    "col_aws": "AWS (Amazon)",
+    "col_aws_note": "For more traffic and stronger security. Mumbai data centre.",
+    "row_without": "Without support",
+    "row_without_note": "Hosting only. Changes and fixes are charged separately ({rate} an hour).",
+    "row_with": "With support",
+    "row_with_note": "Hosting plus updates, fixes, backups, security patches and small changes up to 2 hours a month.",
+    "per_month": "/ month",
+    "notes": [
+      "These are starting prices. The final quote depends on your pages and features.",
+      "Domain renewal, payment gateway charges and the Google Play developer fee (one-time $25) are extra.",
+      "We also build for businesses that don't use LCO Desk."
+    ],
+    "faq_title": "Questions",
+    "faq": [
+      [
+        "Do I need to use LCO Desk to get a website?",
+        "No. We build websites and apps for any business, and they can also work with LCO Desk."
+      ],
+      [
+        "Who owns the website and app?",
+        "You do. The domain, website, app and payment gateway account are in your name."
+      ],
+      [
+        "How long does it take?",
+        "Usually 1–2 weeks for a website and 3–6 weeks with an app, after we get your content."
+      ]
+    ],
+    "cta_title": "Tell us what you need",
+    "cta_text": "Call or WhatsApp us for a free quote.",
+    "cta_btn": "Ask on WhatsApp",
+    "wa_msg": "Hi, I want a website / app for my business."
   }
 }

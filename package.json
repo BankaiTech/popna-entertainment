@@ -6,8 +6,7 @@
   "scripts": {
     "dev": "vite --host",
     "build": "tsc && vite build && node scripts/build-site.mjs",
-    "preview": "vite preview",
-    "api": "json-server --watch db.json --port 3001"
+    "preview": "vite preview"
   },
   "dependencies": {
     "@cashfreepayments/cashfree-js": "1.0.7",
@@ -36,7 +35,6 @@
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^4.3.1",
     "autoprefixer": "^10.4.19",
-    "json-server": "^0.17.4",
     "postcss": "^8.4.38",
     "tailwindcss": "^3.4.4",
     "typescript": "^5.5.3",

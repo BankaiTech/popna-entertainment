@@ -35,8 +35,9 @@ Backend:
    Each operator has free SMS per month, then paid credits (`orgs/billing.py`); with no balance the SMS is
    marked failed (NO_BALANCE_ERROR), never sent free. Rates are set per operator by the platform admin only.
 5. **Location:** only recorded between check-in and check-out. Never track off duty.
-6. **Scope v1:** cable TV and ISP only. Do not build restaurant / gym / salon / healthcare features.
-   Hide unused modules via `allowed_modules`; do not delete their code.
+6. **Scope:** cable TV and ISP only. Do not build or bring back restaurant / gym / salon / healthcare /
+   grocery features (their dashboard widgets and settings were removed in Dec 2026). Hide modules an operator
+   does not use via `allowed_modules`.
 7. **Frontend API:** use `src/lib/apiClient.ts` and the helpers in `src/lib/apiHelpers.ts`
    (snake_case ↔ camelCase). Keep mock mode (`VITE_USE_MOCK_API=true`) working.
 8. **Name:** user-visible name is "LCO Desk" (not "Popna"). Logo: `src/components/Logo.tsx` + `public/lcodesk-icon*.png`.

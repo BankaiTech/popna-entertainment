@@ -25,46 +25,6 @@ let organizations: Organization[] = [
         subscriptionEnd: '2026-12-31',
         ...templateDefaults('isp-cable'),
     },
-    {
-        id: 'org_002',
-        name: 'Urban Retail Store',
-        status: 'active',
-        subscriptionStart: '2025-01-01',
-        subscriptionEnd: '2026-12-31',
-        ...templateDefaults('retail'),
-    },
-    {
-        id: 'org_003',
-        name: 'Glow Salon & Spa',
-        status: 'active',
-        subscriptionStart: '2025-01-01',
-        subscriptionEnd: '2026-12-31',
-        ...templateDefaults('salon-spa'),
-    },
-    {
-        id: 'org_004',
-        name: 'Spice Kitchen Restaurant',
-        status: 'active',
-        subscriptionStart: '2025-01-01',
-        subscriptionEnd: '2026-12-31',
-        ...templateDefaults('restaurant-cafe'),
-    },
-    {
-        id: 'org_005',
-        name: 'CareWell Pharmacy',
-        status: 'active',
-        subscriptionStart: '2025-01-01',
-        subscriptionEnd: '2026-12-31',
-        ...templateDefaults('healthcare-pharmacy'),
-    },
-    {
-        id: 'org_006',
-        name: 'FitZone Gym',
-        status: 'active',
-        subscriptionStart: '2025-01-01',
-        subscriptionEnd: '2026-12-31',
-        ...templateDefaults('gym-fitness'),
-    },
 ];
 
 function mapOrganization(raw: Record<string, unknown>): Organization {

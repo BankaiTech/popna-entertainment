@@ -46,23 +46,6 @@ let productsData: Product[] = [
   { id: 2, organizationId: 'org_001', name: 'Internet 1', productType: 'internet', isActive: true, createdAt: ts, cutoffDays: 30 },
   { id: 3, organizationId: 'org_001', name: 'Internet 2', productType: 'internet', isActive: true, createdAt: ts, cutoffDays: 30 },
   { id: 4, organizationId: 'org_001', name: 'Internet 3', productType: 'internet', isActive: true, createdAt: ts, cutoffDays: 30 },
-  // org_002 Retail
-  { id: 5, organizationId: 'org_002', name: 'Clothing', productType: 'physical', isActive: true, createdAt: ts },
-  { id: 6, organizationId: 'org_002', name: 'Electronics', productType: 'physical', isActive: true, createdAt: ts },
-  { id: 7, organizationId: 'org_002', name: 'Accessories', productType: 'general', isActive: true, createdAt: ts },
-  // org_003 Salon
-  { id: 8, organizationId: 'org_003', name: 'Hair Services', productType: 'service', isActive: true, createdAt: ts },
-  { id: 9, organizationId: 'org_003', name: 'Spa Treatments', productType: 'service', isActive: true, createdAt: ts },
-  { id: 10, organizationId: 'org_003', name: 'Retail Products', productType: 'physical', isActive: true, createdAt: ts },
-  // org_004 Restaurant
-  { id: 11, organizationId: 'org_004', name: 'Food', productType: 'food', isActive: true, createdAt: ts },
-  { id: 12, organizationId: 'org_004', name: 'Beverages', productType: 'food', isActive: true, createdAt: ts },
-  // org_005 Healthcare
-  { id: 13, organizationId: 'org_005', name: 'Medicines', productType: 'physical', isActive: true, createdAt: ts },
-  { id: 14, organizationId: 'org_005', name: 'Medical Services', productType: 'service', isActive: true, createdAt: ts },
-  // org_006 Gym
-  { id: 15, organizationId: 'org_006', name: 'Memberships', productType: 'service', isActive: true, createdAt: ts },
-  { id: 16, organizationId: 'org_006', name: 'Personal Training', productType: 'service', isActive: true, createdAt: ts },
 ];
 
 export const productsApi = {

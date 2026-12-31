@@ -1,7 +1,7 @@
 # LCO Desk — Backend (Django)
 
 > This folder is `backend/` inside the `lco-desk` repo. The React app is at the repo root.
-> For going live, follow **DEPLOY_CHECKLIST.md** at the repo root.
+> For going live, follow **DEPLOY_AWS.md** at the repo root.
 
 Multi-level billing, collection and field-tracking backend for cable TV and broadband operators (LCOs).
 

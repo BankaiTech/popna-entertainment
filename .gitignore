@@ -29,3 +29,6 @@ dist-ssr
 .env.production
 
 dev-dist/
+
+# TypeScript build cache
+*.tsbuildinfo
