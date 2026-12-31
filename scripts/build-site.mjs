@@ -51,10 +51,6 @@ const TEXT = Object.fromEntries(LANGS.map((l) => {
   const file = path.join(SITE, 'i18n', `${l}.json`);
   return [l, l === 'en' ? EN : deepMerge(EN, JSON.parse(fs.readFileSync(file, 'utf8')))];
 }));
-// State pages (site/regions.json): English + the state's own language only, e.g. /ta/cable-tv-billing-software-tamil-nadu/.
-const REGIONS = JSON.parse(fs.readFileSync(path.join(SITE, 'regions.json'), 'utf8'));
-const regionPath = (r) => `${REGIONS[r].slug}/`;
-const regionUrl = (lang, r) => url(REGIONS[r].langs.includes(lang) ? lang : 'en', regionPath(r));
 function deepMerge(base, over) {
   if (Array.isArray(base)) return Array.isArray(over) && over.length === base.length ? over.map((v, i) => deepMerge(base[i], v)) : base;
   if (base && typeof base === 'object') {
@@ -123,14 +119,12 @@ const CSP = `default-src 'self'; script-src 'self'${GA_SRC}; style-src 'self'; i
 function layout({ lang, page, title, description, body, ld = [], alternates = true, crumbs = null }) {
   const t = TEXT[lang].common;
   const self = `${BASE}${url(lang, page.path)}`;
-  const pl = page.langs || LANGS;
-  const has = (l) => alternates && pl.includes(l);
   const alt = alternates
-    ? [...pl.map((l) => `<link rel="alternate" hreflang="${HREFLANG[l]}" href="${BASE}${url(l, page.path)}">`),
+    ? [...LANGS.map((l) => `<link rel="alternate" hreflang="${HREFLANG[l]}" href="${BASE}${url(l, page.path)}">`),
       `<link rel="alternate" hreflang="x-default" href="${BASE}${url('en', page.path)}">`].join('\n')
     : '';
-  const langMenu = LANGS.map((l) => `<li><a href="${has(l) ? url(l, page.path) : url(l, '')}" hreflang="${l}" lang="${l}" data-lang="${l}"${l === lang ? ' aria-current="true"' : ''}>${esc(TEXT[l].lang_name)}</a></li>`).join('');
-  const suggest = lang === 'en' ? `<div class="lang-suggest" id="lang-suggest" hidden>${pl.filter((l) => l !== 'en').map((l) => `<a href="${url(l, page.path)}" data-lang="${l}" data-suggest="${l}" lang="${l}" hidden>${esc(fill(TEXT[l].common.view_in_lang, { lang: TEXT[l].lang_name }))} →</a>`).join('')}</div>` : '';
+  const langMenu = LANGS.map((l) => `<li><a href="${alternates ? url(l, page.path) : url(l, '')}" hreflang="${l}" lang="${l}" data-lang="${l}"${l === lang ? ' aria-current="true"' : ''}>${esc(TEXT[l].lang_name)}</a></li>`).join('');
+  const suggest = lang === 'en' ? `<div class="lang-suggest" id="lang-suggest" hidden>${LANGS.filter((l) => l !== 'en').map((l) => `<a href="${url(l, page.path)}" data-lang="${l}" data-suggest="${l}" lang="${l}" hidden>${esc(fill(TEXT[l].common.view_in_lang, { lang: TEXT[l].lang_name }))} →</a>`).join('')}</div>` : '';
   const crumbsLd = crumbs ? [{
     '@context': 'https://schema.org', '@type': 'BreadcrumbList',
     itemListElement: crumbs.map(([name, href], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${BASE}${href}` })),
@@ -203,8 +197,7 @@ ${body}
       <li><a href="/login?signup=1">${esc(t.get_started)}</a></li>
       <li><a href="/customer/login">${esc(t.customer_login)}</a></li>
     </ul></div>
-    <div><h2>${esc(t.nav_features)}</h2><ul>${footFeatures}</ul>
-    <h2>${esc(t.by_state)}</h2><ul>${Object.keys(REGIONS).map((r) => `<li><a href="${regionUrl(lang, r)}">${esc(REGIONS[r].name[lang])}</a></li>`).join('')}</ul></div>
+    <div><h2>${esc(t.nav_features)}</h2><ul>${footFeatures}</ul></div>
     <div><h2>${esc(t.nav_contact)}</h2><ul>
       <li><a href="tel:${CONTACT.phone}">${esc(CONTACT.phoneShown)}</a></li>
       <li><a href="https://wa.me/${CONTACT.whatsapp}" rel="noopener noreferrer" target="_blank">WhatsApp ↗</a></li>
@@ -217,7 +210,8 @@ ${body}
       <li><a href="/delete-account/">${esc(t.delete_account)}</a></li>
     </ul></div>
   </div>
-  <div class="wrap langs">${LANGS.map((l) => `<a href="${has(l) ? url(l, page.path) : url(l, '')}" lang="${l}" data-lang="${l}">${esc(TEXT[l].lang_name)}</a>`).join(' · ')}</div>
+  <p class="wrap muted small serves">${esc(t.serves)}</p>
+  <div class="wrap langs">${LANGS.map((l) => `<a href="${alternates ? url(l, page.path) : url(l, '')}" lang="${l}" data-lang="${l}">${esc(TEXT[l].lang_name)}</a>`).join(' · ')}</div>
   <p class="wrap muted small">© ${new Date().getFullYear()} LCO Desk (lcodesk.in). ${esc(t.rights)}</p>
 </footer>
 </body>
@@ -226,6 +220,8 @@ ${body}
 }
 
 // ---------- building blocks ----------
+// States we serve, for search engines (alphabetical; every state is equal).
+const AREA_LD = [{ '@type': 'Country', name: 'India' }, ...["Andhra Pradesh", "Assam", "Bihar", "Chhattisgarh", "Delhi", "Goa", "Gujarat", "Haryana", "Jharkhand", "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra", "Odisha", "Puducherry", "Punjab", "Rajasthan", "Tamil Nadu", "Telangana", "Uttar Pradesh", "Uttarakhand", "West Bengal"].map((name) => ({ '@type': 'State', name }))];
 // Other ways people type our name. Tells Google "lcodesk" is a brand, not a typo of something else.
 const BRAND_ALT = ['lcodesk', 'LCODesk', 'lcodesk.in', 'LCO Desk India'];
 // Google's site name comes from WebSite data on the home page.
@@ -237,7 +233,7 @@ const ORG_LD = {
     areaServed: 'IN', availableLanguage: ['English', 'Tamil', 'Hindi', 'Telugu', 'Kannada', 'Malayalam'] }],
 };
 const appLd = (lang) => ({
-  '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'LCO Desk', alternateName: BRAND_ALT,
+  '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'LCO Desk', alternateName: BRAND_ALT, areaServed: AREA_LD,
   applicationCategory: 'BusinessApplication', operatingSystem: 'Web, Android, iOS',
   description: TEXT[lang].home.description, url: `${BASE}${url(lang, '')}`, inLanguage: HREFLANG[lang],
   offers: { '@type': 'AggregateOffer', priceCurrency: 'INR', lowPrice: PRICES.tiers[0].prices[1],
@@ -299,7 +295,7 @@ function homeBody(lang) {
     ${img('receipt', '', { cls: 'phone', eager: true })}
   </div>
 </div></section>
-<section class="trust"><div class="wrap"><p>${esc(h.trust)}<span class="states">${Object.keys(REGIONS).map((r) => `<a href="${regionUrl(lang, r)}">${esc(REGIONS[r].name[lang])}</a>`).join('')}</span></p></div></section>
+<section class="trust"><div class="wrap"><p>${esc(h.trust)}</p></div></section>
 <section class="wrap showcase" id="screens"><h2>${esc(h.showcase_title)}</h2><p class="lead">${esc(h.showcase_text)}</p>
   ${h.show.map(([a, b], i) => {
     const pics = [['dashboard'], ['collect', 'receipt'], ['cash'], ['customer-app']][i] || [];
@@ -422,29 +418,6 @@ function featureBody(lang, f) {
 ${cta(lang)}`;
 }
 
-function regionBody(lang, r) {
-  const t = TEXT[lang];
-  const rt = REGIONS[r].text[lang];
-  const shots = REGIONS[r].shots;
-  return `
-<nav class="wrap crumbs" aria-label="Breadcrumb"><a href="${url(lang, '')}">${esc(t.common.home)}</a> › <span>${esc(REGIONS[r].name[lang])}</span></nav>
-<section class="hero small-hero"><div class="wrap">
-  <h1>${esc(rt.h1)}</h1><p class="lead">${esc(rt.lead)}</p>
-  <p class="actions"><a class="btn primary big" href="/login?signup=1" data-signup>${esc(t.common.get_started)}</a>
-  <a class="btn ghost big" href="${url(lang, 'tour/')}">${esc(t.common.take_tour)} →</a></p>
-</div></section>
-<section class="wrap"><div class="cards three">
-  ${rt.points.map(([a, b]) => `<article class="card"><h2 class="h3">${esc(a)}</h2><p>${esc(b)}</p></article>`).join('')}
-</div></section>
-<section class="wrap region-shots">${shots.map((n) => img(n, rt.h1, { cls: SHOTS[n] === 'mob' ? 'phone' : '' })).join('')}</section>
-${faqBlock(t.common.questions, rt.faq)}
-<section class="wrap"><h2>${esc(t.common.more_about)}</h2><ul class="links">
-  ${FEATURES.map((f) => `<li><a href="${url(lang, `features/${EN.features[f].slug}/`)}">${esc(t.features[f].h1)}</a></li>`).join('')}
-  <li><a href="${url(lang, 'pricing/')}">${esc(t.common.nav_pricing)}</a></li>
-</ul></section>
-${cta(lang)}`;
-}
-
 // ---------- write ----------
 function write(rel, html) {
   const file = path.join(DIST, rel, 'index.html');
@@ -474,16 +447,6 @@ for (const lang of LANGS) {
     urls.push(page);
   }
 }
-// State pages
-const REGION_PAGES = Object.keys(REGIONS).map((r) => ({ id: `region:${r}`, path: regionPath(r), langs: REGIONS[r].langs, r }));
-for (const page of REGION_PAGES) {
-  for (const lang of page.langs) {
-    const t = TEXT[lang];
-    const rt = REGIONS[page.r].text[lang];
-    write(url(lang, page.path), layout({ lang, page, title: rt.title, description: rt.description, body: regionBody(lang, page.r),
-      ld: [appLd(lang), faqLd(rt.faq)], crumbs: [[t.common.home, url(lang, '')], [REGIONS[page.r].name[lang], url(lang, page.path)]] }));
-  }
-}
 // Legal pages: English only (linked from every language).
 for (const page of LEGAL) {
   const raw = fs.readFileSync(path.join(SITE, 'legal', page.file), 'utf8');
@@ -499,13 +462,6 @@ for (const page of PAGES) {
   for (const lang of LANGS) {
     sm.push(`<url><loc>${BASE}${url(lang, page.path)}</loc><lastmod>${TODAY}</lastmod>`
       + LANGS.map((l) => `<xhtml:link rel="alternate" hreflang="${HREFLANG[l]}" href="${BASE}${url(l, page.path)}"/>`).join('')
-      + `<xhtml:link rel="alternate" hreflang="x-default" href="${BASE}${url('en', page.path)}"/></url>`);
-  }
-}
-for (const page of REGION_PAGES) {
-  for (const lang of page.langs) {
-    sm.push(`<url><loc>${BASE}${url(lang, page.path)}</loc><lastmod>${TODAY}</lastmod>`
-      + page.langs.map((l) => `<xhtml:link rel="alternate" hreflang="${HREFLANG[l]}" href="${BASE}${url(l, page.path)}"/>`).join('')
       + `<xhtml:link rel="alternate" hreflang="x-default" href="${BASE}${url('en', page.path)}"/></url>`);
   }
 }
@@ -526,5 +482,4 @@ for (const route of ['login', 'customer/login', 'support-view']) {
   fs.copyFileSync(path.join(DIST, 'app.html'), file);
 }
 
-const regionCount = REGION_PAGES.reduce((n, p) => n + p.langs.length, 0);
-console.log(`Frontsite: ${PAGES.length * LANGS.length + regionCount + LEGAL.length} pages in ${LANGS.length} languages, sitemap and robots.txt written.`);
+console.log(`Frontsite: ${PAGES.length * LANGS.length + LEGAL.length} pages in ${LANGS.length} languages, sitemap and robots.txt written.`);
