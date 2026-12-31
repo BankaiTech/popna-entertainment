@@ -36,9 +36,14 @@ def _send(signup_id, again):
         if req is None:
             return
         admins = User.objects.filter(role=Roles.PLATFORM_ADMIN, is_active=True)
-        title = f"{'Sign-up again' if again else 'New sign-up'}: {req.business_name or req.name}"
-        parts = [req.name, req.city, req.get_service_display() if req.service else "",
-                 f"{req.get_customer_count_display()} customers" if req.customer_count else ""]
+        if req.kind == SignupRequest.Kind.WEBSITE:
+            title = f"{'Website request again' if again else 'New website request'}: {req.business_name or req.name}"
+            parts = [req.name, req.city, req.get_website_type_display(), ", ".join(req.needs_display()),
+                     req.get_budget_display() if req.budget else ""]
+        else:
+            title = f"{'Sign-up again' if again else 'New sign-up'}: {req.business_name or req.name}"
+            parts = [req.name, req.city, req.get_service_display() if req.service else "",
+                     f"{req.get_customer_count_display()} customers" if req.customer_count else ""]
         push.send_to_users(admins, title=title[:100], body=" · ".join(p for p in parts if p)[:180],
                            url="/superadmin/signup-requests", tag=f"signup-{req.id}")
     except Exception:  # a notification must never break anything; Sentry still hears about it

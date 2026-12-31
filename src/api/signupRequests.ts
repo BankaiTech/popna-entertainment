@@ -27,8 +27,17 @@ export interface SignupForm {
   website?: string;
 }
 
+export type SignupKind = 'lco_desk' | 'website';
+
 export interface SignupRequest extends Omit<SignupForm, 'website'> {
   id: number;
+  /** lco_desk: wants LCO Desk. website: wants a website revamp / new website / app (from the services page). */
+  kind: SignupKind;
+  websiteType: '' | 'revamp' | 'new' | 'app';
+  siteUrl: string;
+  needs: string[];
+  budget: string;
+  timeline: string;
   status: SignupStatus;
   notes: string;
   submitCount: number;
@@ -55,6 +64,12 @@ function mapSignupRequest(raw: Record<string, unknown>): SignupRequest {
     notes: String(r.notes ?? ''),
     submitCount: Number(r.submitCount ?? 1),
     createdAt: String(r.createdAt ?? new Date().toISOString()),
+    kind: r.kind === 'website' ? 'website' : 'lco_desk',
+    websiteType: (['revamp', 'new', 'app'].includes(String(r.websiteType)) ? r.websiteType : '') as SignupRequest['websiteType'],
+    siteUrl: String(r.siteUrl ?? ''),
+    needs: String(r.needs ?? '').split(',').filter(Boolean),
+    budget: String(r.budget ?? ''),
+    timeline: String(r.timeline ?? ''),
   };
 }
 
@@ -62,7 +77,8 @@ export const signupRequestsApi = {
   /** Public: anyone can send the form. The server answers only {ok: true}. */
   submit: async (form: SignupForm): Promise<void> => {
     if (isMockMode()) {
-      demoRows.push({ ...form, id: nextId++, status: 'new', notes: '', submitCount: 1, createdAt: new Date().toISOString() });
+      demoRows.push({ ...form, id: nextId++, status: 'new', notes: '', submitCount: 1, createdAt: new Date().toISOString(),
+        kind: 'lco_desk', websiteType: '', siteUrl: '', needs: [], budget: '', timeline: '' });
       return;
     }
     await apiClient.post(endpoints.signupRequests, {

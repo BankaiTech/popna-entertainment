@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { frontsitePatterns } from './frontsite-paths.mjs';
+import { loadEnv } from 'vite';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
@@ -22,10 +23,17 @@ const CONTACT = { phone: '+918072787387', phoneShown: '+91 80727 87387', whatsap
 const PLAN_NAMES = ['Starter', 'Growth', 'Pro'];
 // "We build it for you" services (site/i18n services.*). Starting prices in rupees; change them here only.
 const SERVICE_PRICES = {
-  build: [9999, 19999, 49999],                 // Website, Website + payments, Complete package (one-time)
-  hosting: { cloud: { without: 799, with: 1999 }, aws: { without: 1999, with: 3499 } },  // per month
-  hourly: 500,                                 // changes without a support plan
+  build: [14999, 29999, 89999],                // Website, Website + payments, Complete package (one-time, basic cloud set up)
+  support: { cloud: 999, aws: 1999 },          // "With support" per month: bill alerts + bug fixes (cloud bill is the client's)
+  cloudBill: { cloud: [500, 1000], aws: [1500, 3000] },  // what the client pays the cloud company, roughly, per month
+  hourly: 500,                                 // fixes / changes without a support plan
 };
+// The API the website's request form posts to (same as the app's). Read like Vite does: .env files + VITE_* env vars.
+const SITE_API = (() => {
+  const env = loadEnv(process.env.BUILD_MODE || 'production', ROOT, 'VITE_');
+  return (env.VITE_API_BASE_URL || '/api').replace(/\/+$/, '');
+})();
+const SITE_API_ORIGIN = /^https?:\/\//.test(SITE_API) ? new URL(SITE_API).origin : '';
 const waLink = (msg) => `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(msg)}`;
 const TODAY = new Date().toISOString().slice(0, 10);
 // Google Analytics 4 for the website pages (not the app). Empty = no analytics tag at all.
@@ -123,7 +131,7 @@ const GA_SRC = GA_ID ? ' https://www.googletagmanager.com' : '';
 const GA_IMG = GA_ID ? ' https://*.google-analytics.com https://*.googletagmanager.com https://*.g.doubleclick.net https://www.google.com https://www.google.co.in' : '';
 const GA_CONNECT = GA_ID ? ' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://www.google.com' : '';
 const CSP = `default-src 'self'; script-src 'self'${GA_SRC}; style-src 'self'; img-src 'self' data:${GA_IMG}; font-src 'self'; `
-  + `connect-src 'self'${GA_CONNECT}; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests`;
+  + `connect-src 'self'${SITE_API_ORIGIN ? ` ${SITE_API_ORIGIN}` : ''}${GA_CONNECT}; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests`;
 
 function layout({ lang, page, title, description, body, ld = [], alternates = true, crumbs = null }) {
   const t = TEXT[lang].common;
@@ -459,11 +467,50 @@ function servicesBody(lang) {
   const wa = waLink(sv.wa_msg);
   const hostCard = (key, name, note) => `<article class="host">
     <h3>${esc(name)}</h3><p class="muted small">${esc(note)}</p>
-    <div class="host-row"><span>${esc(sv.row_without)}</span><strong>${inr(SERVICE_PRICES.hosting[key].without)} <small>${esc(sv.per_month)}</small></strong></div>
-    <div class="host-row best"><span>${esc(sv.row_with)}</span><strong>${inr(SERVICE_PRICES.hosting[key].with)} <small>${esc(sv.per_month)}</small></strong></div>
+    <div class="host-row bill"><span>${esc(sv.cloud_bill)}</span><strong>${esc(fill(sv.approx, { range: `${inr(SERVICE_PRICES.cloudBill[key][0])}–${inr(SERVICE_PRICES.cloudBill[key][1]).slice(1)}` }))}</strong></div>
+    <div class="host-row"><span>${esc(sv.row_without)}</span><strong class="free">${esc(sv.without_value)}</strong></div>
+    <div class="host-row best"><span>${esc(sv.row_with)}</span><strong>${inr(SERVICE_PRICES.support[key])} <small>${esc(sv.per_month)}</small></strong></div>
   </article>`;
+  const f = sv.form;
+  const opts = (name, keys) => keys.map((k) => `<option value="${k}">${esc(f[`${name}_${k}`])}</option>`).join('');
+  const quoteDialog = `<dialog class="quote-dlg" id="quote-dlg" aria-labelledby="quote-title">
+  <form class="quote-form" id="quote-form" novalidate data-api="${esc(SITE_API)}" data-lang="${lang}"
+    data-required="${esc(f.required)}" data-mobile-bad="${esc(f.mobile_bad)}" data-error="${esc(f.error)}" data-sending="${esc(f.sending)}" data-send="${esc(f.send)}">
+    <div class="quote-head"><h2 id="quote-title">${esc(f.title)}</h2>
+      <button type="button" class="quote-x" data-quote-close aria-label="${esc(f.close)}">×</button></div>
+    <div class="quote-body" data-quote-fields>
+      <p class="muted small">${esc(f.lead)}</p>
+      <fieldset class="q-type"><legend>${esc(f.type)}</legend>
+        ${['revamp', 'new', 'app'].map((k, i) => `<label><input type="radio" name="website_type" value="${k}"${i === 0 ? ' checked' : ''}> ${esc(f[`type_${k}`])}</label>`).join('')}
+      </fieldset>
+      <div class="q-grid">
+        <label>${esc(f.name)} *<input name="name" autocomplete="name" maxlength="100" required></label>
+        <label>${esc(f.mobile)} *<input name="mobile" type="tel" inputmode="numeric" autocomplete="tel" maxlength="15" required></label>
+        <label>${esc(f.business)} *<input name="business_name" autocomplete="organization" maxlength="150" required></label>
+        <label>${esc(f.city)} *<input name="city" autocomplete="address-level2" maxlength="100" required></label>
+        <label>${esc(f.email)}<input name="email" type="email" autocomplete="email" maxlength="254"></label>
+        <label>${esc(f.url)}<input name="site_url" inputmode="url" placeholder="www.example.com" maxlength="300"></label>
+      </div>
+      <fieldset class="q-needs"><legend>${esc(f.needs)}</legend>
+        ${['design', 'mobile', 'payments', 'app', 'pages', 'seo', 'language'].map((k) => `<label><input type="checkbox" name="needs" value="${k}"> ${esc(f[`need_${k}`])}</label>`).join('')}
+      </fieldset>
+      <div class="q-grid">
+        <label>${esc(f.budget)}<select name="budget"><option value=""></option>${opts('budget', ['under_15k', '15k_30k', '30k_75k', 'over_75k', 'not_sure'])}</select></label>
+        <label>${esc(f.timeline)}<select name="timeline"><option value=""></option>${opts('timeline', ['asap', 'month', 'quarter', 'exploring'])}</select></label>
+      </div>
+      <label class="q-msg">${esc(f.message)}<textarea name="message" rows="3" maxlength="1000"></textarea></label>
+      <label class="q-trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+      <p class="q-err" role="alert" aria-live="polite" data-quote-error></p>
+      <div class="q-actions"><button type="button" class="btn ghost" data-quote-close>${esc(f.close)}</button>
+        <button type="submit" class="btn primary">${esc(f.send)}</button></div>
+    </div>
+    <div class="quote-done" data-quote-done hidden>
+      <p class="done-ico" aria-hidden="true">✓</p><h3>${esc(f.done_title)}</h3><p>${esc(f.done)}</p>
+      <p><button type="button" class="btn primary" data-quote-close>${esc(f.close)}</button></p>
+    </div>
+  </form>
+</dialog>`;
   return `
-<nav class="wrap crumbs" aria-label="Breadcrumb"><a href="${url(lang, '')}">${esc(t.common.home)}</a> › <span>${esc(t.common.nav_services)}</span></nav>
 <section class="hero small-hero"><div class="wrap">
   <h1>${esc(sv.h1)}</h1><p class="lead">${esc(sv.lead)}</p>
   <p class="actions"><a class="btn primary big" href="${wa}" target="_blank" rel="noopener">${esc(sv.cta_btn)}</a>
@@ -476,19 +523,25 @@ function servicesBody(lang) {
   ${sv.packages.map((pk, i) => `<article class="plan${i === 1 ? ' popular' : ''}">${i === 1 ? `<span class="badge">${esc(sv.popular)}</span>` : ''}
     <h3>${esc(pk.name)}</h3><p class="muted">${esc(pk.for)}</p>
     <p class="price">${inr(SERVICE_PRICES.build[i])} <small>${esc(sv.one_time)}</small></p>
-    <ul class="ticks">${pk.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+    <ul class="ticks">${[...pk.items, sv.basic_cloud_item].map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
     <a class="btn ${i === 1 ? 'primary' : 'ghost'}" href="${waLink(`${sv.wa_msg} (${pk.name})`)}" target="_blank" rel="noopener">${esc(sv.cta_btn)}</a>
   </article>`).join('')}
 </div></section>
 <section class="wrap"><h2>${esc(sv.hosting_title)}</h2><p class="lead">${esc(sv.hosting_lead)}</p>
   <div class="hosts">${hostCard('cloud', sv.col_cloud, sv.col_cloud_note)}${hostCard('aws', sv.col_aws, sv.col_aws_note)}</div>
   <dl class="host-def">
-    <dt>${esc(sv.row_without)}</dt><dd>${esc(fill(sv.row_without_note, { rate: inr(SERVICE_PRICES.hourly) }))}</dd>
-    <dt>${esc(sv.row_with)}</dt><dd>${esc(sv.row_with_note)}</dd>
+    <dt>${esc(sv.row_without)}</dt><dd>${esc(fill(sv.def_without, { rate: inr(SERVICE_PRICES.hourly) }))}</dd>
+    <dt>${esc(sv.row_with)}</dt><dd>${esc(sv.def_with)}</dd>
   </dl>
+  <div class="secure-note"><h3>${esc(sv.secure_title)}</h3><p>${esc(sv.secure_text)}</p></div>
   <ul class="small muted notes">${sv.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>
 </section>
+<section class="wrap"><div class="svc-teaser revamp">
+  <div><h2>${esc(sv.revamp_title)}</h2><p>${esc(sv.revamp_text)}</p></div>
+  <button type="button" class="btn primary big" data-quote="revamp">${esc(sv.revamp_btn)}</button>
+</div></section>
 ${faqBlock(sv.faq_title, sv.faq)}
+${quoteDialog}
 <section class="cta"><div class="wrap">
   <h2>${esc(sv.cta_title)}</h2><p>${esc(sv.cta_text)}</p>
   <p class="actions"><a class="btn primary big" href="${wa}" target="_blank" rel="noopener">${esc(sv.cta_btn)}</a>

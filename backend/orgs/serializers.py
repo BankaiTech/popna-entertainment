@@ -248,8 +248,32 @@ class PublicSignupSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = SignupRequest
-        fields = ["name", "mobile", "email", "business_name", "city", "service", "customer_count", "message", "language", "website"]
+        fields = ["name", "mobile", "email", "business_name", "city", "service", "customer_count", "message", "language", "website",
+                  "kind", "website_type", "site_url", "needs", "budget", "timeline"]
         extra_kwargs = {"language": {"required": False}}
+
+    needs = serializers.ListField(child=serializers.ChoiceField(choices=list(SignupRequest.NEEDS)), required=False,
+                                  max_length=len(SignupRequest.NEEDS))
+
+    def validate_site_url(self, value):
+        value = value.strip()
+        if value and (len(value) > 300 or any(c in value for c in "<>\"\' ")):
+            raise serializers.ValidationError("Enter a website address like www.example.com.")
+        return value
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        needs = attrs.pop("needs", None) or []
+        if attrs.get("kind") == SignupRequest.Kind.WEBSITE:
+            if not attrs.get("website_type"):
+                raise serializers.ValidationError({"website_type": "Choose what you need."})
+            attrs["needs"] = ",".join(dict.fromkeys(needs))  # keep order, no repeats
+            attrs["service"] = SignupRequest.Service.CABLE  # unused for website requests
+            attrs["customer_count"] = ""
+        else:
+            for f in ("website_type", "site_url", "budget", "timeline"):
+                attrs.pop(f, None)
+        return attrs
 
     def validate_name(self, value):
         value = value.strip()
@@ -279,11 +303,14 @@ class PublicSignupSerializer(serializers.ModelSerializer):
 class SignupRequestSerializer(serializers.ModelSerializer):
     """App owner's view of a sign-up. Only status and notes can be changed."""
 
+    needs_display = serializers.ListField(read_only=True)
+
     class Meta:
         model = SignupRequest
         fields = [
             "id", "name", "mobile", "email", "business_name", "city", "service", "customer_count", "message",
             "language", "status", "notes", "submit_count", "created_at", "updated_at",
+            "kind", "website_type", "site_url", "needs", "needs_display", "budget", "timeline",
         ]
         read_only_fields = [f for f in fields if f not in ("status", "notes")]
 

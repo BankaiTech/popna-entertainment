@@ -100,4 +100,59 @@
   }
   if (input) input.addEventListener('input', calc);
   if ($('.period')) showPeriod();
+
+  // Services page: "Request a quote" pop-up -> POST /api/signup-requests (kind=website). Shown in Superadmin.
+  var dlg = $('#quote-dlg');
+  var qf = $('#quote-form');
+  if (dlg && qf && typeof dlg.showModal === 'function') {
+    var errBox = $('[data-quote-error]', qf);
+    var fields = $('[data-quote-fields]', qf);
+    var done = $('[data-quote-done]', qf);
+    var submitBtn = $('button[type=submit]', qf);
+    var showErr = function (msg) { errBox.textContent = msg || ''; };
+    $$('[data-quote]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var type = b.getAttribute('data-quote');
+        var radio = $('input[name=website_type][value="' + type + '"]', qf);
+        if (radio) radio.checked = true;
+        fields.hidden = false; done.hidden = true; showErr('');
+        dlg.showModal();
+        var first = $('input[name=name]', qf);
+        if (first) first.focus();
+      });
+    });
+    $$('[data-quote-close]', qf).forEach(function (b) { b.addEventListener('click', function () { dlg.close(); }); });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });  // click on the dark backdrop
+    qf.addEventListener('input', function () { showErr(''); });
+    qf.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var v = function (n) { var el = qf.elements[n]; return el ? String(el.value || '').trim() : ''; };
+      if (!v('name') || !v('mobile') || !v('business_name') || !v('city')) return showErr(qf.getAttribute('data-required'));
+      var digits = v('mobile').replace(/\D/g, '').slice(-10);
+      if (!/^[6-9]\d{9}$/.test(digits)) return showErr(qf.getAttribute('data-mobile-bad'));
+      var typeEl = $('input[name=website_type]:checked', qf);
+      var body = {
+        kind: 'website', website_type: typeEl ? typeEl.value : 'revamp',
+        name: v('name'), mobile: digits, business_name: v('business_name'), city: v('city'), email: v('email'),
+        site_url: v('site_url'), budget: v('budget'), timeline: v('timeline'), message: v('message'),
+        needs: $$('input[name=needs]:checked', qf).map(function (c) { return c.value; }),
+        language: qf.getAttribute('data-lang') || 'en', website: v('website'),
+      };
+      submitBtn.disabled = true; submitBtn.textContent = qf.getAttribute('data-sending');
+      fetch(qf.getAttribute('data-api') + '/signup-requests', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+      }).then(function (r) {
+        if (r.status === 201) {
+          fields.hidden = true; done.hidden = false; qf.reset();
+          if (window.gtag) window.gtag('event', 'generate_lead', { method: 'quote_form' });
+          return;
+        }
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          var first = j && typeof j === 'object' ? Object.keys(j).map(function (k) { return [].concat(j[k])[0]; }).filter(function (x) { return typeof x === 'string'; })[0] : '';
+          showErr(r.status === 400 && first ? first : qf.getAttribute('data-error'));
+        });
+      }).catch(function () { showErr(qf.getAttribute('data-error')); })
+        .then(function () { submitBtn.disabled = false; submitBtn.textContent = qf.getAttribute('data-send'); });
+    });
+  }
 })();

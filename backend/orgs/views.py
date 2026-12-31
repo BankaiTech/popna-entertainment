@@ -232,7 +232,7 @@ class SignupRequestViewSet(
 ):
     """
     POST   /api/signup-requests        public sign-up form (no login, rate limited)
-    GET    /api/signup-requests        app owner only (?status=new)
+    GET    /api/signup-requests        app owner only (?status=new, ?kind=lco_desk|website)
     PATCH  /api/signup-requests/<id>   app owner: status / notes
     DELETE /api/signup-requests/<id>   app owner
     GET    /api/signup-requests/summary  app owner: {"new": n}
@@ -257,6 +257,9 @@ class SignupRequestViewSet(
         wanted = self.request.query_params.get("status")
         if wanted:
             qs = qs.filter(status=wanted)
+        kind = self.request.query_params.get("kind")
+        if kind:
+            qs = qs.filter(kind=kind)
         return qs
 
     def create(self, request, *args, **kwargs):
@@ -270,6 +273,7 @@ class SignupRequestViewSet(
         recent = (
             SignupRequest.objects.filter(
                 mobile=data["mobile"],
+                kind=data.get("kind", SignupRequest.Kind.LCO_DESK),
                 status__in=[SignupRequest.Status.NEW, SignupRequest.Status.CONTACTED],
                 created_at__gte=timezone.now() - timedelta(days=30),
             ).first()
@@ -298,7 +302,9 @@ class SignupRequestViewSet(
 
     @action(detail=False, methods=["get"])
     def summary(self, request):
-        return Response({"new": SignupRequest.objects.filter(status=SignupRequest.Status.NEW).count()})
+        new = SignupRequest.objects.filter(status=SignupRequest.Status.NEW)
+        return Response({"new": new.count(), "new_lco_desk": new.filter(kind=SignupRequest.Kind.LCO_DESK).count(),
+                         "new_website": new.filter(kind=SignupRequest.Kind.WEBSITE).count()})
 
 
 

@@ -210,7 +210,35 @@ class Organization(TimeStampedModel):
 
 
 class SignupRequest(TimeStampedModel):
-    """Someone who filled the public sign-up form. The app owner calls them and creates the operator by hand."""
+    """Someone who filled a public form. The app owner calls them back.
+    kind=lco_desk: wants LCO Desk (the owner creates the operator by hand).
+    kind=website:  wants a website revamp / new website / app built for them (the owner sends a quote)."""
+
+    class Kind(models.TextChoices):
+        LCO_DESK = "lco_desk", "LCO Desk sign-up"
+        WEBSITE = "website", "Website / app request"
+
+    class WebsiteType(models.TextChoices):
+        REVAMP = "revamp", "Revamp existing website"
+        NEW = "new", "New website"
+        APP = "app", "Mobile app"
+
+    # What a website request may ask for (stored comma separated in `needs`).
+    NEEDS = {"design": "New look and design", "mobile": "Faster and mobile-friendly", "payments": "Online payments",
+             "app": "Mobile app", "pages": "More pages", "seo": "Show up on Google", "language": "In my language"}
+
+    class Budget(models.TextChoices):
+        UNDER_15K = "under_15k", "Under Rs 15,000"
+        K15_30 = "15k_30k", "Rs 15,000 - 30,000"
+        K30_75 = "30k_75k", "Rs 30,000 - 75,000"
+        OVER_75K = "over_75k", "Above Rs 75,000"
+        NOT_SURE = "not_sure", "Not sure yet"
+
+    class Timeline(models.TextChoices):
+        ASAP = "asap", "As soon as possible"
+        MONTH = "month", "Within a month"
+        QUARTER = "quarter", "In 1-3 months"
+        EXPLORING = "exploring", "Just exploring"
 
     class Service(models.TextChoices):
         CABLE = "cable", "Cable TV"
@@ -241,6 +269,15 @@ class SignupRequest(TimeStampedModel):
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.NEW, db_index=True)
     notes = models.TextField(blank=True, max_length=2000)  # app owner's call notes
     submit_count = models.PositiveIntegerField(default=1)  # same mobile sent the form again
+    kind = models.CharField(max_length=10, choices=Kind.choices, default=Kind.LCO_DESK, db_index=True)
+    website_type = models.CharField(max_length=10, choices=WebsiteType.choices, blank=True)
+    site_url = models.CharField(max_length=300, blank=True)  # their current website, as typed
+    needs = models.CharField(max_length=200, blank=True)     # comma separated keys of NEEDS
+    budget = models.CharField(max_length=12, choices=Budget.choices, blank=True)
+    timeline = models.CharField(max_length=12, choices=Timeline.choices, blank=True)
+
+    def needs_display(self):
+        return [self.NEEDS.get(k, k) for k in self.needs.split(",") if k]
 
     class Meta:
         ordering = ["-created_at"]

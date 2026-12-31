@@ -196,3 +196,33 @@ figcaption{font-size:.9rem;color:var(--muted);margin-top:10px;text-align:center}
 .host-def dd{margin:0;color:var(--muted)}
 @media (max-width:600px){.host-def{grid-template-columns:1fr}.host-def dd{margin-bottom:8px}}
 .notes{padding-left:18px}
+/* Services: cloud bill row, secure note, quote pop-up */
+.host-row.bill{background:#fff;border:1px dashed #ddd6fe}
+.host-row.bill strong{font-size:1rem;color:var(--text)}
+.host-row strong.free{font-size:1rem;color:var(--muted);font-weight:600}
+.secure-note{margin:6px 0 14px;padding:16px 18px;border-radius:14px;background:var(--gold-soft);border:1px solid #fde68a;color:var(--gold-text)}
+.secure-note h3{margin:0 0 .3em}
+.secure-note p{margin:0}
+.svc-teaser.revamp{background:linear-gradient(120deg,#fff7ed 0%,#fdf2f8 100%);border-color:#fbcfe8}
+.quote-dlg{width:min(640px,calc(100vw - 24px));max-height:calc(100vh - 24px);padding:0;border:0;border-radius:18px;box-shadow:0 30px 80px -20px rgba(76,29,149,.55);color:var(--text)}
+.quote-dlg::backdrop{background:rgba(15,10,30,.55);backdrop-filter:blur(2px)}
+.quote-form{display:flex;flex-direction:column;max-height:calc(100vh - 24px)}
+.quote-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;background:var(--grad);color:#fff}
+.quote-head h2{margin:0;font-size:1.2rem;color:#fff}
+.quote-x{background:rgba(255,255,255,.2);border:0;color:#fff;width:34px;height:34px;border-radius:10px;font-size:1.4rem;line-height:1;cursor:pointer}
+.quote-body{padding:16px 20px 20px;overflow:auto}
+.quote-form fieldset{border:0;margin:10px 0;padding:0}
+.quote-form legend{font-weight:700;margin-bottom:6px}
+.q-type,.q-needs{display:flex;flex-wrap:wrap;gap:8px}
+.q-type label,.q-needs label{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;cursor:pointer;font-size:.95rem}
+.q-type label:has(input:checked),.q-needs label:has(input:checked){border-color:var(--primary);background:var(--soft);color:var(--primary-d)}
+.q-grid{display:grid;gap:10px 14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:10px 0}
+.quote-form label{font-size:.92rem;font-weight:600}
+.q-grid label,.q-msg{display:flex;flex-direction:column;gap:4px}
+.quote-form input:not([type=radio]):not([type=checkbox]),.quote-form select,.quote-form textarea{font:inherit;font-weight:400;padding:9px 11px;border:1px solid #d9d3ea;border-radius:10px;background:#fff;color:var(--text);width:100%}
+.quote-form input:focus,.quote-form select:focus,.quote-form textarea:focus{outline:2px solid #c4b5fd;border-color:var(--primary)}
+.q-trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.q-err{color:#b91c1c;font-weight:600;min-height:1.2em;margin:8px 0}
+.q-actions{display:flex;justify-content:flex-end;gap:10px}
+.quote-done{padding:30px 22px;text-align:center}
+.quote-done .done-ico{display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;background:var(--grad);color:#fff;font-size:1.8rem;margin:0 auto 10px}

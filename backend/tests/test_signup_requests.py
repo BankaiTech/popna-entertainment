@@ -75,7 +75,7 @@ class SignupRequestTests(TestCase):
         admin = client_for(self.platform)
         rows = admin.get("/api/signup-requests").json()
         self.assertEqual(rows[0]["business_name"], "Sri Murugan Cable")
-        self.assertEqual(admin.get("/api/signup-requests/summary").json(), {"new": 1})
+        self.assertEqual(admin.get("/api/signup-requests/summary").json(), {"new": 1, "new_lco_desk": 1, "new_website": 0})
 
         r = admin.patch(f"/api/signup-requests/{s.id}", {"status": "contacted", "notes": "Call Monday", "mobile": "9000000000"}, format="json")
         self.assertEqual(r.status_code, 200)
