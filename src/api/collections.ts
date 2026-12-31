@@ -10,6 +10,8 @@ export interface PaymentReceipt {
   customerId: number;
   customerName: string;
   period: string;
+  /** Several cable months paid together: every month, oldest first (made by the Collect screen). */
+  periods?: string[];
   amount: string;
   discount: string;
   method: 'cash' | 'upi' | 'card' | 'other' | 'online';

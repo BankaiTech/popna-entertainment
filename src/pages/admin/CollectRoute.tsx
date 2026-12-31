@@ -64,7 +64,7 @@ const CollectRoute = () => {
   const due = useMemo(
     () =>
       customers
-        .filter((c) => c.status === 'Active' && (c.paymentStatus !== 'paid' || (c.packsDue ?? 0) > 0))
+        .filter((c) => c.status === 'Active' && (c.paymentStatus !== 'paid' || (c.packsDue ?? 0) > 0 || (c.olderDue ?? 0) > 0))
         .sort((a, b) => (a.dueDate ?? '9999').localeCompare(b.dueDate ?? '9999')),
     [customers],
   );
@@ -82,7 +82,7 @@ const CollectRoute = () => {
   const pool = needle ? customers.filter((c) => c.status === 'Active').sort((a, b) =>
     Number(a.paymentStatus === 'paid') - Number(b.paymentStatus === 'paid') || (a.dueDate ?? '9999').localeCompare(b.dueDate ?? '9999')) : due;
   const shown = pool.filter((c) => (!area || c.area === area) && (!category || c.category === category) && matches(c));
-  const totalDue = shown.reduce((s, c) => s + (c.paymentStatus === 'paid' ? 0 : (c.balanceAmount ?? 0)), 0);
+  const totalDue = shown.reduce((s, c) => s + (c.paymentStatus === 'paid' ? 0 : (c.balanceAmount ?? 0)) + (c.olderDue ?? 0), 0);
 
   return (
     <div className="space-y-4 max-w-2xl mx-auto">
@@ -133,20 +133,27 @@ const CollectRoute = () => {
                 <p className="text-xs text-muted-foreground truncate">
                   {c.area ?? tr('No area')} · {c.connectionType}{c.boxNumber ? ` · ${tr('Box')} ${c.boxNumber}` : ''}{needle && c.mobile ? ` · ${c.mobile}` : ''}
                 </p>
+                {(c.olderDue ?? 0) > 0 && (
+                  <p className="text-xs font-medium text-amber-700 dark:text-amber-400">
+                    {tr('+ ₹{{amount}} from earlier months', { amount: (c.olderDue ?? 0).toLocaleString('en-IN') })}
+                  </p>
+                )}
                 {c.dueDate && (
                   <p className="text-xs text-muted-foreground">
                     {c.category === 'internet' ? tr('Expires') : tr('Cut-off')} {formatDateIN(c.dueDate)}
                   </p>
                 )}
               </div>
-              {c.paymentStatus === 'paid' && !(c.packsDue ?? 0) ? (
+              {c.paymentStatus === 'paid' && !(c.packsDue ?? 0) && !(c.olderDue ?? 0) ? (
                 <span className="shrink-0 px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-200 text-sm font-semibold">
                   {tr('Paid')}
                 </span>
               ) : (
                 <button type="button" onClick={() => startCollect(c)}
                   className="shrink-0 px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold">
-                  {c.paymentStatus === 'paid' ? tr('Packs')
+                  {(c.olderDue ?? 0) > 0
+                    ? `₹${((c.paymentStatus === 'paid' ? 0 : (c.balanceAmount ?? 0)) + (c.olderDue ?? 0)).toLocaleString('en-IN')}`
+                    : c.paymentStatus === 'paid' ? tr('Packs')
                     : (c.balanceAmount ?? 0) > 0 ? `₹${(c.balanceAmount ?? 0).toLocaleString('en-IN')}` : tr('Mark paid')}
                 </button>
               )}

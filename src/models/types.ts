@@ -206,6 +206,8 @@ export interface Customer {
   validUntil?: string | null;
   /** Broadband: OTT / IPTV add-on packs that can be paid now (even when the main plan is paid) */
   packsDue?: number;
+  /** Cable: unpaid amount from months before this one (Collect lets the agent take both together) */
+  olderDue?: number;
   /** 'cable' | 'internet' (from the plan's provider) */
   category?: 'cable' | 'internet';
   /** Optional GSTIN field for GST invoice support */

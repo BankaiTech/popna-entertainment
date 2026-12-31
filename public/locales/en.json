@@ -3393,5 +3393,16 @@
   "LCO Desk sign-ups": "LCO Desk sign-ups",
   "Website requests": "Website requests",
   "No website requests yet.": "No website requests yet.",
-  "Businesses who asked for a website revamp, new website or app on the services page. Call them and send a quote.": "Businesses who asked for a website revamp, new website or app on the services page. Call them and send a quote."
+  "Businesses who asked for a website revamp, new website or app on the services page. Call them and send a quote.": "Businesses who asked for a website revamp, new website or app on the services page. Call them and send a quote.",
+  "For months": "Months",
+  "Choose at least one month": "Choose at least one month",
+  "Several months need internet. Try again when the signal is back, or collect only this month.": "Several months need internet. Try again when the signal is back, or collect only this month.",
+  "Total due ({{n}} months)": "Total due ({{n}} months)",
+  "Months to collect": "Months to collect",
+  "Part paid: ₹{{paid}}": "Part paid: ₹{{paid}}",
+  "Gets ₹{{amount}}": "Gets ₹{{amount}}",
+  "The amount is applied to the oldest month first.": "The amount is applied to the oldest month first.",
+  "+ ₹{{amount}} from earlier months": "+ ₹{{amount}} from earlier months",
+  "old due": "old due",
+  "Old due ₹{{amount}}": "Old due ₹{{amount}}"
 }

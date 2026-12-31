@@ -3713,5 +3713,16 @@
   "LCO Desk sign-ups": "LCO Desk സൈൻ-അപ്പുകൾ",
   "Website requests": "വെബ്സൈറ്റ് അഭ്യർത്ഥനകൾ",
   "No website requests yet.": "ഇതുവരെ വെബ്സൈറ്റ് അഭ്യർത്ഥനകളില്ല.",
-  "Businesses who asked for a website revamp, new website or app on the services page. Call them and send a quote.": "സേവന പേജിൽ വെബ്സൈറ്റ് പുതുക്കൽ, പുതിയ വെബ്സൈറ്റ് അല്ലെങ്കിൽ ആപ്പ് ചോദിച്ച ബിസിനസുകൾ. അവരെ വിളിച്ച് ക്വട്ടേഷൻ അയയ്ക്കുക."
+  "Businesses who asked for a website revamp, new website or app on the services page. Call them and send a quote.": "സേവന പേജിൽ വെബ്സൈറ്റ് പുതുക്കൽ, പുതിയ വെബ്സൈറ്റ് അല്ലെങ്കിൽ ആപ്പ് ചോദിച്ച ബിസിനസുകൾ. അവരെ വിളിച്ച് ക്വട്ടേഷൻ അയയ്ക്കുക.",
+  "For months": "മാസങ്ങൾ",
+  "Choose at least one month": "കുറഞ്ഞത് ഒരു മാസം തിരഞ്ഞെടുക്കുക",
+  "Several months need internet. Try again when the signal is back, or collect only this month.": "ഒന്നിലധികം മാസങ്ങൾക്ക് ഇന്റർനെറ്റ് വേണം. സിഗ്നൽ വന്നാൽ വീണ്ടും ശ്രമിക്കുക, അല്ലെങ്കിൽ ഈ മാസം മാത്രം കളക്ട് ചെയ്യുക.",
+  "Total due ({{n}} months)": "ആകെ കുടിശ്ശിക ({{n}} മാസം)",
+  "Months to collect": "കളക്ട് ചെയ്യേണ്ട മാസങ്ങൾ",
+  "Part paid: ₹{{paid}}": "ഭാഗികമായി അടച്ചു: ₹{{paid}}",
+  "Gets ₹{{amount}}": "₹{{amount}} വരവ്",
+  "The amount is applied to the oldest month first.": "തുക ആദ്യം ഏറ്റവും പഴയ മാസത്തിലേക്ക് വരവ് വെക്കുന്നു.",
+  "+ ₹{{amount}} from earlier months": "+ മുൻ മാസങ്ങളിലെ ₹{{amount}}",
+  "old due": "പഴയ കുടിശ്ശിക",
+  "Old due ₹{{amount}}": "പഴയ കുടിശ്ശിക ₹{{amount}}"
 }

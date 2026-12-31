@@ -1,3 +1,4 @@
+from decimal import Decimal
 from django.utils import timezone
 from rest_framework import serializers
 
@@ -142,6 +143,7 @@ class CustomerSerializer(serializers.ModelSerializer):
     payment_status = serializers.SerializerMethodField()
     # Broadband: OTT / IPTV add-on packs payable now (list only; 0 elsewhere)
     packs_due = serializers.SerializerMethodField()
+    older_due = serializers.SerializerMethodField()
     balance_amount = serializers.SerializerMethodField()
     collected_amount = serializers.SerializerMethodField()
     payment_method = serializers.SerializerMethodField()
@@ -166,7 +168,7 @@ class CustomerSerializer(serializers.ModelSerializer):
             "monthly_amount", "sms_opt_in", "sms_language", "whatsapp_language", "box_number", "stb_number", "can_caf_id", "address",
             "address_line1", "address_line2", "city", "state", "pincode", "notes", "created_at",
             "payment_status", "balance_amount", "collected_amount", "payment_method", "payment_updated_at",
-            "collected_by_username", "service_status", "valid_until", "due_date", "packs_due",
+            "collected_by_username", "service_status", "valid_until", "due_date", "packs_due", "older_due",
             "collector_ids", "collector_names", "sticker_number",
         ]
         read_only_fields = ["valid_until"]
@@ -275,6 +277,12 @@ class CustomerSerializer(serializers.ModelSerializer):
 
     def get_packs_due(self, obj):
         return int(getattr(obj, "packs_due", 0) or 0)
+
+    def get_older_due(self, obj):
+        """Cable: unpaid amount from months before this one (0 for broadband, or when not annotated)."""
+        if not obj.is_cable:
+            return "0.00"
+        return str(max(Decimal(getattr(obj, "older_due", 0) or 0), Decimal(0)).quantize(Decimal("0.01")))
 
     def get_service_status(self, obj):
         return obj.service_status(self._bill(obj))

@@ -60,6 +60,7 @@ function mapContactToCustomer(raw: Record<string, unknown>): Customer {
     balanceAmount: c.balanceAmount != null ? Number(c.balanceAmount) : undefined,
     serviceStatus: c.serviceStatus as Customer['serviceStatus'],
     packsDue: Number(c.packsDue ?? 0),
+    olderDue: Number(c.olderDue ?? 0),
     dueDate: c.dueDate != null ? String(c.dueDate) : null,
     validUntil: c.validUntil != null ? String(c.validUntil) : null,
     smsLanguage: (c.smsLanguage as Customer['smsLanguage']) ?? '',
@@ -82,7 +83,7 @@ function contactPayload(customer: Partial<Customer>): Record<string, unknown> {
     // not stored on the server for cable / internet customers
     gstin: _gstin, tags: _tags, customFields: _cf, additionalAddresses: _aa, creditLimit: _cl,
     loyaltyPoints: _lp, password: _pw, smsLanguage: _sl, collectorNames: _cn, whatsappLanguage: _wl,
-    packsDue: _pd,
+    packsDue: _pd, olderDue: _od,
     ...rest
   } = customer;
   const payload: Record<string, unknown> = { ...rest };

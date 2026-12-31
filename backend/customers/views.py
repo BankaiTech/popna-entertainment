@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from django.db.models import Count, OuterRef, Prefetch, Q, Subquery
+from django.db.models import Count, DecimalField, F, OuterRef, Prefetch, Q, Subquery, Sum, Value
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 from decimal import Decimal, InvalidOperation
@@ -147,6 +147,15 @@ class CustomerViewSet(OrgScopedViewSet):
             CustomerAddon.objects.filter(customer=OuterRef("pk"), is_active=True)
             .filter(Q(valid_until__isnull=True) | Q(valid_until__lte=soon))
             .values("customer").annotate(n=Count("id")).values("n")[:1]), 0))
+        # Cable: what is still unpaid from EARLIER months (this month is in balance_amount). Collect shows it and
+        # lets the agent take last month + this month together (billing/months.py).
+        this_month = month_start(timezone.localdate())
+        old = (Bill.objects.filter(customer=OuterRef("pk"), addon__isnull=True, period__lt=this_month,
+                                   status__in=[Bill.Status.UNPAID, Bill.Status.PARTIAL])
+               .values("customer")
+               .annotate(due=Sum(F("amount_due") - F("discount") - F("amount_paid"))).values("due")[:1])
+        qs = qs.annotate(older_due=Coalesce(Subquery(old, output_field=DecimalField(max_digits=12, decimal_places=2)),
+                                            Value(Decimal("0")), output_field=DecimalField(max_digits=12, decimal_places=2)))
         return qs.prefetch_related(
             "collectors",
             Prefetch("bills", queryset=Bill.objects.filter(period__gte=since, addon__isnull=True).exclude(status="cancelled")
@@ -211,6 +220,43 @@ class CustomerViewSet(OrgScopedViewSet):
             acc = None
         payments = packs_mod.collect(
             user=request.user, customer=customer, keys=keys[:10], method=method,
+            latitude=lat, longitude=lng, accuracy=acc, note=str(request.data.get("note", ""))[:200])
+        data = PaymentSerializer(payments, many=True, context={"request": request}).data
+        return Response({"payments": data, "total": str(sum(p.amount for p in payments)),
+                         "group_ref": payments[0].group_ref}, status=201)
+
+    # ── Cable: several unpaid months together (billing/months.py) ──
+
+    @action(detail=True, methods=["get", "post"], url_path="months",
+            permission_classes=[role_in(Roles.OWNER, Roles.MANAGER, Roles.AGENT)])
+    def months(self, request, pk=None):
+        """GET: unpaid / part-paid cable months, oldest first.
+        POST {bill_ids: [...], amount, method, latitude, longitude, location_accuracy_m, note}: one collection,
+        applied to the oldest month first; one receipt per month sharing one group, one message to the customer."""
+        from billing import months as months_mod
+        from billing.serializers import PaymentSerializer
+        from core.modules import has_module
+
+        customer = self.get_object()
+        if request.method == "GET":
+            return Response({"months": months_mod.serialize(months_mod.due_months(customer))})
+        if request.user.role in Roles.FIELD and not has_module(request.user, "collect"):
+            raise PermissionDenied("You don't have access to collections. Ask the owner.")
+        ids = request.data.get("bill_ids")
+        if not isinstance(ids, list) or not all(isinstance(i, int) and not isinstance(i, bool) for i in ids):
+            raise ValidationError({"bill_ids": "Choose the months to collect."})
+        method = request.data.get("method", Payment.Method.CASH)
+        if method not in (Payment.Method.CASH, Payment.Method.UPI, Payment.Method.CARD, Payment.Method.OTHER):
+            raise ValidationError({"method": "Choose cash, UPI, card or other."})
+        lat = _coord(request.data.get("latitude"), 90, "latitude")
+        lng = _coord(request.data.get("longitude"), 180, "longitude")
+        acc = request.data.get("location_accuracy_m", request.data.get("accuracy"))
+        try:
+            acc = None if acc in (None, "") else max(0.0, min(float(acc), 100000.0))
+        except (TypeError, ValueError):
+            acc = None
+        payments = months_mod.collect_months(
+            user=request.user, customer=customer, bill_ids=ids, amount=request.data.get("amount"), method=method,
             latitude=lat, longitude=lng, accuracy=acc, note=str(request.data.get("note", ""))[:200])
         data = PaymentSerializer(payments, many=True, context={"request": request}).data
         return Response({"payments": data, "total": str(sum(p.amount for p in payments)),

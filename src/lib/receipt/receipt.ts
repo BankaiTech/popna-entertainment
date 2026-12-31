@@ -18,6 +18,8 @@ export interface ReceiptData {
   discount: number;
   method: string;
   period?: string;
+  /** Several months paid together (cable): printed as one "Months" line. */
+  periods?: string[];
   customerName: string;
   customerMobile?: string;
   stb?: string;
@@ -90,6 +92,7 @@ export function fromPayment(p: PaymentReceipt, opts: { mobile?: string; lang?: s
     discount: Number(p.discount || 0),
     method: p.method,
     period: p.period,
+    periods: p.periods,
     customerName: p.customerName,
     customerMobile: opts.mobile,
     stb: p.customerStb || '',
@@ -111,6 +114,12 @@ const monthName = (period: string | undefined, lang: string) => {
   return Number.isNaN(d.getTime()) ? period : d.toLocaleDateString(`${lang}-IN`, { month: 'long', year: 'numeric' });
 };
 
+/** Short form for several months on one line (fits a 58 mm printer): "Nov 2026, Dec 2026". */
+const shortMonth = (period: string, lang: string) => {
+  const d = new Date(`${period.slice(0, 7)}-01T00:00:00`);
+  return Number.isNaN(d.getTime()) ? period : d.toLocaleDateString(`${lang}-IN`, { month: 'short', year: 'numeric' });
+};
+
 const methodLabel = (m: string, t: Tl) => (m === 'cash' ? t('Cash') : m === 'upi' ? t('UPI') : m === 'online' ? t('Online') : m.toUpperCase());
 
 export const whenText = (d: Date, lang: string) =>
@@ -125,7 +134,8 @@ export function receiptRows(r: ReceiptData, t: Tl): [string, string][] {
   ];
   if (r.stb) rows.push([t('Box number'), r.stb]);
   if (r.plan) rows.push([t('Plan'), r.plan]);
-  if (r.period) rows.push([t('For month'), monthName(r.period, r.lang)]);
+  if (r.periods && r.periods.length > 1) rows.push([t('For months'), r.periods.map((p) => shortMonth(p, r.lang)).join(', ')]);
+  else if (r.period) rows.push([t('For month'), monthName(r.period, r.lang)]);
   rows.push([t('Mode'), methodLabel(r.method, t)]);
   return rows;
 }

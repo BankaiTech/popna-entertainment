@@ -3713,5 +3713,16 @@
   "LCO Desk sign-ups": "LCO Desk సైన్-అప్‌లు",
   "Website requests": "వెబ్‌సైట్ అభ్యర్థనలు",
   "No website requests yet.": "ఇంకా వెబ్‌సైట్ అభ్యర్థనలు లేవు.",
-  "Businesses who asked for a website revamp, new website or app on the services page. Call them and send a quote.": "సేవల పేజీలో వెబ్‌సైట్ రీవాంప్, కొత్త వెబ్‌సైట్ లేదా యాప్ అడిగిన బిజినెస్‌లు. వారికి కాల్ చేసి కోట్ పంపండి."
+  "Businesses who asked for a website revamp, new website or app on the services page. Call them and send a quote.": "సేవల పేజీలో వెబ్‌సైట్ రీవాంప్, కొత్త వెబ్‌సైట్ లేదా యాప్ అడిగిన బిజినెస్‌లు. వారికి కాల్ చేసి కోట్ పంపండి.",
+  "For months": "నెలలు",
+  "Choose at least one month": "కనీసం ఒక నెలను ఎంచుకోండి",
+  "Several months need internet. Try again when the signal is back, or collect only this month.": "చాలా నెలలకు ఇంటర్నెట్ కావాలి. సిగ్నల్ వచ్చాక మళ్లీ ప్రయత్నించండి, లేదా ఈ నెల మాత్రమే వసూలు చేయండి.",
+  "Total due ({{n}} months)": "మొత్తం బాకీ ({{n}} నెలలు)",
+  "Months to collect": "వసూలు చేయాల్సిన నెలలు",
+  "Part paid: ₹{{paid}}": "కొంత చెల్లించారు: ₹{{paid}}",
+  "Gets ₹{{amount}}": "₹{{amount}} జమ అవుతుంది",
+  "The amount is applied to the oldest month first.": "మొత్తం ముందుగా పాత నెలకు జమ అవుతుంది.",
+  "+ ₹{{amount}} from earlier months": "+ గత నెలల ₹{{amount}}",
+  "old due": "పాత బాకీ",
+  "Old due ₹{{amount}}": "పాత బాకీ ₹{{amount}}"
 }

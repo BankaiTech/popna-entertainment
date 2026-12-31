@@ -3713,5 +3713,16 @@
   "LCO Desk sign-ups": "LCO Desk ಸೈನ್-ಅಪ್‌ಗಳು",
   "Website requests": "ವೆಬ್‌ಸೈಟ್ ವಿನಂತಿಗಳು",
   "No website requests yet.": "ಇನ್ನೂ ವೆಬ್‌ಸೈಟ್ ವಿನಂತಿಗಳಿಲ್ಲ.",
-  "Businesses who asked for a website revamp, new website or app on the services page. Call them and send a quote.": "ಸೇವೆಗಳ ಪುಟದಲ್ಲಿ ವೆಬ್‌ಸೈಟ್ ರಿವ್ಯಾಂಪ್, ಹೊಸ ವೆಬ್‌ಸೈಟ್ ಅಥವಾ ಆ್ಯಪ್ ಕೇಳಿದ ವ್ಯಾಪಾರಗಳು. ಅವರಿಗೆ ಕರೆ ಮಾಡಿ ಕೊಟೇಶನ್ ಕಳುಹಿಸಿ."
+  "Businesses who asked for a website revamp, new website or app on the services page. Call them and send a quote.": "ಸೇವೆಗಳ ಪುಟದಲ್ಲಿ ವೆಬ್‌ಸೈಟ್ ರಿವ್ಯಾಂಪ್, ಹೊಸ ವೆಬ್‌ಸೈಟ್ ಅಥವಾ ಆ್ಯಪ್ ಕೇಳಿದ ವ್ಯಾಪಾರಗಳು. ಅವರಿಗೆ ಕರೆ ಮಾಡಿ ಕೊಟೇಶನ್ ಕಳುಹಿಸಿ.",
+  "For months": "ತಿಂಗಳುಗಳು",
+  "Choose at least one month": "ಕನಿಷ್ಠ ಒಂದು ತಿಂಗಳನ್ನು ಆರಿಸಿ",
+  "Several months need internet. Try again when the signal is back, or collect only this month.": "ಹಲವು ತಿಂಗಳಿಗೆ ಇಂಟರ್ನೆಟ್ ಬೇಕು. ಸಿಗ್ನಲ್ ಬಂದಾಗ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ಈ ತಿಂಗಳನ್ನು ಮಾತ್ರ ವಸೂಲಿ ಮಾಡಿ.",
+  "Total due ({{n}} months)": "ಒಟ್ಟು ಬಾಕಿ ({{n}} ತಿಂಗಳು)",
+  "Months to collect": "ವಸೂಲಿ ಮಾಡಬೇಕಾದ ತಿಂಗಳುಗಳು",
+  "Part paid: ₹{{paid}}": "ಭಾಗಶಃ ಪಾವತಿ: ₹{{paid}}",
+  "Gets ₹{{amount}}": "₹{{amount}} ಜಮೆ",
+  "The amount is applied to the oldest month first.": "ಮೊತ್ತವನ್ನು ಮೊದಲು ಹಳೆಯ ತಿಂಗಳಿಗೆ ಜಮೆ ಮಾಡಲಾಗುತ್ತದೆ.",
+  "+ ₹{{amount}} from earlier months": "+ ಹಿಂದಿನ ತಿಂಗಳುಗಳ ₹{{amount}}",
+  "old due": "ಹಳೆಯ ಬಾಕಿ",
+  "Old due ₹{{amount}}": "ಹಳೆಯ ಬಾಕಿ ₹{{amount}}"
 }

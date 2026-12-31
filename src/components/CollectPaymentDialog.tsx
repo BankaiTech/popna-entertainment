@@ -9,6 +9,8 @@ import ReceiptPanel from './receipt/ReceiptPanel';
 import StickerLink from './StickerLink';
 import PackPicker, { defaultPicks, packsTotal } from './PackPicker';
 import { packsApi } from '@/api/packs';
+import { allocate, monthsApi, type DueMonth } from '@/api/months';
+import i18n from '@/i18n';
 import type { PackItem } from '@/api/onlinePay';
 import { newClientRef, paymentsApi, type PaymentReceipt } from '@/api/collections';
 import { applyToCache, isNetworkError, queuePayment } from '@/lib/offline/payments';
@@ -72,6 +74,38 @@ const CollectPaymentDialog = ({ customer, onClose, onCollected, onNeedDuty }: Pr
     return () => { live = false; };
   }, [customer.id, customer.category]);
   const showPacks = !!packs && packs.length > 1;
+
+  // Cable with an older month still unpaid (e.g. last month + this month): tick the months to collect.
+  const [months, setMonths] = useState<DueMonth[] | null>(null);
+  const [ticked, setTicked] = useState<number[]>([]);
+  useEffect(() => {
+    if (customer.category === 'internet' || (typeof navigator !== 'undefined' && navigator.onLine === false)) return;
+    let live = true;
+    monthsApi.list(customer.id)
+      .then((m) => {
+        if (!live) return;
+        setMonths(m);
+        setTicked(m.map((x) => x.billId));
+        if (m.length > 1 || (m.length === 1 && !m[0].current)) setAmount(String(m.reduce((t, x) => t + Number(x.balance), 0)));
+      })
+      .catch(() => { /* no months list: the normal (this month) screen still works */ });
+    return () => { live = false; };
+  }, [customer.id, customer.category]);
+  // Month mode when an OLDER month is due (with or without this month); only this month due: the normal screen.
+  const olderDue = (m: DueMonth[]) => m.length > 1 || (m.length === 1 && !m[0].current);
+  const monthMode = !showPacks && !!months && olderDue(months);
+  const tickedMonths = monthMode ? months!.filter((m) => ticked.includes(m.billId)) : [];
+  const monthTotal = tickedMonths.reduce((t, m) => t + Number(m.balance), 0);
+  const allDue = monthMode ? months!.reduce((t, m) => t + Number(m.balance), 0) : 0;
+  const monthLabel = (period: string) => {
+    const d = new Date(`${period.slice(0, 7)}-01T00:00:00`);
+    return Number.isNaN(d.getTime()) ? period : d.toLocaleDateString(`${i18n.language || 'en'}-IN`, { month: 'long', year: 'numeric' });
+  };
+  const toggleMonth = (id: number) => {
+    const next = ticked.includes(id) ? ticked.filter((x) => x !== id) : [...ticked, id];
+    setTicked(next);
+    setAmount(String(months!.filter((m) => next.includes(m.billId)).reduce((t, m) => t + Number(m.balance), 0)));
+  };
   // Only the main plan with a bill already due: the normal screen (part payment, discount, offline). Anything
   // with an add-on: full pack amounts, one receipt per pack, one message to the customer.
   const packMode = showPacks && !(picked.length === 1 && picked[0] === 'main' && balance > 0);
@@ -81,8 +115,43 @@ const CollectPaymentDialog = ({ customer, onClose, onCollected, onNeedDuty }: Pr
   const discountNum = Number(discount || 0);
   const remaining = Math.max(balance - amountNum - discountNum, 0);
   // Paid already: nothing to do. Free connection (₹0 bill, not yet marked): "Mark paid" for this month.
-  const nothingDue = showPacks ? packs!.every((p) => !p.payable) : customer.paymentStatus === 'paid';
-  const freeConnection = !packMode && !nothingDue && balance <= 0;
+  const nothingDue = showPacks ? packs!.every((p) => !p.payable) : !monthMode && customer.paymentStatus === 'paid';
+  const freeConnection = !packMode && !monthMode && !nothingDue && balance <= 0;
+
+  const collectMonths = async () => {
+    if (tickedMonths.length === 0) return setError(tr('Choose at least one month'));
+    if (amountNum <= 0) return setError(tr('Enter the amount collected.'));
+    if (amountNum > monthTotal) return setError(tr('Amount is more than the balance (₹{{balance}}).', { balance: monthTotal }));
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      return setError(tr('Several months need internet. Try again when the signal is back, or collect only this month.'));
+    }
+    setSaving(true);
+    try {
+      const gps = await getPosition();
+      if (!gps && !isOffice) { setError(tr(GPS_HELP)); return; }
+      const r = await monthsApi.collect(customer.id, {
+        billIds: tickedMonths.map((m) => m.billId), amount: amountNum, method, note,
+        latitude: gps?.latitude ?? null, longitude: gps?.longitude ?? null, locationAccuracyM: gps?.accuracy ?? null,
+      });
+      const pays = [...r.payments].sort((a, b) => a.period.localeCompare(b.period));
+      const first = pays[0];
+      setReceipt({
+        ...first,
+        amount: r.total,
+        discount: '0',
+        balanceAfter: String(Math.max(allDue - Number(r.total), 0)),
+        periods: pays.map((p) => p.period),
+        receiptNo: pays.length > 1 ? `${first.receiptNo} +${pays.length - 1}` : first.receiptNo,
+      });
+      rememberHeader(username, first);
+      onCollected?.();
+    } catch (err) {
+      if (onNeedDuty && needsDuty(err)) { onNeedDuty(); return; }
+      setError(err instanceof Error ? err.message : tr('Could not save the payment.'));
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const collectPacks = async () => {
     if (picked.length === 0) return setError(tr('Choose at least one pack'));
@@ -121,6 +190,7 @@ const CollectPaymentDialog = ({ customer, onClose, onCollected, onNeedDuty }: Pr
     setError('');
     if (nothingDue) return setError(tr('Nothing is due for this customer.'));
     if (packMode) return collectPacks();
+    if (monthMode) return collectMonths();
     if (!freeConnection && amountNum + discountNum <= 0) return setError(tr('Enter the amount collected.'));
     if (amountNum + discountNum > balance) return setError(tr('Amount is more than the balance (₹{{balance}}).', { balance }));
     setSaving(true);
@@ -225,7 +295,8 @@ const CollectPaymentDialog = ({ customer, onClose, onCollected, onNeedDuty }: Pr
               </p>
               {!showPacks && (
               <div className="flex justify-between mt-2">
-                <span>{tr('Balance')}</span><span className="font-bold">₹{balance.toLocaleString('en-IN')}</span>
+                <span>{monthMode ? tr('Total due ({{n}} months)', { n: months!.length }) : tr('Balance')}</span>
+                <span className="font-bold">₹{(monthMode ? allDue : balance).toLocaleString('en-IN')}</span>
               </div>
               )}
               {customer.dueDate && !showPacks && (
@@ -270,6 +341,63 @@ const CollectPaymentDialog = ({ customer, onClose, onCollected, onNeedDuty }: Pr
                 <MapPin className="w-3 h-3" /> {tr('Your location is saved with this collection.')}
               </p>
             </>)}
+            {monthMode && (<>
+              <div className="space-y-2">
+                <p className="text-sm font-medium">{tr('Months to collect')}</p>
+                <ul className="space-y-1.5">
+                  {months!.map((m) => {
+                    const on = ticked.includes(m.billId);
+                    const part = Number(m.paid) > 0;
+                    const gets = on ? (allocate(tickedMonths, amountNum).get(m.billId) ?? 0) : 0;
+                    return (
+                      <li key={m.billId}>
+                        <label className={`flex items-center gap-3 rounded-lg border px-3 py-2.5 cursor-pointer ${on ? 'border-blue-600 bg-blue-50/60 dark:bg-blue-950/40' : 'border-border'}`}>
+                          <input type="checkbox" className="w-4 h-4" checked={on} disabled={saving} onChange={() => toggleMonth(m.billId)} />
+                          <span className="flex-1 min-w-0">
+                            <span className="block text-sm font-medium">
+                              {monthLabel(m.period)}
+                              {m.current && <span className="ml-2 text-[11px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground">{tr('This month')}</span>}
+                            </span>
+                            {part && <span className="block text-xs text-muted-foreground">{tr('Part paid: ₹{{paid}}', { paid: Number(m.paid).toLocaleString('en-IN') })}</span>}
+                          </span>
+                          <span className="text-right">
+                            <span className="block text-sm font-semibold">₹{Number(m.balance).toLocaleString('en-IN')}</span>
+                            {on && gets < Number(m.balance) && (
+                              <span className="block text-[11px] text-amber-700 dark:text-amber-400">{tr('Gets ₹{{amount}}', { amount: gets.toLocaleString('en-IN') })}</span>
+                            )}
+                          </span>
+                        </label>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <p className="text-xs text-muted-foreground">{tr('The amount is applied to the oldest month first.')}</p>
+              </div>
+              <label className="block text-sm">
+                <span className="block font-medium mb-1">{tr('Amount collected (₹)')}</span>
+                <Input type="number" inputMode="decimal" min={0} step="0.01" value={amount}
+                  onChange={(e) => setAmount(e.target.value)} />
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                {(['cash', 'upi'] as const).map((m) => (
+                  <button key={m} type="button" onClick={() => setMethod(m)}
+                    className={`py-2.5 rounded-lg border text-sm font-medium ${method === m ? 'border-blue-600 bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300' : 'border-border'}`}>
+                    {m === 'cash' ? tr('Cash') : tr('UPI')}
+                  </button>
+                ))}
+              </div>
+              <label className="block text-sm">
+                <span className="block font-medium mb-1">{tr('Note (optional)')}</span>
+                <Input value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} />
+              </label>
+              <div className="flex justify-between text-sm">
+                <span className="text-muted-foreground">{tr('Remaining after this')}</span>
+                <span className="font-semibold">₹{Math.max(allDue - amountNum, 0).toLocaleString('en-IN')}</span>
+              </div>
+              <p className="flex items-center gap-1 text-xs text-muted-foreground">
+                <MapPin className="w-3 h-3" /> {tr('Your location is saved with this collection.')}
+              </p>
+            </>)}
             {nothingDue && (
               <p role="status" className="rounded-lg border border-green-200 bg-green-50 dark:bg-green-950/40 dark:border-green-900 p-3 text-sm text-green-800 dark:text-green-300">
                 {tr('Nothing is due for this customer.')}
@@ -286,7 +414,7 @@ const CollectPaymentDialog = ({ customer, onClose, onCollected, onNeedDuty }: Pr
                 <Input value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} />
               </label>
             )}
-            {!nothingDue && !freeConnection && !packMode && (<>
+            {!nothingDue && !freeConnection && !packMode && !monthMode && (<>
             <label className="block text-sm">
               <span className="block font-medium mb-1">{tr('Amount collected (₹)')}</span>
               <Input type="number" inputMode="decimal" min={0} step="0.01" value={amount}
@@ -327,9 +455,10 @@ const CollectPaymentDialog = ({ customer, onClose, onCollected, onNeedDuty }: Pr
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose}>{tr('Cancel')}</Button>
           {!nothingDue && (
-            <Button type="submit" disabled={saving || (packMode && picked.length === 0)}>
+            <Button type="submit" disabled={saving || (packMode && picked.length === 0) || (monthMode && tickedMonths.length === 0)}>
               {saving ? tr('Saving…') : freeConnection ? tr('Mark paid')
-                : packMode ? tr('Collect {{amount}}', { amount: `₹${packTotal.toLocaleString('en-IN')}` }) : tr('Save payment')}
+                : packMode ? tr('Collect {{amount}}', { amount: `₹${packTotal.toLocaleString('en-IN')}` })
+                : monthMode ? tr('Collect {{amount}}', { amount: `₹${amountNum.toLocaleString('en-IN')}` }) : tr('Save payment')}
             </Button>
           )}
         </DialogFooter>

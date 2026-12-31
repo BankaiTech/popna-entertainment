@@ -3713,5 +3713,16 @@
   "LCO Desk sign-ups": "LCO Desk साइन-अप",
   "Website requests": "वेबसाइट रिक्वेस्ट",
   "No website requests yet.": "अभी कोई वेबसाइट रिक्वेस्ट नहीं।",
-  "Businesses who asked for a website revamp, new website or app on the services page. Call them and send a quote.": "सेवाएँ पेज पर वेबसाइट रीवैम्प, नई वेबसाइट या ऐप माँगने वाले बिज़नेस। उन्हें कॉल करें और कोटेशन भेजें।"
+  "Businesses who asked for a website revamp, new website or app on the services page. Call them and send a quote.": "सेवाएँ पेज पर वेबसाइट रीवैम्प, नई वेबसाइट या ऐप माँगने वाले बिज़नेस। उन्हें कॉल करें और कोटेशन भेजें।",
+  "For months": "महीने",
+  "Choose at least one month": "कम से कम एक महीना चुनें",
+  "Several months need internet. Try again when the signal is back, or collect only this month.": "कई महीनों के लिए इंटरनेट चाहिए। सिग्नल आने पर फिर कोशिश करें, या सिर्फ़ इस महीने का कलेक्शन करें।",
+  "Total due ({{n}} months)": "कुल बकाया ({{n}} महीने)",
+  "Months to collect": "किन महीनों का कलेक्शन",
+  "Part paid: ₹{{paid}}": "आंशिक भुगतान: ₹{{paid}}",
+  "Gets ₹{{amount}}": "₹{{amount}} जमा होगा",
+  "The amount is applied to the oldest month first.": "रकम पहले सबसे पुराने महीने में जमा होती है।",
+  "+ ₹{{amount}} from earlier months": "+ पिछले महीनों का ₹{{amount}}",
+  "old due": "पुराना बकाया",
+  "Old due ₹{{amount}}": "पुराना बकाया ₹{{amount}}"
 }

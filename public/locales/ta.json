@@ -3714,5 +3714,16 @@
   "LCO Desk sign-ups": "LCO Desk பதிவுகள்",
   "Website requests": "இணையதளக் கோரிக்கைகள்",
   "No website requests yet.": "இன்னும் இணையதளக் கோரிக்கைகள் இல்லை.",
-  "Businesses who asked for a website revamp, new website or app on the services page. Call them and send a quote.": "சேவைகள் பக்கத்தில் இணையதளப் புதுப்பிப்பு, புதிய இணையதளம் அல்லது ஆப் கேட்ட தொழில்கள். அவர்களை அழைத்து விலை மதிப்பீடு அனுப்புங்கள்."
+  "Businesses who asked for a website revamp, new website or app on the services page. Call them and send a quote.": "சேவைகள் பக்கத்தில் இணையதளப் புதுப்பிப்பு, புதிய இணையதளம் அல்லது ஆப் கேட்ட தொழில்கள். அவர்களை அழைத்து விலை மதிப்பீடு அனுப்புங்கள்.",
+  "For months": "மாதங்கள்",
+  "Choose at least one month": "குறைந்தது ஒரு மாதத்தைத் தேர்ந்தெடுக்கவும்",
+  "Several months need internet. Try again when the signal is back, or collect only this month.": "பல மாதங்களுக்கு இன்டர்நெட் தேவை. சிக்னல் வந்ததும் மீண்டும் முயற்சிக்கவும், அல்லது இந்த மாதத்தை மட்டும் வசூலிக்கவும்.",
+  "Total due ({{n}} months)": "மொத்த நிலுவை ({{n}} மாதங்கள்)",
+  "Months to collect": "வசூலிக்க வேண்டிய மாதங்கள்",
+  "Part paid: ₹{{paid}}": "பகுதி செலுத்தியது: ₹{{paid}}",
+  "Gets ₹{{amount}}": "₹{{amount}} வரவு",
+  "The amount is applied to the oldest month first.": "தொகை முதலில் பழைய மாதத்துக்கு வரவு வைக்கப்படும்.",
+  "+ ₹{{amount}} from earlier months": "+ முந்தைய மாதங்களின் ₹{{amount}}",
+  "old due": "பழைய நிலுவை",
+  "Old due ₹{{amount}}": "பழைய நிலுவை ₹{{amount}}"
 }

@@ -618,6 +618,15 @@ const Contacts = () => {
                                                                         title={t('customers.clickToCollect', 'Click to collect payment')}
                                                                     >
                                                                         {t('customers.unpaid', 'Unpaid')}
+                                                                        {(customer.olderDue ?? 0) > 0 && ` + ${tr('old due')} ₹${(customer.olderDue ?? 0).toLocaleString('en-IN')}`}
+                                                                    </button>
+                                                                ) : (customer.olderDue ?? 0) > 0 ? (
+                                                                    <button
+                                                                        onClick={(e) => { e.stopPropagation(); setPaymentCustomer(customer); }}
+                                                                        className="px-2 py-1 rounded-full text-xs font-semibold bg-amber-100 dark:bg-amber-900/30 text-amber-900 dark:text-amber-200 hover:bg-amber-200 dark:hover:bg-amber-900/50 cursor-pointer transition-colors"
+                                                                        title={t('customers.clickToCollect', 'Click to collect payment')}
+                                                                    >
+                                                                        {tr('Old due ₹{{amount}}', { amount: (customer.olderDue ?? 0).toLocaleString('en-IN') })}
                                                                     </button>
                                                                 ) : (
                                                                     <span className="px-2 py-1 rounded-full text-xs font-semibold bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200">
