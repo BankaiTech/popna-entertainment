@@ -1,11 +1,11 @@
 # Release the LCO Desk Android app: build the signed APK and put it on lcodesk.in, so the app's
-# "Update available" prompt offers it to everyone (and the old TWA app upgrades in place).
+# "Update available" prompt offers it to everyone.
 #
 #   cd D:\React\popna\popna-entertainment
 #   .\scripts\release-android.ps1 -Notes "Old dues in Collect. Faster printing."
 #
 # Before each release: raise versionCode AND versionName in android\app\build.gradle.
-# Needs: android\keystore.properties (the old TWA signing key), Android Studio installed, AWS CLI logged in.
+# Needs: android\keystore.properties (LCO Desk's app key, lcodesk-release.jks), Android Studio installed, AWS CLI logged in.
 #
 #   -Notes            shown in the update prompt (keep it short; English)
 #   -MinVersionCode   phones below this versionCode MUST update (no "Later"). Leave 0 normally.
@@ -28,7 +28,7 @@ if (-not $code -or -not $name) { Write-Host "Could not read versionCode / versio
 if ($name -notmatch '^[\w.-]+$') { Write-Host "versionName '$name' may only use letters, digits, dots and dashes." -ForegroundColor Red; exit 1 }
 
 if (-not (Test-Path (Join-Path $root "android\keystore.properties"))) {
-  Write-Host "android\keystore.properties is missing: the APK would not be signed with the TWA key. See android\README-APP.md." -ForegroundColor Red
+  Write-Host "android\keystore.properties is missing: the APK would not be signed with LCO Desk's app key. See android\README-APP.md." -ForegroundColor Red
   exit 1
 }
 

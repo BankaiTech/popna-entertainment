@@ -4,7 +4,7 @@
 // Android opens the app with referrer android-app://in.lcodesk.twa (or ?app=android from the wrapper's start URL).
 // Kept in sessionStorage: the Android app shares Chrome's storage, and a flag in localStorage would leak into the
 // operator's normal browser tabs and hide payments there too.
-// The Capacitor app (same package, in.lcodesk.twa) follows the same store rules, so it is ready for Play Store.
+// The Capacitor app (in.lcodesk.app) follows the same store rules, so it is ready for Play Store.
 import { isNativeApp } from '@/lib/native';
 
 const KEY = 'lcodesk_store_app';

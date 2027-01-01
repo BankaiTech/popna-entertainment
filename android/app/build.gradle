@@ -1,8 +1,9 @@
 apply plugin: 'com.android.application'
 
-// Release signing: the SAME key as the old TWA app (signing.keystore), so the app installs over it.
-// Put the details in android/keystore.properties (never in git):
-//   storeFile=C:/path/to/signing.keystore
+// Release signing: LCO Desk's own app key (lcodesk-release.jks, made once with keytool; see README-APP.md).
+// Every update must be signed with this same key, or phones refuse it. Details in android/keystore.properties
+// (never in git):
+//   storeFile=C:/path/to/lcodesk-release.jks
 //   storePassword=...
 //   keyAlias=...
 //   keyPassword=...
@@ -13,16 +14,16 @@ if (keystorePropsFile.exists()) {
 }
 
 android {
-    namespace = "in.lcodesk.twa"
+    namespace = "in.lcodesk.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "in.lcodesk.twa"
+        applicationId "in.lcodesk.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        // Raise BOTH on every release. versionCode must be higher than the old TWA app's (PWABuilder starts at 1)
-        // and than the last release, or Android refuses the update. The app's update prompt reads it.
-        versionCode 100
-        versionName "2.0.0"
+        // Raise BOTH on every release. versionCode must be higher than the last release, or Android refuses
+        // the update. The app's update prompt reads it.
+        versionCode 1
+        versionName "1.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

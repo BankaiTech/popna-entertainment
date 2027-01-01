@@ -24,7 +24,7 @@ interface LcoNativePlugin {
   printPage(options?: { jobName?: string }): Promise<void>;
 }
 
-// android/app/src/main/java/in/lcodesk/twa/LcoNativePlugin.java
+// android/app/src/main/java/in/lcodesk/app/LcoNativePlugin.java
 export const LcoNative = registerPlugin<LcoNativePlugin>('LcoNative');
 
 /** Error codes from the native plugin -> English text (translated with tr() where shown). */

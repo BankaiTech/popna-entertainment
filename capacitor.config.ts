@@ -1,9 +1,9 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
-// LCO Desk Android app. Same package name as the old TWA wrapper, so it installs over it
-// (needs the same signing key and a higher versionCode — see android/README-APP.md).
+// LCO Desk Android app (see android/README-APP.md). Its own package name: the old PWABuilder app (in.lcodesk.twa)
+// is a different app, so both can be installed side by side until operators remove the old one.
 const config: CapacitorConfig = {
-  appId: 'in.lcodesk.twa',
+  appId: 'in.lcodesk.app',
   appName: 'LCO Desk',
   // Made by `npm run build:android` (app.html renamed to index.html, no frontsite pages).
   webDir: 'dist-app',

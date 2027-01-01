@@ -1,4 +1,4 @@
-package in.lcodesk.twa;
+package in.lcodesk.app;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
