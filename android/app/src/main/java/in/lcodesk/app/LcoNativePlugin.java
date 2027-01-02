@@ -10,6 +10,7 @@ import android.bluetooth.BluetoothSocket;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.print.PrintAttributes;
@@ -17,8 +18,12 @@ import android.print.PrintDocumentAdapter;
 import android.print.PrintManager;
 import android.provider.Settings;
 import android.util.Base64;
+import android.view.Window;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
@@ -48,6 +53,8 @@ import java.util.concurrent.TimeUnit;
  *  - printHtml / printPage: Android's own print screen (Wi-Fi printers, Save as PDF) for invoices, sticker sheets,
  *    reports and "Normal print" receipts. A browser view inside an app cannot open print windows itself.
  *  - openExternal: open a link in the phone's browser (APK download for updates).
+ *  - setSystemBars: colour of the status / gesture bar areas and their icons, to match the app's light / dark theme.
+ *    The app is not edge-to-edge (app build drops viewport-fit=cover), so Android keeps it between the bars.
  *
  * The connection stays open for a short while after a print, so the next receipt prints at once.
  * Only paired devices are used: no scanning, so no location or "scan" permission is needed for Bluetooth.
@@ -362,6 +369,31 @@ public class LcoNativePlugin extends Plugin {
         PrintManager pm = (PrintManager) getActivity().getSystemService(Context.PRINT_SERVICE);
         if (pm == null) throw new IllegalStateException("no print service");
         pm.print(job, adapter, new PrintAttributes.Builder().build());
+    }
+
+    // ---------------- status / gesture bars ----------------
+
+    /** { color: "#rrggbb", darkIcons: true } -> bars show that colour (the window behind the app) with dark or light
+     *  icons. Called at start and whenever the app's theme changes. */
+    @PluginMethod
+    public void setSystemBars(PluginCall call) {
+        final String color = call.getString("color", "#ffffff");
+        final boolean darkIcons = Boolean.TRUE.equals(call.getBoolean("darkIcons", Boolean.TRUE));
+        final int parsed;
+        try {
+            parsed = Color.parseColor(color);
+        } catch (IllegalArgumentException e) {
+            call.reject("Not a colour.", "BAD_COLOR");
+            return;
+        }
+        getActivity().runOnUiThread(() -> {
+            Window window = getActivity().getWindow();
+            window.getDecorView().setBackgroundColor(parsed);
+            WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(window, window.getDecorView());
+            bars.setAppearanceLightStatusBars(darkIcons);
+            bars.setAppearanceLightNavigationBars(darkIcons);
+            call.resolve();
+        });
     }
 
     // ---------------- links ----------------

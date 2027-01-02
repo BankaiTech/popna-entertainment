@@ -12,10 +12,12 @@ import { startAppHealth } from './lib/appHealth';
 import { detectStoreApp } from './lib/storeApp';
 import { installNativeDownloads } from './lib/native/files';
 import { installNativePrint } from './lib/native/print';
+import { installNativeSystemBars } from './lib/native';
 
 detectStoreApp();
 installNativeDownloads(); // Android app only: downloads -> share screen
 installNativePrint(); // Android app only: print windows -> Android print screen
+installNativeSystemBars(); // Android app only: status bar area in the app's theme colour
 import { ThemeProvider, ThemeRouteSync } from './components/ThemeProvider';
 import { reportError } from './lib/errorReporter';
 import { env } from './lib/env';

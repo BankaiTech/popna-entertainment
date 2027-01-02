@@ -17,11 +17,12 @@ const config: CapacitorConfig = {
     allowMixedContent: false,
   },
   plugins: {
-    // Android 15+ draws the app under the status / navigation bars. The web app already pads with
-    // env(safe-area-inset-*) (viewport-fit=cover in app.html); 'native' makes those values correct.
+    // Not edge-to-edge: the app build drops viewport-fit=cover (scripts/build-app.mjs), so Android keeps the
+    // whole app between the status bar and the gesture bar on every screen. The bar areas get the app's theme
+    // colour from LcoNative.setSystemBars (src/lib/native/index.ts).
     SystemBars: {
       insetsHandling: 'native',
-      initialViewportFitValueHint: 'cover',
+      initialViewportFitValueHint: 'contain',
     },
     PushNotifications: {
       presentationOptions: ['badge', 'sound', 'alert'],
